@@ -1572,5 +1572,28 @@
     }
 }
 
+/* SIDEBAR PERSONAL EMBLEM */
 
+.cm-sidebar {
+    position: relative;
+}
 
+.cm-sidebar-emblem {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    right: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+    .cm-sidebar-emblem img {
+        display: block;
+        width: min(200px, 100%);
+        height: auto;
+        aspect-ratio: 1 / 1;
+        object-fit: contain;
+        mix-blend-mode: screen;
+        opacity: 0.25;
+    }
