@@ -835,16 +835,19 @@
 
 .cm-remove-confirm {
     position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
 }
 
-    .cm-remove-confirm summary {
-        list-style: none;
-        cursor: pointer;
-    }
+.cm-remove-confirm summary {
+    list-style: none;
+    cursor: pointer;
+}
 
-        .cm-remove-confirm summary::-webkit-details-marker {
-            display: none;
-        }
+.cm-remove-confirm summary::-webkit-details-marker {
+    display: none;
+}
 
 .cm-remove-media-button {
     display: inline-block;
@@ -858,9 +861,34 @@
     cursor: pointer;
 }
 
-    .cm-remove-media-button:hover {
-        color: #fff;
-        border-color: #d49a72;
+.cm-remove-media-button:hover {
+    color: #fff;
+    border-color: #d49a72;
+}
+
+/* ATTACHMENT REMOVE CONFIRMATION */
+
+
+
+.cm-remove-confirm-panel {
+    position: static !important;
+    inset: auto !important;
+    width: 100%;
+    max-width: 360px;
+    box-sizing: border-box;
+    margin-top: 8px;
+}
+
+.cm-remove-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+    .cm-remove-confirm-actions button {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: normal;
     }
 
 /* Inline removal confirmation */
@@ -1832,3 +1860,4 @@
         flex-wrap: wrap;
     }
 }
+

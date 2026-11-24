@@ -853,7 +853,7 @@ else
                             </small>
 
                         
-                    </div>
+                        </div>
 
 
                     
@@ -866,7 +866,7 @@ else
                                     <span class="cm-media-role">CATEGORY IMAGE</span>
 
                                     <span class="cm-media-filename">
-                                        @(editCategory.Image?.OriginalFileName ?? "No image assigned")
+                                        @(newCategory.Image?.OriginalFileName ?? "No image assigned")
                                     </span>
 
                                     <span class="cm-media-expand-icon"></span>
@@ -875,10 +875,10 @@ else
 
                                 <div class="cm-media-accordion-content">
 
-                                    @if (editCategory.Image != null)
+                                    @if (newCategory.Image != null)
                                     {
-                                        <img src="@Url.Content("~/" + editCategory.Image.StorageKey)"
-                                             alt="@editCategory.Name"
+                                        <img src="@Url.Content("~/" + newCategory.Image.StorageKey)"
+                                             alt="@newCategory.Name"
                                              class="cm-category-image-preview" />
                                     }
 
@@ -890,11 +890,9 @@ else
                                                accept=".jpg,.jpeg,.png,.webp"
                                                class="cm-category-image-file" />
 
-                                        @if (editCategory.Image != null)
+                                        @if (newCategory.Image != null)
                                         {
-                                            <button type="submit" class="cm-save-button">
-                                                REPLACE
-                                            </button>
+                                            
 
                                             <details class="cm-remove-confirm">
 
