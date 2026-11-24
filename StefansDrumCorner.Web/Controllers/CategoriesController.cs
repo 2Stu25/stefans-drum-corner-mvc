@@ -129,8 +129,14 @@ namespace StefansDrumCorner.Web.Controllers
                         throw;
                     }
 
-                    return RedirectToContentManager();
-                }
+                    TempData["CategoryMessage"] = "CATEGORY CREATED SUCCESSFULLY";
+
+                    return RedirectToAction("Index", "Content", new
+                    {
+                        categoriesView = true,
+                        categoryId = category.Id
+                    });
+        }
 
         // =====================================================
         // EDIT
@@ -232,6 +238,8 @@ namespace StefansDrumCorner.Web.Controllers
                 }
             }
 
+            ModelState.Remove(nameof(updatedCategory.Slug));
+
             if (!ModelState.IsValid)
             {
                 updatedCategory.Image = category.Image;
@@ -297,7 +305,13 @@ namespace StefansDrumCorner.Web.Controllers
                 await DeleteImageIfUnusedAsync(previousImage);
             }
 
-            return RedirectToContentManager();
+            TempData["CategoryMessage"] = "CATEGORY UPDATED SUCCESSFULLY";
+
+            return RedirectToAction("Index", "Content", new
+            {
+                categoriesView = true,
+                categoryId = category.Id
+            });
         }
 
         // =====================================================

@@ -284,11 +284,12 @@
             </a>
 
         </nav>
+                <div class="cm-sidebar-emblem">
+                    <img src="~/images/watermark_SE2.png"
+                         alt="Stefan's Drum Corner emblem" />
+                </div>
     }
-    <div class="cm-sidebar-emblem">
-    <img src="~/images/watermark_SE2.png"
-         alt="Stefan's Drum Corner emblem" />
-</div>
+    
 
 </aside>
 
@@ -855,27 +856,87 @@ else
                     </div>
 
 
-                    <div class="cm-property-section">
+                    
+                        <div class="cm-property-section cm-category-image-section">
 
-                        <div class="cm-property-section-heading">
-                            CATEGORY IMAGE
+                            <details class="cm-media-accordion" name="attachedMedia">
+
+                                <summary class="cm-media-accordion-summary">
+
+                                    <span class="cm-media-role">CATEGORY IMAGE</span>
+
+                                    <span class="cm-media-filename">
+                                        @(editCategory.Image?.OriginalFileName ?? "No image assigned")
+                                    </span>
+
+                                    <span class="cm-media-expand-icon"></span>
+
+                                </summary>
+
+                                <div class="cm-media-accordion-content">
+
+                                    @if (editCategory.Image != null)
+                                    {
+                                        <img src="@Url.Content("~/" + editCategory.Image.StorageKey)"
+                                             alt="@editCategory.Name"
+                                             class="cm-category-image-preview" />
+                                    }
+
+                                    <div class="cm-category-image-actions">
+
+                                        <input type="file"
+                                               id="categoryImageFile"
+                                               name="imageFile"
+                                               accept=".jpg,.jpeg,.png,.webp"
+                                               class="cm-category-image-file" />
+
+                                        @if (editCategory.Image != null)
+                                        {
+                                            <button type="submit" class="cm-save-button">
+                                                REPLACE
+                                            </button>
+
+                                            <details class="cm-remove-confirm">
+
+                                                <summary class="cm-remove-media-button">
+                                                    REMOVE
+                                                </summary>
+
+                                                <div class="cm-remove-confirm-panel">
+
+                                                    <span>Remove this category image?</span>
+
+                                                    <div class="cm-remove-confirm-actions">
+
+                                                        <button type="button"
+                                                                class="cm-remove-cancel"
+                                                                onclick="this.closest('details').open = false">
+                                                            CANCEL
+                                                        </button>
+
+                                                        <button type="button"
+                                                                class="cm-remove-confirm-button"
+                                                                onclick="this.closest('form').querySelector('[name=removeImage]').value='true'; this.closest('form').requestSubmit()">
+                                                            CONFIRM REMOVE
+                                                        </button>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </details>
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                            </details>
+
+                            <input type="hidden" name="removeImage" value="false" />
 
                         </div>
 
-                        <div class="cm-field">
-
-                            <label for="imageFile">
-                                UPLOAD IMAGE
-                            </label>
-
-                            <input type="file"
-                                   id="imageFile"
-                                   name="imageFile"
-                                   accept=".jpg,.jpeg,.png,.webp" />
-
-                        </div>
-
-                    </div>
 
 
                     <div class="cm-featured-field">
@@ -1083,84 +1144,137 @@ else
                     </div>
 
 
-                    <div class="cm-property-section">
+                   
+                        <div class="cm-property-section cm-category-image-section">
 
-                        <div class="cm-property-section-heading">
-                            CATEGORY IMAGE
+                            <details class="cm-media-accordion" name="attachedMedia">
+
+                                <summary class="cm-media-accordion-summary">
+
+                                    <span class="cm-media-role">CATEGORY IMAGE</span>
+
+                                    <span class="cm-media-filename">
+                                        @(editCategory.Image?.OriginalFileName ?? "No image assigned")
+                                    </span>
+
+                                    <span class="cm-media-expand-icon"></span>
+
+                                </summary>
+
+                                <div class="cm-media-accordion-content">
+
+                                    @if (editCategory.Image != null)
+                                    {
+                                        <img src="@Url.Content("~/" + editCategory.Image.StorageKey)"
+                                             alt="@editCategory.Name"
+                                             class="cm-category-image-preview" />
+                                    }
+
+                                    <div class="cm-category-image-actions">
+
+                                        <input type="file"
+                                               id="categoryImageFile"
+                                               name="imageFile"
+                                               accept=".jpg,.jpeg,.png,.webp"
+                                               class="cm-category-image-file" />
+
+                                        @if (editCategory.Image != null)
+                                        {
+                                            <button type="submit"
+                                                    class="cm-save-button"
+                                                    onclick="if (!document.getElementById('categoryImageFile').files.length) {
+                                                alert('Please choose an image first.');
+                                                return false;
+                                                }">
+                                                REPLACE
+                                            </button>
+                                        }
+
+                                        @if (editCategory.Image != null)
+                                        {
+                                            <details class="cm-remove-confirm">
+
+                                                <summary class="cm-remove-media-button">
+                                                    REMOVE
+                                                </summary>
+
+                                                <div class="cm-remove-confirm-panel">
+
+                                                    <span>Remove this category image?</span>
+
+                                                    <div class="cm-remove-confirm-actions">
+
+                                                        <button type="button"
+                                                                class="cm-remove-cancel"
+                                                                onclick="this.closest('details').open = false">
+                                                            CANCEL
+                                                        </button>
+
+                                                        <button type="button"
+                                                                class="cm-remove-confirm-button"
+                                                                onclick="this.closest('form').querySelector('[name=removeImage]').value='true'; this.closest('form').requestSubmit()">
+                                                            CONFIRM REMOVE
+                                                        </button>
+
+                                                    </div>
+
+                                                </div>
+                                            </details>
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                            </details>
+
+                            <input type="hidden" name="removeImage" value="false" />
+
                         </div>
 
-                        @if (editCategory.Image != null)
-                        {
-                            <div class="cm-field">
 
-                                <img src="@Url.Content("~/" + editCategory.Image.StorageKey)"
-                                     alt="@editCategory.Name"
-                                     style="max-width: 100%; max-height: 140px; object-fit: cover;" />
+                        <div class="cm-category-bottom-row">
+
+                            <div class="cm-featured-field">
 
                                 <label>
                                     <input type="checkbox"
-                                           name="removeImage"
-                                           value="true" />
+                                           name="IsActive"
+                                           value="true"
+                                           checked="@editCategory.IsActive" />
 
-                                    REMOVE CURRENT IMAGE
+                                    <span>ACTIVE CATEGORY</span>
                                 </label>
 
+                                <input type="hidden"
+                                       name="IsActive"
+                                       value="false" />
+
+                            </div>
+
+                            <div class="cm-category-form-actions">
+
+                                <a asp-controller="Content"
+                                   asp-action="Index"
+                                   asp-route-categoryId="@editCategory.Id"
+                                   class="cm-cancel-button">
+                                    CANCEL
+                                </a>
+
+                                <button type="submit" class="cm-save-button">
+                                    SAVE CATEGORY
+                                </button>
+
+                            </div>
+
+                        </div>
+                        @if (TempData["CategoryMessage"] != null)
+                        {
+                            <div class="cm-category-success-message">
+                                <span class="cm-success-icon">✓</span>
+                                @TempData["CategoryMessage"]
                             </div>
                         }
-
-                        <div class="cm-field">
-
-                            <label for="imageFile">
-                                @(editCategory.Image == null ? "UPLOAD IMAGE" : "REPLACE IMAGE")
-                            </label>
-
-                            <input type="file"
-                                   id="imageFile"
-                                   name="imageFile"
-                                   accept=".jpg,.jpeg,.png,.webp" />
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="cm-property-section">
-
-                        <div class="cm-featured-field">
-
-                            <label>
-                                <input type="checkbox"
-                                       name="IsActive"
-                                       value="true"
-                                       checked="@editCategory.IsActive" />
-
-                                <span>ACTIVE CATEGORY</span>
-                            </label>
-
-                        </div>
-
-                        <input type="hidden"
-                               name="IsActive"
-                               value="false" />
-
-                    </div>
-
-
-                    <div class="cm-category-form-actions">
-
-                        <a asp-controller="Content"
-                           asp-action="Index"
-                           asp-route-categoryId="@editCategory.Id"
-                           class="cm-cancel-button">
-                            CANCEL
-                        </a>
-
-                        <button type="submit"
-                                class="cm-save-button">
-                            SAVE CATEGORY
-                        </button>
-
-                    </div>
 
                 
                 </form>
@@ -1569,231 +1683,222 @@ else if (createMode)
 
 
         
-@if (selectedItem != null || createMode)
-{
-    <!-- FULL WIDTH MEDIA FOOTER -->
-    <section class="cm-media-footer">
 
-        <!-- EXISTING ATTACHMENTS -->
-        <div class="cm-media-footer-existing">
-
-            <div class="cm-media-footer-heading">
-                ATTACHED MEDIA
-            </div>
-
-            @if (TempData["MediaError"] is string mediaError)
+            @if (selectedItem != null || createMode)
             {
-                <div class="cm-validation-summary">
-                    @mediaError
-                </div>
-            }
+                <!-- FULL WIDTH MEDIA FOOTER -->
+                <section class="cm-media-footer">
 
-            @if (selectedItem != null &&
-                 selectedItem.ContentMedia != null &&
-                 selectedItem.ContentMedia.Any())
-            {
-                <div class="cm-media-footer-list">
+                    <!-- EXISTING ATTACHMENTS -->
+                    <div class="cm-media-footer-existing">
 
-                    @foreach (var media in selectedItem.ContentMedia)
-                    {
-                        var replacementAccept = media.MediaAsset?.MediaType switch
+                        <div class="cm-media-footer-heading">
+                            ATTACHED MEDIA
+                        </div>
+
+                        @if (TempData["MediaError"] is string mediaError)
                         {
-                            MediaType.Video => ".mp4,.webm,.mov",
-                            MediaType.Image => ".jpg,.jpeg,.png,.webp",
-                            MediaType.Document => ".pdf",
-                            MediaType.Audio => ".mp3,.wav",
-                            _ => ""
-                        };
+                            <div class="cm-validation-summary">
+                                @mediaError
+                            </div>
+                        }
 
-                        <div class="cm-media-footer-row">
+                        @if (selectedItem != null &&
+                             selectedItem.ContentMedia != null &&
+                             selectedItem.ContentMedia.Any())
+                        {
+                            <div class="cm-media-footer-list">
 
-                            <span class="cm-media-role">
-                                @media.Role:
-                            </span>
-
-                            <span class="cm-media-filename">
-                                @media.MediaAsset?.OriginalFileName
-                            </span>
-
-                            <span class="cm-media-details">
-                                @media.MediaAsset?.MediaType
-
-                                @if (media.MediaAsset != null)
+                                @foreach (var media in selectedItem.ContentMedia)
                                 {
-                                    <text> · @((media.MediaAsset.FileSizeBytes / 1024.0).ToString("N0")) KB</text>
-                                }
-                            </span>
+                                    var replacementAccept = media.MediaAsset?.MediaType switch
+                                    {
+                                        MediaType.Video => ".mp4,.webm,.mov",
+                                        MediaType.Image => ".jpg,.jpeg,.png,.webp",
+                                        MediaType.Document => ".pdf",
+                                        MediaType.Audio => ".mp3,.wav",
+                                        _ => ""
+                                    };
 
-                            <!-- REPLACE MEDIA -->
-                            <form asp-controller="Content"
-                                  asp-action="ReplaceMedia"
-                                  method="post"
-                                  enctype="multipart/form-data"
-                                  class="cm-replace-media-form">
+                                    <details class="cm-media-accordion"
+                                             name="attachedMedia">
 
-                                <input type="hidden"
-                                       name="contentItemId"
-                                       value="@selectedItem.Id" />
+                                        <!-- COMPACT ONE-LINE HEADER -->
+                                        <summary class="cm-media-accordion-summary">
 
-                                <input type="hidden"
-                                       name="mediaId"
-                                       value="@media.Id" />
+                                            <span class="cm-media-role">
+                                                @media.Role
+                                            </span>
 
-                                <input type="file"
-                                       name="replacementFile"
-                                       accept="@replacementAccept"
-                                       required />
+                                            <span class="cm-media-filename">
+                                                @media.MediaAsset?.OriginalFileName
+                                            </span>
 
-                                <button type="submit"
-                                        class="cm-save-button">
-                                    REPLACE
-                                </button>
+                                            <span class="cm-media-details">
+                                                @media.MediaAsset?.MediaType
 
-                            </form>
+                                                @if (media.MediaAsset != null)
+                                                {
+                                                    <text> · @((media.MediaAsset.FileSizeBytes / 1024.0).ToString("N0")) KB</text>
+                                                }
+                                            </span>
 
-                            <!-- REMOVE MEDIA -->
-                            <form asp-controller="Content"
-                                  asp-action="RemoveMedia"
-                                  method="post"
-                                  class="cm-remove-media-form">
+                                            <span class="cm-media-expand-icon"></span>
 
-                                <input type="hidden"
-                                       name="contentItemId"
-                                       value="@selectedItem.Id" />
+                                        </summary>
 
-                                <input type="hidden"
-                                       name="mediaId"
-                                       value="@media.Id" />
+                                        <!-- EXPANDED CONTROLS -->
+                                        <div class="cm-media-accordion-content">
 
-                                <details class="cm-remove-confirm">
+                                            <!-- REPLACE MEDIA -->
+                                            <form asp-controller="Content"
+                                                  asp-action="ReplaceMedia"
+                                                  method="post"
+                                                  enctype="multipart/form-data"
+                                                  class="cm-replace-media-form">
 
-                                    <summary class="cm-remove-media-button">
-                                        REMOVE
-                                    </summary>
+                                                <input type="hidden"
+                                                       name="contentItemId"
+                                                       value="@selectedItem.Id" />
 
-                                    <div class="cm-remove-confirm-panel">
+                                                <input type="hidden"
+                                                       name="mediaId"
+                                                       value="@media.Id" />
 
-                                        <span>
-                                            Remove this attachment?
-                                        </span>
+                                                <input type="file"
+                                                       name="replacementFile"
+                                                       accept="@replacementAccept"
+                                                       required />
 
-                                        <div class="cm-remove-confirm-actions">
+                                                <button type="submit"
+                                                        class="cm-save-button">
+                                                    REPLACE
+                                                </button>
 
-                                            <button type="button"
-                                                    class="cm-remove-cancel"
-                                                    onclick="this.closest('details').open = false">
-                                                CANCEL
-                                            </button>
+                                            </form>
 
-                                            <button type="submit"
-                                                    class="cm-remove-confirm-button">
-                                                CONFIRM REMOVE
-                                            </button>
+                                            <!-- REMOVE MEDIA -->
+                                            <form asp-controller="Content"
+                                                  asp-action="RemoveMedia"
+                                                  method="post"
+                                                  class="cm-remove-media-form">
+
+                                                <input type="hidden"
+                                                       name="contentItemId"
+                                                       value="@selectedItem.Id" />
+
+                                                <input type="hidden"
+                                                       name="mediaId"
+                                                       value="@media.Id" />
+
+                                                <details class="cm-remove-confirm">
+
+                                                    <summary class="cm-remove-media-button">
+                                                        REMOVE
+                                                    </summary>
+
+                                                    <div class="cm-remove-confirm-panel">
+
+                                                        <span>
+                                                            Remove this attachment?
+                                                        </span>
+
+                                                        <div class="cm-remove-confirm-actions">
+
+                                                            <button type="button"
+                                                                    class="cm-remove-cancel"
+                                                                    onclick="this.closest('details').open = false">
+                                                                CANCEL
+                                                            </button>
+
+                                                            <button type="submit"
+                                                                    class="cm-remove-confirm-button">
+                                                                CONFIRM REMOVE
+                                                            </button>
+
+                                                        </div>
+                                                    </div>
+                                                </details>
+
+                                            </form>
 
                                         </div>
-                                    </div>
-                                </details>
-                            </form>
+
+                                    </details>
+                                }
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="cm-no-media">
+                                No media attached.
+                            </div>
+                        }
+
+                    </div>
+
+                    <!-- ADD MEDIA -->
+                    <div class="cm-media-footer-add">
+
+                        <div class="cm-media-footer-heading">
+                            ADD MEDIA
+                        </div>
+
+                        <p class="cm-upload-description">
+                            Select one or more files.
+                        </p>
+
+                        <input type="file"
+                               id="MediaFiles"
+                               name="mediaFiles"
+                               form="@(createMode ? "createContentForm" : "editContentForm")"
+                               accept=".mp4,.webm,.mov,.jpg,.jpeg,.png,.webp,.mp3,.wav,.pdf"
+                               multiple />
+
+                        <small>
+                            Videos: MP4, WebM, MOV.
+                            Images: JPG, PNG, WebP.
+                            Audio: MP3, WAV.
+                            Documents: PDF.
+                        </small>
+
+                        <div class="cm-media-footer-actions">
+
+                            @if (createMode)
+                            {
+                                <a asp-controller="Content"
+                                   asp-action="Index"
+                                   asp-route-categoryId="@selectedCategoryId"
+                                   asp-route-status="@selectedStatus"
+                                   class="cm-cancel-button">
+                                    CANCEL
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Content"
+                                   asp-action="Index"
+                                   asp-route-selectedId="@selectedItem!.Id"
+                                   asp-route-categoryId="@selectedCategoryId"
+                                   asp-route-status="@selectedStatus"
+                                   class="cm-cancel-button">
+                                    CANCEL
+                                </a>
+                            }
+
+                            <button type="submit"
+                                    form="@(createMode ? "createContentForm" : "editContentForm")"
+                                    class="cm-save-button">
+
+                                @(createMode ? "CREATE CONTENT" : "SAVE CHANGES")
+
+                            </button>
 
                         </div>
-                    }
 
-                </div>
+                    </div>
+
+                </section>
             }
-            else
-            {
-                <div class="cm-no-media">
-                    No media attached.
-                </div>
-            }
-
-        </div>
-
-        <!-- ADD MEDIA -->
-        <div class="cm-media-footer-add">
-
-            <div class="cm-media-footer-heading">
-                ADD MEDIA
-            </div>
-
-            <p class="cm-upload-description">
-                Select one or more files.
-            </p>
-
-            <input type="file"
-                   id="MediaFiles"
-                   name="mediaFiles"
-                   form="@(createMode ? "createContentForm" : "editContentForm")"
-                   accept=".mp4,.webm,.mov,.jpg,.jpeg,.png,.webp,.mp3,.wav,.pdf"
-                   multiple />
-
-            <small>
-                Videos: MP4, WebM, MOV.
-                Images: JPG, PNG, WebP.
-                Audio: MP3, WAV.
-                Documents: PDF.
-            </small>
-
-            <div class="cm-media-footer-actions">
-
-                @if (createMode)
-                {
-                    <a asp-controller="Content"
-                       asp-action="Index"
-                       asp-route-categoryId="@selectedCategoryId"
-                       asp-route-status="@selectedStatus"
-                       class="cm-cancel-button">
-                        CANCEL
-                    </a>
-                }
-                else
-                {
-                    <a asp-controller="Content"
-                       asp-action="Index"
-                       asp-route-selectedId="@selectedItem!.Id"
-                       asp-route-categoryId="@selectedCategoryId"
-                       asp-route-status="@selectedStatus"
-                       class="cm-cancel-button">
-                        CANCEL
-                    </a>
-                }
-
-                <button type="submit"
-                        form="@(createMode ? "createContentForm" : "editContentForm")"
-                        class="cm-save-button">
-
-                    @(createMode ? "CREATE CONTENT" : "SAVE CHANGES")
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </section>
-}
-
-
-    </main>
-
-
-
-    <!-- STATUS BAR -->
-    <footer class="cm-statusbar">
-
-        <div class="cm-statusbar-left">
-
-            <span class="cm-ready-indicator"></span>
-
-            CONTENT MANAGER READY
-
-        </div>
-
-        <div class="cm-statusbar-right">
-            STEFAN'S DRUM CORNER
-        </div>
-
-    </footer>
-
-</div>
 

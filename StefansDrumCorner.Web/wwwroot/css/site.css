@@ -2687,6 +2687,45 @@ body.management-layout {
     background: #252525;
 }
 
+/* CATEGORY IMAGE */
+
+.cm-category-image-section {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.cm-category-image-preview {
+    display: block;
+    width: 180px;
+    max-width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+    object-position: left center;
+    margin-bottom: 12px;
+    background: #252525;
+    border: 1px solid #505050;
+    border-radius: 4px;
+}
+
+.cm-category-image-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+    .cm-category-image-actions .cm-save-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+.cm-category-image-file {
+    display: none;
+}
+
+
 
 
 
