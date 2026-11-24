@@ -317,6 +317,7 @@ namespace StefansDrumCorner.Web.Controllers
 
             return RedirectToAction("Index", "Content", new
             {
+                categoriesView = true,
                 editCategoryId = category.Id
             });
         }
@@ -610,59 +611,66 @@ namespace StefansDrumCorner.Web.Controllers
             return slug;
         }
 
+
         private async Task<IActionResult> ReturnToWorkspaceAsync(
             ContentCategory categoryForm,
             bool newCategoryMode,
             bool editCategoryMode = false)
-                {
-                    var categories = await _context.ContentCategories
-                        .Where(c => c.IsActive)
-                        .OrderBy(c => c.ParentCategoryId.HasValue)
-                        .ThenBy(c => c.ParentCategoryId)
-                        .ThenBy(c => c.DisplayOrder)
-                        .ToListAsync();
+        {
+            var categories = await _context.ContentCategories
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.ParentCategoryId.HasValue)
+                .ThenBy(c => c.ParentCategoryId)
+                .ThenBy(c => c.DisplayOrder)
+                .ToListAsync();
 
-                    var archivedCategories = await _context.ContentCategories
-                        .Where(c =>
-                            !c.IsActive &&
-                            (c.ParentCategoryId == null ||
-                             c.ParentCategory!.IsActive))
-                        .Include(c => c.ParentCategory)
-                        .Include(c => c.SubCategories.Where(s => !s.IsActive))
-                        .OrderBy(c => c.ParentCategoryId)
-                        .ThenBy(c => c.DisplayOrder)
-                        .ToListAsync();
+            var rootCategories = categories
+                .Where(c => c.ParentCategoryId == null)
+                .ToList();
 
-                    var contentItems = await _context.ContentItems
-                        .Include(c => c.Category)
-                        .OrderBy(c => c.DisplayOrder)
-                        .ThenByDescending(c => c.CreatedAtUtc)
-                        .ToListAsync();
+            var archivedCategories = await _context.ContentCategories
+                .Where(c =>
+                    !c.IsActive &&
+                    (c.ParentCategoryId == null ||
+                     c.ParentCategory!.IsActive))
+                .Include(c => c.ParentCategory)
+                .Include(c => c.SubCategories.Where(s => !s.IsActive))
+                .OrderBy(c => c.ParentCategoryId)
+                .ThenBy(c => c.DisplayOrder)
+                .ToListAsync();
 
-                    ViewBag.CreateMode = false;
-                    ViewBag.NewContentItem = new ContentItem();
+            var contentItems = await _context.ContentItems
+                .Include(c => c.Category)
+                .OrderBy(c => c.DisplayOrder)
+                .ThenByDescending(c => c.CreatedAtUtc)
+                .ToListAsync();
 
-                    ViewBag.NewCategoryMode = newCategoryMode;
-                    ViewBag.NewCategory = newCategoryMode ? categoryForm : null;
+            ViewBag.CreateMode = false;
+            ViewBag.NewContentItem = new ContentItem();
 
-                    ViewBag.EditCategory = editCategoryMode ? categoryForm : null;
+            ViewBag.NewCategoryMode = newCategoryMode;
+            ViewBag.NewCategory = newCategoryMode ? categoryForm : null;
 
-                    ViewBag.ShowArchivedCategories = false;
-                    ViewBag.ArchivedCategories = archivedCategories;
+            ViewBag.EditCategory = editCategoryMode ? categoryForm : null;
 
-                    ViewBag.SelectedItem = null;
-                    ViewBag.Categories = categories;
+            ViewBag.ShowArchivedCategories = false;
+            ViewBag.ArchivedCategories = archivedCategories;
 
-                    ViewBag.SelectedCategoryId = editCategoryMode
-                        ? categoryForm.Id
-                        : categoryForm.ParentCategoryId;
+            ViewBag.SelectedItem = null;
+            ViewBag.Categories = categories;
+           
 
-                    ViewBag.SelectedStatus = "";
+            ViewBag.SelectedCategoryId = editCategoryMode
+                ? categoryForm.Id
+                : categoryForm.ParentCategoryId;
 
-                    return View(
-                        "~/Views/Content/Index.cshtml",
-                        contentItems);
-                }
+            ViewBag.SelectedStatus = "";
+
+            return View(
+                "~/Views/Content/Index.cshtml",
+                contentItems);
+        }
+
 
         private IActionResult RedirectToContentManager()
         {

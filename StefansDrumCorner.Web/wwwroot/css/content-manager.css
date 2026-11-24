@@ -229,6 +229,7 @@
         color: #b0e0b8 !important;
     }
 
+/* Category tree */
 .cm-category-list {
     display: flex;
     flex-direction: column;
@@ -242,7 +243,7 @@
 .cm-category-summary {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     min-height: 37px;
     padding: 7px 9px;
     color: #e0e0e0;
@@ -252,13 +253,13 @@
     transition: background 0.2s ease;
 }
 
-    .cm-category-summary::-webkit-details-marker {
-        display: none;
-    }
+.cm-category-summary::-webkit-details-marker {
+    display: none;
+}
 
-    .cm-category-summary:hover {
-        background: #414141;
-    }
+.cm-category-summary:hover {
+    background: #414141;
+}
 
 .cm-category-chevron {
     width: 7px;
@@ -274,21 +275,81 @@
     transform: rotate(45deg);
 }
 
+/* Folder icons */
+.cm-folder-icon {
+    position: relative;
+    display: inline-block;
+    width: 13px;
+    height: 9px;
+    flex-shrink: 0;
+    border: 1px solid currentColor;
+    border-radius: 1px;
+}
+
+    .cm-folder-icon::before {
+        position: absolute;
+        top: -4px;
+        left: 0;
+        width: 6px;
+        height: 3px;
+        border: 1px solid currentColor;
+        border-bottom: 0;
+        border-radius: 2px 2px 0 0;
+        content: "";
+    }
+
+.cm-folder-main {
+    color: #d5ad61;
+}
+
+.cm-folder-sub {
+    color: #929292;
+}
+
+/* Category names */
 .cm-category-name {
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    color: #e0e0e0 !important;
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.cm-category-name,
+.cm-subcategory-link {
+    text-decoration: none;
+}
+
+.cm-category-name:hover {
+    color: #fff !important;
+}
+
+/* MAIN and SUB labels */
+.cm-category-type {
+    flex-shrink: 0;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+}
+
+.cm-category-type-main {
+    color: #d5ad61;
+}
+
+.cm-category-type-sub {
+    color: #858585;
+}
+
 .cm-category-count {
+    flex-shrink: 0;
     color: #999;
     font-size: 9px;
     font-variant-numeric: tabular-nums;
 }
 
+/* Subcategory indentation */
 .cm-category-subcategories {
     display: flex;
     flex-direction: column;
@@ -296,11 +357,9 @@
     padding: 2px 0 8px 17px;
 }
 
-.cm-category-link,
 .cm-subcategory-link {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     min-height: 30px;
     padding: 6px 9px;
@@ -310,47 +369,25 @@
     transition: background 0.2s ease, color 0.2s ease;
 }
 
-    .cm-category-link:hover,
     .cm-subcategory-link:hover {
         background: #444;
         color: #fff !important;
     }
 
 .cm-category-link-name {
+    flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+/* Selected category */
 .cm-category-selected {
     background: #494949;
     border-left-color: var(--cm-blue);
     color: #fff !important;
 }
-
-.cm-root-category-link {
-    color: #d2d2d2 !important;
-}
-
-.cm-category-management {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 0 10px 9px 27px;
-}
-
-.cm-category-archive-form {
-    display: inline-flex;
-    margin: 0;
-}
-
-.cm-sidebar-divider {
-    height: 1px;
-    margin: 22px 8px;
-    background: #505050;
-}
-
 
 /* PUBLICATION FILTERS */
 
@@ -378,16 +415,16 @@
     transition: background 0.2s ease, color 0.2s ease;
 }
 
-    .cm-nav-item:hover {
-        background: #454545;
-        color: #fff !important;
-    }
+.cm-nav-item:hover {
+    background: #454545;
+    color: #fff !important;
+}
 
-    .cm-nav-item.cm-filter-active {
-        background: #494949;
-        border-left-color: var(--cm-blue);
-        color: #fff !important;
-    }
+.cm-nav-item.cm-filter-active {
+    background: #494949;
+    border-left-color: var(--cm-blue);
+    color: #fff !important;
+}
 
 .cm-filter-dot {
     width: 6px;
@@ -403,7 +440,6 @@
 .cm-filter-dot-published {
     background: var(--cm-green);
 }
-
 
 /* ---------------------------------------------------------
    5. MIDDLE PANEL: CONTENT LIST
@@ -596,6 +632,7 @@
     font-size: 11px;
     line-height: 1.6;
 }
+
 
 
 /* ---------------------------------------------------------
@@ -1747,6 +1784,34 @@
     .cm-media-accordion-content .cm-remove-media-form {
         flex: 0 0 auto;
     }
+
+/* SAVED IMAGE PREVIEWS */
+
+.cm-category-image-preview {
+    display: block;
+    width: auto;
+    max-width: 173px;
+    max-height: 120px;
+    height: auto;
+    object-fit: contain;
+    object-position: left center;
+    margin: 12px 0;
+    border: 1px solid var(--cm-border);
+    border-radius: 4px;
+}
+
+.cm-attached-image-preview {
+    display: block;
+    width: auto;
+    max-width: 240px;
+    max-height: 160px;
+    height: auto;
+    object-fit: contain;
+    object-position: left center;
+    margin: 0 0 14px;
+    border: 1px solid var(--cm-border);
+    border-radius: 4px;
+}
 
 /* Narrow screens */
 

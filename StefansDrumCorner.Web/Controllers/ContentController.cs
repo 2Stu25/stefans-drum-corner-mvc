@@ -74,12 +74,47 @@ namespace StefansDrumCorner.Web.Controllers
                     return NotFound();
                 }
             }
-            
+
+
+            // Load content items.
+            // Determine which category should filter the content overview.
+            int? effectiveCategoryId = categoryId
+                ?? editCategoryId
+                ?? (newCategory ? parentCategoryId : null);
 
             // Load content items.
             var query = _context.ContentItems
                 .Include(c => c.Category)
                 .AsQueryable();
+
+            if (effectiveCategoryId.HasValue)
+            {
+                var selectedCategory = categories.FirstOrDefault(
+                    c => c.Id == effectiveCategoryId.Value);
+
+                if (selectedCategory == null)
+                {
+                    return NotFound();
+                }
+
+                if (selectedCategory.ParentCategoryId == null)
+                {
+                    var subcategoryIds = categories
+                        .Where(c => c.ParentCategoryId == selectedCategory.Id)
+                        .Select(c => c.Id)
+                        .ToList();
+
+                    query = query.Where(c =>
+                        c.CategoryId == selectedCategory.Id ||
+                        (c.CategoryId.HasValue &&
+                         subcategoryIds.Contains(c.CategoryId.Value)));
+                }
+                else
+                {
+                    query = query.Where(
+                        c => c.CategoryId == selectedCategory.Id);
+                }
+            }
 
             if (categoryId.HasValue)
             {
@@ -184,7 +219,7 @@ namespace StefansDrumCorner.Web.Controllers
             // Existing workspace information.
             ViewBag.SelectedItem = selectedItem;
             ViewBag.Categories = categories;
-            ViewBag.SelectedCategoryId = categoryId;
+            ViewBag.SelectedCategoryId = effectiveCategoryId;
             ViewBag.SelectedStatus = status?.ToString();
 
             return View(contentItems);
