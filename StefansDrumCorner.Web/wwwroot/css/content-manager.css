@@ -275,36 +275,37 @@
     transform: rotate(45deg);
 }
 
-/* Folder icons */
-.cm-folder-icon {
-    position: relative;
-    display: inline-block;
-    width: 13px;
-    height: 9px;
+/* Category type labels */
+
+.cm-category-type {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
-    border: 1px solid currentColor;
-    border-radius: 1px;
+    min-width: 39px;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.5px;
 }
 
-    .cm-folder-icon::before {
-        position: absolute;
-        top: -4px;
-        left: 0;
-        width: 6px;
-        height: 3px;
-        border: 1px solid currentColor;
-        border-bottom: 0;
-        border-radius: 2px 2px 0 0;
-        content: "";
-    }
-
-.cm-folder-main {
-    color: #d5ad61;
+.cm-category-type-all {
+    background: #292929;
+    color: #eeeeee;
 }
 
-.cm-folder-sub {
-    color: #929292;
+.cm-category-type-main {
+    background: #172b42;
+    color: #4b92d0;
 }
+
+.cm-category-type-sub {
+    background: #303030;
+    color: #eeeeee;
+}
+
 
 /* Category names */
 .cm-category-name {
@@ -326,7 +327,7 @@
     color: #fff !important;
 }
 
-/* MAIN and SUB labels */
+/* ALL, MAIN and SUB labels */
 .cm-category-type {
     flex-shrink: 0;
     font-size: 8px;
@@ -334,19 +335,19 @@
     letter-spacing: 0.7px;
 }
 
+.cm-category-type-all {
+    color: #eeeeee;
+}
+
 .cm-category-type-main {
-    color: #d5ad61;
+    background: #07111a;
+    color: #3188e9;
+    border-radius: 20px;
+    padding: 4px 8px;
 }
 
 .cm-category-type-sub {
-    color: #858585;
-}
-
-.cm-category-count {
-    flex-shrink: 0;
-    color: #999;
-    font-size: 9px;
-    font-variant-numeric: tabular-nums;
+    color: #eeeeee;
 }
 
 /* Subcategory indentation */
@@ -363,7 +364,7 @@
     gap: 8px;
     min-height: 30px;
     padding: 6px 9px;
-    border-left: 2px solid transparent;
+    border-left: 0;
     color: #bdbdbd !important;
     font-size: 10px;
     transition: background 0.2s ease, color 0.2s ease;
@@ -536,7 +537,7 @@
 
     .cm-content-item.cm-content-item-selected {
         background: #414141;
-        border-left-color: var(--cm-blue);
+        
     }
 
 .cm-item-main {

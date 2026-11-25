@@ -76,7 +76,7 @@ namespace StefansDrumCorner.Web.Controllers
             }
 
 
-            // Load content items.
+
             // Determine which category should filter the content overview.
             int? effectiveCategoryId = categoryId
                 ?? editCategoryId
@@ -87,39 +87,13 @@ namespace StefansDrumCorner.Web.Controllers
                 .Include(c => c.Category)
                 .AsQueryable();
 
+            // Filter by selected category.
+            // Selecting a main category includes its own content
+            // and content assigned to all its subcategories.
             if (effectiveCategoryId.HasValue)
             {
                 var selectedCategory = categories.FirstOrDefault(
                     c => c.Id == effectiveCategoryId.Value);
-
-                if (selectedCategory == null)
-                {
-                    return NotFound();
-                }
-
-                if (selectedCategory.ParentCategoryId == null)
-                {
-                    var subcategoryIds = categories
-                        .Where(c => c.ParentCategoryId == selectedCategory.Id)
-                        .Select(c => c.Id)
-                        .ToList();
-
-                    query = query.Where(c =>
-                        c.CategoryId == selectedCategory.Id ||
-                        (c.CategoryId.HasValue &&
-                         subcategoryIds.Contains(c.CategoryId.Value)));
-                }
-                else
-                {
-                    query = query.Where(
-                        c => c.CategoryId == selectedCategory.Id);
-                }
-            }
-
-            if (categoryId.HasValue)
-            {
-                var selectedCategory = categories.FirstOrDefault(
-                    c => c.Id == categoryId.Value);
 
                 if (selectedCategory == null)
                 {
@@ -196,20 +170,21 @@ namespace StefansDrumCorner.Web.Controllers
             // Category workspace information.
             ViewBag.NewCategoryMode = newCategory;
             ViewBag.EditCategory = categoryToEdit;
-                var newCategoryModel = new ContentCategory
-                {
-                    IsActive = true
-                };
 
-                // Only allow an active main category to be selected as the parent.
-                if (parentCategoryId.HasValue &&
-                    categories.Any(c =>
-                        c.Id == parentCategoryId.Value &&
-                        c.ParentCategoryId == null &&
-                        c.IsActive))
-                {
-                    newCategoryModel.ParentCategoryId = parentCategoryId;
-                }
+            var newCategoryModel = new ContentCategory
+            {
+                IsActive = true
+            };
+
+            // Only allow an active main category to be selected as the parent.
+            if (parentCategoryId.HasValue &&
+                categories.Any(c =>
+                    c.Id == parentCategoryId.Value &&
+                    c.ParentCategoryId == null &&
+                    c.IsActive))
+            {
+                newCategoryModel.ParentCategoryId = parentCategoryId;
+            }
 
             ViewBag.NewCategory = newCategoryModel;
             ViewBag.ShowArchivedCategories = showArchived;
