@@ -4,6 +4,7 @@
 
 @{
     ViewData["Title"] = Model.Name;
+
     var contentItems = ViewBag.ContentItems as List<ContentItem>
         ?? new List<ContentItem>();
 }
@@ -45,21 +46,15 @@
         </button>
 
     </form>
-    @if (!contentItems.Any() && !(bool)ViewBag.HasSubCategories)
-    {
-        <form asp-controller="Categories"
-              asp-action="Delete"
-              asp-route-id="@Model.Id"
-              method="post"
-              class="content-manager-form">
 
-            <button type="submit"
-                    class="content-manager-back"
-                    onclick="return confirm('Permanently delete this empty category? This action cannot be undone.')">
-                DELETE CATEGORY
-            </button>
-        </form>
-    }
+    <a asp-controller="Categories"
+       asp-action="Delete"
+       asp-route-id="@Model.Id"
+       class="content-manager-back">
+
+        DELETE CATEGORY
+
+    </a>
 
     @if (Model.SubCategories.Any())
     {
@@ -111,7 +106,6 @@
                     <thead>
                         <tr>
                             <th>TITLE</th>
-                            <th>TYPE</th>
                             <th>STATUS</th>
                             <th>DISPLAY ORDER</th>
                             <th></th>
@@ -123,7 +117,6 @@
                         {
                             <tr>
                                 <td>@item.Title</td>
-                               
                                 <td>@item.Status</td>
                                 <td>@item.DisplayOrder</td>
                                 <td>

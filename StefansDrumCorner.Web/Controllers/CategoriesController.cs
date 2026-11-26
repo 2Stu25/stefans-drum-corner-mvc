@@ -464,8 +464,7 @@ namespace StefansDrumCorner.Web.Controllers
         // DELETE
         // =====================================================
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
             var category = await _context.ContentCategories
@@ -476,31 +475,162 @@ namespace StefansDrumCorner.Web.Controllers
                 return NotFound();
             }
 
-            bool hasContentItems = await _context.ContentItems
-                .AnyAsync(c => c.CategoryId == id);
+            var subCategories = await _context.ContentCategories
+                .Where(c => c.ParentCategoryId == id)
+                .OrderBy(c => c.DisplayOrder)
+                .ToListAsync();
 
-            if (hasContentItems)
+            var categoryIds = subCategories
+                .Select(c => c.Id)
+                .Append(id)
+                .ToList();
+
+            int contentItemCount = await _context.ContentItems
+                .CountAsync(c => c.CategoryId.HasValue &&
+                                 categoryIds.Contains(c.CategoryId.Value));
+
+            ViewBag.SubCategories = subCategories;
+            ViewBag.SubCategoryCount = subCategories.Count;
+            ViewBag.ContentItemCount = contentItemCount;
+
+            return View(category);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id, bool confirm)
+        {
+            if (!confirm)
             {
-                return BadRequest(
-                    "This category cannot be deleted because it contains content items.");
+                return BadRequest("Deletion was not confirmed.");
             }
 
-            bool hasSubCategories = await _context.ContentCategories
-                .AnyAsync(c => c.ParentCategoryId == id);
+            var category = await _context.ContentCategories
+                .FirstOrDefaultAsync(c => c.Id == id);
 
-            if (hasSubCategories)
+            if (category == null)
             {
-                return BadRequest(
-                    "This category cannot be deleted because it has subcategories.");
+                return NotFound();
             }
 
             int? parentCategoryId = category.ParentCategoryId;
 
-            _context.ContentCategories.Remove(category);
+            // Find the selected category and all its subcategories.
+            var subCategories = await _context.ContentCategories
+                .Where(c => c.ParentCategoryId == id)
+                .ToListAsync();
 
-            await RenumberActiveCategories(parentCategoryId);
+            var categoriesToDelete = subCategories
+                .Select(c => c.Id)
+                .Append(id)
+                .ToList();
 
-            await _context.SaveChangesAsync();
+            // Load all content assigned to these categories,
+            // including its associated media records and assets.
+            var contentItems = await _context.ContentItems
+                .Where(c => c.CategoryId.HasValue &&
+                            categoriesToDelete.Contains(c.CategoryId.Value))
+                .Include(c => c.ContentMedia)
+                    .ThenInclude(m => m.MediaAsset)
+                .ToListAsync();
+
+            // Collect media assets referenced by the content.
+            var mediaAssets = contentItems
+                .SelectMany(c => c.ContentMedia)
+                .Select(m => m.MediaAsset)
+                .ToList();
+
+            // Also collect category images.
+            var categoryImages = await _context.ContentCategories
+                .Where(c => categoriesToDelete.Contains(c.Id) &&
+                            c.ImageId.HasValue)
+                .Select(c => c.Image)
+                .Where(image => image != null)
+                .ToListAsync();
+
+            mediaAssets.AddRange(
+                categoryImages.Cast<MediaAsset>());
+
+            // Keep only unique asset records.
+            var candidateAssets = mediaAssets
+                .GroupBy(m => m.Id)
+                .Select(g => g.First())
+                .ToList();
+
+            var filesToDelete = new List<string>();
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                // Delete content first.
+                // Related ContentMedia records are removed by cascade.
+                _context.ContentItems.RemoveRange(contentItems);
+
+                // Delete the selected category and its subcategories.
+                _context.ContentCategories.RemoveRange(
+                    await _context.ContentCategories
+                        .Where(c => categoriesToDelete.Contains(c.Id))
+                        .ToListAsync());
+
+                await _context.SaveChangesAsync();
+
+                // Find assets that are no longer referenced by any
+                // remaining content or category.
+                foreach (var asset in candidateAssets)
+                {
+                    bool usedByContent = await _context.ContentMedia
+                        .AnyAsync(m => m.MediaAssetId == asset.Id);
+
+                    bool usedByCategory = await _context.ContentCategories
+                        .AnyAsync(c => c.ImageId == asset.Id);
+
+                    if (usedByContent || usedByCategory)
+                    {
+                        continue;
+                    }
+
+                    filesToDelete.Add(asset.StorageKey);
+                    _context.MediaAssets.Remove(asset);
+                }
+
+                await _context.SaveChangesAsync();
+
+                // Renumber the remaining active categories.
+                await RenumberActiveCategories(parentCategoryId);
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+
+            // Only delete physical files after the database transaction
+            // has succeeded. Shared assets were excluded above.
+            foreach (string storageKey in filesToDelete.Distinct())
+            {
+                try
+                {
+                    await _mediaStorage.DeleteFileAsync(storageKey);
+                }
+                catch (IOException)
+                {
+                    // Database references are already removed.
+                    // Physical cleanup can be handled separately.
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // Do not undo a successful database deletion
+                    // because of a file permission problem.
+                }
+            }
+
+            TempData["CategoryMessage"] = "CATEGORY DELETED SUCCESSFULLY";
 
             return RedirectToContentManager();
         }

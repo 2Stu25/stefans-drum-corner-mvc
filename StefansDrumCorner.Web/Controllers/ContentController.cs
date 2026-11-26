@@ -29,17 +29,17 @@ namespace StefansDrumCorner.Web.Controllers
 
 
         public async Task<IActionResult> Index(
-            int? selectedId,
-            int? categoryId,
-            ContentStatus? status,
-            bool create = false,
-            ContentItem? newContentItem = null,
-            bool newCategory = false,
-            int? editCategoryId = null,
-            int? parentCategoryId = null,
-            bool showArchived = false,
-            bool categoriesView = false)
-                    {
+             int? selectedId,
+             int? categoryId,
+             ContentStatus? status,
+             bool create = false,
+             ContentItem? newContentItem = null,
+             bool newCategory = false,
+             int? editCategoryId = null,
+             int? parentCategoryId = null,
+             bool showArchived = false,
+             bool categoriesView = false)
+                {
             // Load active categories for the workspace.
             var categories = await _context.ContentCategories
                 .Where(c => c.IsActive)
@@ -60,14 +60,24 @@ namespace StefansDrumCorner.Web.Controllers
                 .ThenBy(c => c.DisplayOrder)
                 .ToListAsync();
 
-            // Load the category being edited, if any.
+            // Load archived content items.
+            var archivedContentItems = await _context.ContentItems
+                .Include(c => c.Category)
+                .Where(c => c.Status == ContentStatus.Archived)
+                .OrderBy(c => c.DisplayOrder)
+                .ThenByDescending(c => c.CreatedAtUtc)
+                .ToListAsync();
+
+            // Load the selected category for editing.
             ContentCategory? categoryToEdit = null;
 
-            if (editCategoryId.HasValue)
+            int? categoryToEditId = editCategoryId ?? categoryId;
+
+            if (categoryToEditId.HasValue)
             {
                 categoryToEdit = await _context.ContentCategories
                     .Include(c => c.Image)
-                    .FirstOrDefaultAsync(c => c.Id == editCategoryId.Value);
+                    .FirstOrDefaultAsync(c => c.Id == categoryToEditId.Value);
 
                 if (categoryToEdit == null)
                 {
@@ -76,11 +86,11 @@ namespace StefansDrumCorner.Web.Controllers
             }
 
 
-
             // Determine which category should filter the content overview.
             int? effectiveCategoryId = categoryId
-                ?? editCategoryId
                 ?? (newCategory ? parentCategoryId : null);
+
+
 
             // Load content items.
             var query = _context.ContentItems
@@ -133,7 +143,7 @@ namespace StefansDrumCorner.Web.Controllers
 
             if (!create &&
                 !newCategory &&
-                !editCategoryId.HasValue &&
+                !categoryToEditId.HasValue &&
                 !showArchived &&
                 !categoriesView)
             {
@@ -189,6 +199,7 @@ namespace StefansDrumCorner.Web.Controllers
             ViewBag.NewCategory = newCategoryModel;
             ViewBag.ShowArchivedCategories = showArchived;
             ViewBag.ArchivedCategories = archivedCategories;
+            ViewBag.ArchivedContentItems = archivedContentItems;
             ViewBag.CategoriesView = categoriesView;
 
             // Existing workspace information.
@@ -683,6 +694,118 @@ namespace StefansDrumCorner.Web.Controllers
             return RedirectToAction(
                 nameof(Index),
                 new { selectedId = contentItemId });
+        }
+
+        // =====================================================
+        // RESTORE ARCHIVED CONTENT
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RestoreContent(int id)
+        {
+            var item = await _context.ContentItems
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            if (item.Status != ContentStatus.Archived)
+            {
+                return BadRequest();
+            }
+
+            item.Status = ContentStatus.Draft;
+            item.UpdatedAtUtc = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(
+                nameof(Index),
+                new { showArchived = true });
+        }
+
+        // =====================================================
+        // DELETE ARCHIVED CONTENT
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteArchivedContent(int id)
+        {
+            var item = await _context.ContentItems
+                .Include(c => c.ContentMedia)
+                    .ThenInclude(m => m.MediaAsset)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            if (item.Status != ContentStatus.Archived)
+            {
+                return BadRequest();
+            }
+
+            var storageKeysToDelete = new List<string>();
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                var mediaAssets = item.ContentMedia
+                    .Where(m => m.MediaAsset != null)
+                    .Select(m => m.MediaAsset)
+                    .DistinctBy(a => a.Id)
+                    .ToList();
+
+                _context.ContentMedia.RemoveRange(item.ContentMedia);
+                _context.ContentItems.Remove(item);
+
+                await _context.SaveChangesAsync();
+
+                foreach (var asset in mediaAssets)
+                {
+                    bool assetStillUsed = await _context.ContentMedia
+                        .AnyAsync(m => m.MediaAssetId == asset.Id);
+
+                    if (!assetStillUsed)
+                    {
+                        _context.MediaAssets.Remove(asset);
+                        storageKeysToDelete.Add(asset.StorageKey);
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+
+            // Delete physical files only after the database transaction succeeds.
+            foreach (var storageKey in storageKeysToDelete)
+            {
+                try
+                {
+                    await _mediaStorage.DeleteFileAsync(storageKey);
+                }
+                catch
+                {
+                    // Database deletion succeeded.
+                    // A leftover physical file can be cleaned up later.
+                }
+            }
+
+            return RedirectToAction(
+                nameof(Index),
+                new { showArchived = true });
         }
 
         // =====================================================

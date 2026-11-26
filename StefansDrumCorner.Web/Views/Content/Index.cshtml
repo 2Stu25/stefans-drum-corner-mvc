@@ -17,8 +17,24 @@
 
     var editCategory = ViewBag.EditCategory as ContentCategory;
 
+    bool deleteCategoryMode =
+    ViewBag.DeleteCategoryMode is bool deleteMode && deleteMode;
+
+    var deleteCategory = ViewBag.DeleteCategory as ContentCategory;
+
+    var deleteSubCategories =
+        ViewBag.DeleteSubCategories as List<ContentCategory>
+        ?? new List<ContentCategory>();
+
+    var deleteContentItems =
+        ViewBag.DeleteContentItems as List<ContentItem>
+        ?? new List<ContentItem>();
+
     var archivedCategories = ViewBag.ArchivedCategories as List<ContentCategory>
         ?? new List<ContentCategory>();
+
+    var archivedContentItems = ViewBag.ArchivedContentItems as List<ContentItem>
+        ?? new List<ContentItem>();
 
     var categories = ViewBag.Categories as List<ContentCategory>
         ?? new List<ContentCategory>();
@@ -302,7 +318,7 @@
                         </div>
 
                         <h2 class="cm-panel-title">
-                            CATEGORY ARCHIVE
+                            ARCHIVE
                         </h2>
 
                         <div class="cm-panel-description">
@@ -322,8 +338,68 @@
 
                 <div class="cm-content-list">
 
-                    @if (archivedCategories.Any())
+                    @if (archivedCategories.Any() || archivedContentItems.Any())
                     {
+                        @foreach (var item in archivedContentItems)
+                        {
+                            <div class="cm-content-item">
+
+                                <div class="cm-item-main">
+
+                                    <div class="cm-item-title">
+                                        @item.Title
+                                    </div>
+
+                                    <div class="cm-item-category">
+                                        @(item.Category != null
+                                            ? $"In {item.Category.Name} category"
+                                            : "Uncategorized")
+                                    </div>
+
+                                </div>
+
+                                <div class="cm-item-meta">
+
+                                    <span class="cm-item-category">
+                                        ARCHIVED CONTENT
+                                    </span>
+
+                                    <form asp-controller="Content"
+                                          asp-action="RestoreContent"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@item.Id" />
+
+                                        <button type="submit"
+                                                class="cm-save-button">
+                                            RESTORE
+                                        </button>
+
+                                    </form>
+
+                                    <form asp-controller="Content"
+                                          asp-action="DeleteArchivedContent"
+                                          method="post"
+                                          onsubmit="return confirm('Permanently delete this content item and its unused media files? This cannot be undone.');">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@item.Id" />
+
+                                        <button type="submit"
+                                                class="cm-remove-media-button">
+                                            DELETE
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+                        }
+                       
                         @foreach (var archived in archivedCategories)
                         {
                             <div class="cm-content-item">
@@ -357,21 +433,12 @@
 
                                     </form>
 
-                                    <form asp-controller="Categories"
-                                          asp-action="Delete"
-                                          method="post"
-                                          onsubmit="return confirm('Permanently delete this category? This cannot be undone.');">
-
-                                        <input type="hidden"
-                                               name="id"
-                                               value="@archived.Id" />
-
-                                        <button type="submit"
-                                                class="cm-remove-media-button">
-                                            DELETE
-                                        </button>
-
-                                    </form>
+                                    <a asp-controller="Categories"
+                                       asp-action="Delete"
+                                       asp-route-id="@archived.Id"
+                                       class="cm-remove-media-button">
+                                        DELETE
+                                    </a>
 
                                 </div>
 
@@ -397,20 +464,12 @@
 
                                     <div class="cm-item-meta">
 
-                                        <form asp-controller="Categories"
-                                              asp-action="Restore"
-                                              method="post">
-
-                                            <input type="hidden"
-                                                   name="id"
-                                                   value="@child.Id" />
-
-                                            <button type="submit"
-                                                    class="cm-save-button">
-                                                RESTORE
-                                            </button>
-
-                                        </form>
+                                        <a asp-controller="Categories"
+                                           asp-action="Delete"
+                                           asp-route-id="@child.Id"
+                                           class="cm-remove-media-button">
+                                            DELETE
+                                        </a>
 
                                         <form asp-controller="Categories"
                                               asp-action="Delete"
@@ -572,6 +631,7 @@
         <section class="cm-properties-panel">
             
 
+            
 
             @if (newCategoryMode)
             {
@@ -1074,10 +1134,9 @@
                         </div>
 
 
-                        <div class="cm-category-bottom-row">
+                       <div class="cm-category-bottom-row">
 
                             <div class="cm-featured-field">
-
                                 <label>
                                     <input type="checkbox"
                                            name="IsActive"
@@ -1090,17 +1149,23 @@
                                 <input type="hidden"
                                        name="IsActive"
                                        value="false" />
-
                             </div>
 
                             <div class="cm-category-form-actions">
 
                                 <a asp-controller="Content"
                                    asp-action="Index"
-                                   asp-route-categoryId="@editCategory.Id"
+                                   asp-route-categoriesView="true"
+                                   asp-route-editCategoryId="@editCategory.Id"
                                    class="cm-cancel-button">
                                     CANCEL
                                 </a>
+
+                                <button type="button"
+                                    class="cm-remove-media-button"
+                                        onclick="document.getElementById('deleteCategoryModal').showModal()">
+                                    DELETE CATEGORY
+                                </button>
 
                                 <button type="submit" class="cm-save-button">
                                     SAVE CATEGORY
@@ -1109,6 +1174,8 @@
                             </div>
 
                         </div>
+
+                       
                         @if (TempData["CategoryMessage"] != null)
                         {
                             <div class="cm-category-success-message">
@@ -1119,6 +1186,47 @@
 
                 
                 </form>
+            <dialog id="deleteCategoryModal" class="cm-delete-modal">
+
+                <div class="cm-delete-modal-content">
+
+                    <h3>DELETE CATEGORY?</h3>
+
+                    <p>
+                        Permanently delete <strong>@editCategory.Name</strong>?
+                    </p>
+
+                    <p class="cm-delete-warning">
+                        Associated collections and their content will also be deleted.
+                        This cannot be undone.
+                    </p>
+
+                    <div class="cm-delete-modal-actions">
+
+                        <button type="button"
+                                class="cm-cancel-button"
+                                onclick="document.getElementById('deleteCategoryModal').close()">
+                            CANCEL
+                        </button>
+
+                        <form asp-controller="Categories"
+                              asp-action="Delete"
+                              asp-route-id="@editCategory.Id"
+                              method="post">
+
+                            <input type="hidden" name="confirm" value="true" />
+
+                            <button type="submit" class="cm-delete-confirm-button">
+                                DELETE PERMANENTLY
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </dialog>
 
                         
 
@@ -1698,12 +1806,12 @@ else if (createMode)
                             Select one or more files.
                         </p>
 
-                        <input type="file"
-                           id="MediaFiles" ViewBag.SelectedCategoryId=effectiveCategoryId;
-                               name="mediaFiles"
-                               form="@(createMode ? "createContentForm" : "editContentForm")"
-                               accept=".mp4,.webm,.mov,.jpg,.jpeg,.png,.webp,.mp3,.wav,.pdf"
-                               multiple />
+                    <input type="file"
+                           id="MediaFiles"
+                           name="mediaFiles"
+                           form="@(createMode ? "createContentForm" : "editContentForm")"
+                           accept=".mp4,.webm,.mov,.jpg,.jpeg,.png,.webp,.mp3,.wav,.pdf"
+                           multiple />
 
                         <small>
                             Videos: MP4, WebM, MOV.
