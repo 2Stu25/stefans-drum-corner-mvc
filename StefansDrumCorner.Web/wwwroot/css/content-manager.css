@@ -1627,27 +1627,30 @@
         }
         /* SIDEBAR PERSONAL EMBLEM */
 
-        .cm-sidebar-emblem {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 30px 24px 0;
-            margin-top: 0;
-            pointer-events: none;
-        }
+.cm-sidebar-emblem {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 30px 24px 0;
+    margin-top: 0;
+    pointer-events: none;
+}
 
-            .cm-sidebar-emblem img {
-                display: block;
-                width: 200px;
-                min-width: 200px;
-                max-width: none;
-                height: 200px;
-                object-fit: contain;
-                mix-blend-mode: screen;
-                opacity: 0.35;
-            }
+    .cm-sidebar-emblem img {
+        display: block;
+        width: 200px;
+        min-width: 200px;
+        max-width: none;
+        height: 200px;
+        object-fit: contain;
+        mix-blend-mode: screen;
+        opacity: 0.35;
+    }
+
         /* MOBILE */
         @media (max-width: 600px) {
             .cm-sidebar-emblem img {

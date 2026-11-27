@@ -15,7 +15,22 @@ namespace StefansDrumCorner.Web.Controllers
             _context = context;
         }
 
+        // Standard category URL:
+        // /Category/Details?slug=videos
         public async Task<IActionResult> Details(string slug)
+        {
+            return await LoadCategory(slug);
+        }
+
+        // Dedicated Videos URL:
+        // /Videos
+        [HttpGet("/Videos")]
+        public async Task<IActionResult> Videos()
+        {
+            return await LoadCategory("videos");
+        }
+
+        private async Task<IActionResult> LoadCategory(string slug)
         {
             if (string.IsNullOrWhiteSpace(slug))
             {
@@ -47,9 +62,15 @@ namespace StefansDrumCorner.Web.Controllers
 
             ViewBag.ContentItems = contentItems;
 
-            return View(category);
+            if (string.Equals(
+                category.Slug,
+                "videos",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return View("~/Views/Videos/Index.cshtml", category);
+            }
+
+            return View("~/Views/Category/Details.cshtml", category);
         }
     }
 }
-
-
