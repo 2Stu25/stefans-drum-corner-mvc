@@ -628,6 +628,7 @@
 
 
         <!-- RIGHT PANEL -->
+        <div class="cm-right-column">
         <section class="cm-properties-panel">
             
 
@@ -1145,7 +1146,7 @@
 
                                     <span>ACTIVE CATEGORY</span>
                                 </label>
-                                cm-nav-item
+                               
                                 <input type="hidden"
                                        name="IsActive"
                                        value="false" />
@@ -1633,79 +1634,94 @@ else if (createMode)
 
         
 
-            @if (selectedItem != null || createMode)
-            {
-                <!-- FULL WIDTH MEDIA FOOTER -->
-                <section class="cm-media-footer">
+            
+        @if (selectedItem != null || createMode)
+        {
+            <!-- MEDIA -->
+            <section class="cm-media-footer">
+
+                <div class="cm-media-footer-existing">
+
+                    <div class="cm-media-footer-heading">
+                        MEDIA
+                    </div>
+
+                    @if (TempData["MediaError"] is string mediaError)
+                    {
+                        <div class="cm-validation-summary">
+                            @mediaError
+                        </div>
+                    }
 
                     <!-- EXISTING ATTACHMENTS -->
-                    <div class="cm-media-footer-existing">
+                    <div class="cm-media-subheading">
+                        ATTACHED FILES
+                    </div>
 
-                        <div class="cm-media-footer-heading">
-                            ATTACHED MEDIA
-                        </div>
+                    @if (selectedItem != null &&
+                         selectedItem.ContentMedia != null &&
+                         selectedItem.ContentMedia.Any())
+                    {
+                        <div class="cm-media-footer-list">
 
-                        @if (TempData["MediaError"] is string mediaError)
-                        {
-                            <div class="cm-validation-summary">
-                                @mediaError
-                            </div>
-                        }
-
-                        @if (selectedItem != null &&
-                             selectedItem.ContentMedia != null &&
-                             selectedItem.ContentMedia.Any())
-                        {
-                            <div class="cm-media-footer-list">
-
-                                @foreach (var media in selectedItem.ContentMedia)
+                            @foreach (var media in selectedItem.ContentMedia)
+                            {
+                                var replacementAccept = media.MediaAsset?.MediaType switch
                                 {
-                                    var replacementAccept = media.MediaAsset?.MediaType switch
-                                    {
-                                        MediaType.Video => ".mp4,.webm,.mov",
-                                        MediaType.Image => ".jpg,.jpeg,.png,.webp",
-                                        MediaType.Document => ".pdf",
-                                        MediaType.Audio => ".mp3,.wav",
-                                        _ => ""
-                                    };
+                                    MediaType.Video => ".mp4,.webm,.mov",
+                                    MediaType.Image => ".jpg,.jpeg,.png,.webp",
+                                    MediaType.Document => ".pdf",
+                                    MediaType.Audio => ".mp3,.wav",
+                                    _ => ""
+                                };
 
-                                    <details class="cm-media-accordion"
-                                             name="attachedMedia">
+                                <details class="cm-media-accordion"
+                                         name="attachedMedia">
 
-                                        <!-- COMPACT ONE-LINE HEADER -->
-                                        <summary class="cm-media-accordion-summary">
+                                    <summary class="cm-media-accordion-summary">
 
-                                            <span class="cm-media-role">
-                                                @media.Role
-                                            </span>
+                                        <span class="cm-media-role">
+                                            @media.Role
+                                        </span>
 
-                                            <span class="cm-media-filename">
-                                                @media.MediaAsset?.OriginalFileName
-                                            </span>
+                                        <span class="cm-media-filename">
+                                            @media.MediaAsset?.OriginalFileName
+                                        </span>
 
-                                            <span class="cm-media-details">
-                                                @media.MediaAsset?.MediaType
+                                        <span class="cm-media-details">
+                                            @media.MediaAsset?.MediaType
 
-                                                @if (media.MediaAsset != null)
-                                                {
-                                                    <text> · @((media.MediaAsset.FileSizeBytes / 1024.0).ToString("N0")) KB</text>
-                                                }
-                                            </span>
+                                            @if (media.MediaAsset != null)
+                                            {
+                                                <text> · @((media.MediaAsset.FileSizeBytes / 1024.0).ToString("N0")) KB</text>
+                                            }
+                                        </span>
 
-                                            <span class="cm-media-expand-icon"></span>
+                                        <span class="cm-media-expand-icon"></span>
 
-                                        </summary>
+                                    </summary>
 
-                                        <!-- EXPANDED CONTROLS -->
-                                        <div class="cm-media-accordion-content">
+                                    <div class="cm-media-accordion-content">
 
-                                            @if (media.MediaAsset?.MediaType == MediaType.Image &&
-                                            !string.IsNullOrWhiteSpace(media.MediaAsset.StorageKey))
-                                                {
-                                                    <img src="@Url.Content("~/" + media.MediaAsset.StorageKey)"
-                                                     alt="@(media.MediaAsset.AltText ?? media.MediaAsset.OriginalFileName)"
-                                                         class="cm-attached-image-preview" />
-                                                }
+                                        @if (media.MediaAsset?.MediaType == MediaType.Image &&
+                                             !string.IsNullOrWhiteSpace(media.MediaAsset.StorageKey))
+                                        {
+                                            <img src="@Url.Content("~/" + media.MediaAsset.StorageKey)"
+                                                 alt="@(media.MediaAsset.AltText ?? media.MediaAsset.OriginalFileName)"
+                                                 class="cm-attached-image-preview" />
+                                        }
+
+                                        <!-- MEDIA ACTIONS -->
+                                        <div class="cm-media-actions">
+
+                                            <!-- REPLACEMENT CONFIRMATION -->
+                                            @if (TempData.Peek("ReplacedMediaId")?.ToString() == media.Id.ToString() &&
+                                                 TempData["MediaSuccessMessage"] is string mediaSuccessMessage)
+                                            {
+                                                <span class="cm-media-replaced-message" role="status">
+                                                    ✓ @mediaSuccessMessage
+                                                </span>
+                                            }
 
                                             <!-- REPLACE MEDIA -->
                                             <form asp-controller="Content"
@@ -1714,24 +1730,21 @@ else if (createMode)
                                                   enctype="multipart/form-data"
                                                   class="cm-replace-media-form">
 
-                                                <input type="hidden"
-                                                       name="contentItemId"
-                                                       value="@selectedItem.Id" />
-
-                                                <input type="hidden"
-                                                       name="mediaId"
-                                                       value="@media.Id" />
+                                                <input type="hidden" name="contentItemId" value="@selectedItem.Id" />
+                                                <input type="hidden" name="mediaId" value="@media.Id" />
 
                                                 <input type="file"
                                                        name="replacementFile"
                                                        accept="@replacementAccept"
-                                                       required />
+                                                       required
+                                                       style="display:none;"
+                                                       onchange="if (this.files.length) this.form.requestSubmit();" />
 
-                                                <button type="submit"
-                                                        class="cm-save-button">
+                                                <button type="button"
+                                                        class="cm-save-button"
+                                                        onclick="this.form.querySelector('input[type=file]').click();">
                                                     REPLACE
                                                 </button>
-
                                             </form>
 
                                             <!-- REMOVE MEDIA -->
@@ -1740,122 +1753,166 @@ else if (createMode)
                                                   method="post"
                                                   class="cm-remove-media-form">
 
-                                                <input type="hidden"
-                                                       name="contentItemId"
-                                                       value="@selectedItem.Id" />
-
-                                                <input type="hidden"
-                                                       name="mediaId"
-                                                       value="@media.Id" />
+                                                <input type="hidden" name="contentItemId" value="@selectedItem.Id" />
+                                                <input type="hidden" name="mediaId" value="@media.Id" />
 
                                                 <details class="cm-remove-confirm">
-
-                                                    <summary class="cm-remove-media-button">
-                                                        REMOVE
-                                                    </summary>
+                                                    <summary class="cm-remove-media-button">REMOVE</summary>
 
                                                     <div class="cm-remove-confirm-panel">
-
-                                                        <span>
-                                                            Remove this attachment?
-                                                        </span>
+                                                        <span>Remove this attachment?</span>
 
                                                         <div class="cm-remove-confirm-actions">
-
                                                             <button type="button"
                                                                     class="cm-remove-cancel"
                                                                     onclick="this.closest('details').open = false">
                                                                 CANCEL
                                                             </button>
 
-                                                            <button type="submit"
-                                                                    class="cm-remove-confirm-button">
+                                                            <button type="submit" class="cm-remove-confirm-button">
                                                                 CONFIRM REMOVE
                                                             </button>
-
                                                         </div>
                                                     </div>
                                                 </details>
-
                                             </form>
 
                                         </div>
 
-                                    </details>
-                                }
+                                    </div>
 
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="cm-no-media">
-                                No media attached.
-                            </div>
-                        }
+                                </details>
+                            }
 
-                    </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="cm-no-media">
+                            No media attached yet.
+                        </div>
+                    }
 
-                    <!-- ADD MEDIA -->
-                    <div class="cm-media-footer-add">
-
-                        <div class="cm-media-footer-heading">
-                            ADD MEDIA
+                    
+                        
+                        <!-- ADD MEDIA -->
+                        <div class="cm-media-subheading">
+                            ADD FILES
                         </div>
 
                         <p class="cm-upload-description">
-                            Select one or more files.
+                            Select one or more files to attach to this content item.
                         </p>
 
-                    <input type="file"
-                           id="MediaFiles"
-                           name="mediaFiles"
-                           form="@(createMode ? "createContentForm" : "editContentForm")"
-                           accept=".mp4,.webm,.mov,.jpg,.jpeg,.png,.webp,.mp3,.wav,.pdf"
-                           multiple />
+                        @if (createMode)
+                        {
+                            <input type="file"
+                                   id="MediaFiles"
+                                   name="mediaFiles"
+                                   form="createContentForm"
+                                   accept=".mp4,.webm,.mov,.jpg,.jpeg,.png,.webp,.mp3,.wav,.pdf"
+                                   multiple />
+                        }
+                        else
+                        {
+                            <form id="addMediaForm"
+                                  asp-controller="Content"
+                                  asp-action="AddMedia"
+                                  method="post"
+                                  enctype="multipart/form-data"
+                                  class="cm-add-media-form">
 
-                        <small>
-                            Videos: MP4, WebM, MOV.
-                            Images: JPG, PNG, WebP.
-                            Audio: MP3, WAV.
-                            Documents: PDF.
+                                <input type="hidden"
+                                       name="contentItemId"
+                                       value="@selectedItem!.Id" />
+
+                                <input type="file"
+                                       id="MediaFiles"
+                                       name="mediaFiles"
+                                       accept=".mp4,.webm,.mov,.jpg,.jpeg,.png,.webp,.mp3,.wav,.pdf"
+                                       multiple
+                                       required />
+
+                            </form>
+                        }
+
+                        <!-- BUTTON ROW -->
+                        <div class="cm-media-action-row">
+
+                            @if (!createMode)
+                            {
+                                <button type="submit"
+                                        form="addMediaForm"
+                                        class="cm-save-button">
+                                    ADD MEDIA
+                                </button>
+                            }
+
+                            <div class="cm-media-footer-buttons">
+
+                                @if (createMode)
+                                {
+                                    <a asp-controller="Content"
+                                       asp-action="Index"
+                                       asp-route-categoryId="@selectedCategoryId"
+                                       asp-route-status="@selectedStatus"
+                                       class="cm-cancel-button">
+                                        CANCEL
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Content"
+                                       asp-action="Index"
+                                       asp-route-selectedId="@selectedItem!.Id"
+                                       asp-route-categoryId="@selectedCategoryId"
+                                       asp-route-status="@selectedStatus"
+                                       class="cm-cancel-button">
+                                        CANCEL
+                                    </a>
+                                }
+
+                                <button type="submit"
+                                        form="@(createMode ? "createContentForm" : "editContentForm")"
+                                        class="cm-save-button">
+                                    @(createMode ? "CREATE CONTENT" : "SAVE CHANGES")
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <small class="cm-media-file-types">
+                            Videos: MP4, WebM, MOV. Images: JPG, PNG, WebP.
+                            Audio: MP3, WAV. Documents: PDF.
                         </small>
 
+                        <!-- STATUS MESSAGES -->
                         <div class="cm-media-footer-actions">
 
-                            @if (createMode)
+                            @if (!createMode &&
+                                 TempData["MediaAddedMessage"] is string mediaAddedMessage)
                             {
-                                <a asp-controller="Content"
-                                   asp-action="Index"
-                                   asp-route-categoryId="@selectedCategoryId"
-                                   asp-route-status="@selectedStatus"
-                                   class="cm-cancel-button">
-                                    CANCEL
-                                </a>
-                            }
-                            else
-                            {
-                                <a asp-controller="Content"
-                                   asp-action="Index"
-                                   asp-route-selectedId="@selectedItem!.Id"
-                                   asp-route-categoryId="@selectedCategoryId"
-                                   asp-route-status="@selectedStatus"
-                                   class="cm-cancel-button">
-                                    CANCEL
-                                </a>
+                                <div class="cm-save-confirmation" role="status">
+                                    <span class="cm-save-confirmation-icon">✓</span>
+                                    @mediaAddedMessage
+                                </div>
                             }
 
-                            <button type="submit"
-                                    form="@(createMode ? "createContentForm" : "editContentForm")"
-                                    class="cm-save-button">
-
-                                @(createMode ? "CREATE CONTENT" : "SAVE CHANGES")
-
-                            </button>
+                            @if (!createMode &&
+                                 TempData["SuccessMessage"] is string successMessage)
+                            {
+                                <div class="cm-save-confirmation" role="status">
+                                    <span class="cm-save-confirmation-icon">✓</span>
+                                    @successMessage
+                                </div>
+                            }
 
                         </div>
 
                     </div>
-
                 </section>
-            }
+        }
+        </div>
+
 

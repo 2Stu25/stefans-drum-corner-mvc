@@ -415,6 +415,8 @@ namespace StefansDrumCorner.Web.Controllers
 
                 await transaction.CommitAsync();
 
+                TempData["SuccessMessage"] = "Changes saved successfully.";
+
 
                 // Delete uploaded files only after the database
                 // transaction succeeds.
@@ -489,6 +491,108 @@ namespace StefansDrumCorner.Web.Controllers
             }
         }
 
+        // =====================================================
+        // ADD MEDIA
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddMedia(
+            int contentItemId,
+            List<IFormFile>? mediaFiles)
+        {
+            var contentItem = await _context.ContentItems
+                .Include(c => c.ContentMedia)
+                .FirstOrDefaultAsync(c => c.Id == contentItemId);
+
+            if (contentItem == null)
+            {
+                return NotFound();
+            }
+
+            if (mediaFiles == null || !mediaFiles.Any(f => f.Length > 0))
+            {
+                TempData["MediaError"] = "Please select at least one file.";
+
+                return RedirectToAction(
+                    nameof(Index),
+                    new { selectedId = contentItemId });
+            }
+
+            var savedAssets = new List<MediaAsset>();
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                var nextOrderByRole = contentItem.ContentMedia
+                    .GroupBy(cm => cm.Role)
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group.Max(cm => cm.DisplayOrder) + 1);
+
+                foreach (var file in mediaFiles)
+                {
+                    if (file == null || file.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    var classification = GetMediaClassification(file);
+
+                    if (!nextOrderByRole.TryGetValue(
+                        classification.Role,
+                        out int displayOrder))
+                    {
+                        displayOrder = 0;
+                    }
+
+                    await AddMediaAsync(
+                        file,
+                        classification.MediaType,
+                        classification.Role,
+                        contentItem.Id,
+                        displayOrder,
+                        savedAssets);
+
+                    nextOrderByRole[classification.Role] = displayOrder + 1;
+                }
+
+                contentItem.UpdatedAtUtc = DateTime.UtcNow;
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                TempData["MediaAddedMessage"] = "MEDIA ADDED SUCCESSFULLY.";
+
+                return RedirectToAction(
+                    nameof(Index),
+                    new { selectedId = contentItemId });
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+
+                foreach (var asset in savedAssets)
+                {
+                    try
+                    {
+                        await _mediaStorage.DeleteFileAsync(asset.StorageKey);
+                    }
+                    catch
+                    {
+                        // Leave cleanup of any remaining physical file for later.
+                    }
+                }
+
+                _context.ChangeTracker.Clear();
+
+                throw;
+            }
+        }
+
 
         // =====================================================
         // REMOVE MEDIA
@@ -515,58 +619,73 @@ namespace StefansDrumCorner.Web.Controllers
             // Keep the asset information before removing the attachment.
             int mediaAssetId = attachment.MediaAssetId;
             var mediaAsset = attachment.MediaAsset;
+            string storageKey = mediaAsset.StorageKey;
 
-            await using var transaction =
-                await _context.Database.BeginTransactionAsync();
+            bool assetIsStillUsed;
 
-            try
+            // Database operations only.
+            await using (var transaction =
+                await _context.Database.BeginTransactionAsync())
             {
-                // Remove the attachment relationship.
-                _context.ContentMedia.Remove(attachment);
-                await _context.SaveChangesAsync();
-
-                // Check whether another content item still uses this asset.
-                bool assetIsStillUsed = await _context.ContentMedia
-                    .AnyAsync(cm => cm.MediaAssetId == mediaAssetId);
-
-                if (!assetIsStillUsed)
+                try
                 {
-                    // No other content item uses it, so remove its database record.
-                    _context.MediaAssets.Remove(mediaAsset);
+                    // Remove the attachment relationship.
+                    _context.ContentMedia.Remove(attachment);
                     await _context.SaveChangesAsync();
+
+                    // Check whether another content item still uses this asset.
+                    assetIsStillUsed = await _context.ContentMedia
+                        .AnyAsync(cm => cm.MediaAssetId == mediaAssetId);
+
+                    if (!assetIsStillUsed)
+                    {
+                        // No other content item uses it, so remove its database record.
+                        _context.MediaAssets.Remove(mediaAsset);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    await transaction.CommitAsync();
                 }
-
-                await transaction.CommitAsync();
-
-                // Delete the physical file only if no other item uses it.
-                if (!assetIsStillUsed)
+                catch
                 {
+                    // Preserve the original exception if rollback also fails.
                     try
                     {
-                        await _mediaStorage.DeleteFileAsync(mediaAsset.StorageKey);
+                        await transaction.RollbackAsync();
                     }
-                    catch (IOException)
+                    catch
                     {
-                        // The database update succeeded.
-                        // A leftover physical file can be cleaned up later.
+                        // The transaction may already have completed.
                     }
-                    catch (UnauthorizedAccessException)
-                    {
-                        // The database update succeeded.
-                        // A leftover physical file can be cleaned up later.
-                    }
-                }
 
-                return RedirectToAction(
-                    nameof(Index),
-                    new { selectedId = contentItemId });
+                    throw;
+                }
             }
-            catch
+
+            // Physical file deletion happens AFTER the database transaction.
+            if (!assetIsStillUsed)
             {
-                await transaction.RollbackAsync();
-                throw;
+                try
+                {
+                    await _mediaStorage.DeleteFileAsync(storageKey);
+                }
+                catch (IOException)
+                {
+                    // Database update succeeded.
+                    // A leftover physical file can be cleaned up later.
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // Database update succeeded.
+                    // A leftover physical file can be cleaned up later.
+                }
             }
+
+            return RedirectToAction(
+                nameof(Index),
+                new { selectedId = contentItemId });
         }
+
 
         // =====================================================
         // REPLACE MEDIA
@@ -575,9 +694,9 @@ namespace StefansDrumCorner.Web.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ReplaceMedia(
-    int contentItemId,
-    int mediaId,
-    IFormFile? replacementFile)
+        int contentItemId,
+        int mediaId,
+        IFormFile? replacementFile)
         {
             var media = await _context.ContentMedia
                 .Include(m => m.MediaAsset)
@@ -690,6 +809,20 @@ namespace StefansDrumCorner.Web.Controllers
                         "The replacement succeeded, but the old physical file could not be deleted.";
                 }
             }
+
+            // Determine the media type for the confirmation message.
+            string mediaLabel = oldAsset.MediaType switch
+            {
+                MediaType.Image => "IMAGE",
+                MediaType.Video => "VIDEO",
+                MediaType.Document => "DOCUMENT",
+                MediaType.Audio => "AUDIO",
+                _ => "MEDIA"
+            };
+
+            // Store the replacement confirmation.
+            TempData["ReplacedMediaId"] = media.Id;
+            TempData["MediaSuccessMessage"] = $"{mediaLabel} REPLACED!";
 
             return RedirectToAction(
                 nameof(Index),
