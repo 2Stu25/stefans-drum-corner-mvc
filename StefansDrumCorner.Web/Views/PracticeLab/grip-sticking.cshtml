@@ -1,0 +1,472 @@
+﻿
+@using StefansDrumCorner.Web.Models.Content
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Grip & Sticking";
+
+    var category = ViewBag.Category as ContentCategory;
+
+    var contentItems =
+        (ViewBag.ContentItems as IEnumerable<ContentItem>
+            ?? Enumerable.Empty<ContentItem>())
+        .OrderBy(item => item.DisplayOrder)
+        .ThenBy(item => item.Title)
+        .ToList();
+}
+
+<div class="gs-page">
+
+    <!-- PAGE HEADER -->
+    <header class="gs-header">
+
+        <div class="gs-kicker">
+            PRACTICE LAB <span>/</span> 02
+        </div>
+
+        <h1>@(category?.Name ?? "Grip & Sticking")</h1>
+
+        <div class="gs-subtitle">
+            Technique, control & coordination
+        </div>
+
+        <p class="gs-intro">
+            The way we hold the sticks and coordinate our hands
+            influences everything we play. Explore different grip
+            techniques, sticking systems and exercises that develop
+            control, independence and a more flexible approach
+            to drumming.
+        </p>
+
+    </header>
+
+
+   
+<!-- SUBJECT INDEX -->
+<section class="gs-subjects">
+
+    <div class="gs-section-heading">
+        <span>SUBJECT AREAS</span>
+        <span>01 — 04</span>
+    </div>
+
+    <div class="gs-subject-grid">
+
+        <article class="gs-subject-card">
+            <div class="gs-subject-image gs-image-grip">
+                <span>IMAGE PLACEHOLDER</span>
+                <span class="gs-image-number">01</span>
+            </div>
+
+            <div class="gs-subject-content">
+                <div class="gs-subject-kicker">GRIP TECHNIQUES</div>
+                <h2>Understanding the Grip</h2>
+                <p>
+                    Explore French, German, American and Traditional grip,
+                    their characteristics and practical applications.
+                </p>
+            </div>
+        </article>
+
+        <article class="gs-subject-card">
+            <div class="gs-subject-image gs-image-sticking">
+                <span>IMAGE PLACEHOLDER</span>
+                <span class="gs-image-number">02</span>
+            </div>
+
+            <div class="gs-subject-content">
+                <div class="gs-subject-kicker">STICKING & RUDIMENTS</div>
+                <h2>Patterns & Control</h2>
+                <p>
+                    Single strokes, doubles, paradiddles and variations
+                    that develop control, movement and coordination.
+                </p>
+            </div>
+        </article>
+
+        <article class="gs-subject-card">
+            <div class="gs-subject-image gs-image-notation">
+                <span>IMAGE PLACEHOLDER</span>
+                <span class="gs-image-number">03</span>
+            </div>
+
+            <div class="gs-subject-content">
+                <div class="gs-subject-kicker">PIPE BAND DRUMMING</div>
+                <h2>Scottish Snare Drum Notation</h2>
+                <p>
+                    Discover a different approach to writing and reading
+                    sticking, including its advantages and software limitations.
+                </p>
+            </div>
+        </article>
+
+        <article class="gs-subject-card">
+            <div class="gs-subject-image gs-image-coordination">
+                <span>IMAGE PLACEHOLDER</span>
+                <span class="gs-image-number">04</span>
+            </div>
+
+            <div class="gs-subject-content">
+                <div class="gs-subject-kicker">COORDINATION</div>
+                <h2>Open Handed & Open Footed</h2>
+                <p>
+                    Exercises for developing independence, strengthening
+                    the weaker hand and challenging familiar movement patterns.
+                </p>
+            </div>
+        </article>
+
+    </div>
+
+</section>
+
+
+
+    <!-- PRACTICE MATERIAL -->
+    <section class="gs-material">
+
+        <div class="gs-section-heading">
+            <span>ARTICLES & PRACTICE MATERIAL</span>
+            <span>@contentItems.Count.ToString("00")</span>
+        </div>
+
+        @if (contentItems.Any())
+        {
+            <div class="gs-material-list">
+
+                @foreach (var item in contentItems)
+                {
+                    var attachments = item.ContentMedia?
+                        .Where(m => m.MediaAsset != null)
+                        .ToList();
+
+                    var attachmentCount = attachments?.Count ?? 0;
+
+                    <article class="gs-material-item">
+
+                        <div class="gs-material-main">
+
+                            <div class="gs-material-kicker">
+                                GRIP & STICKING
+                                <span>/</span>
+                                PRACTICE MATERIAL
+                            </div>
+
+                            <h3>@item.Title</h3>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p>@item.Description</p>
+                            }
+
+                        </div>
+
+                        <div class="gs-material-details">
+
+                            @if (attachmentCount > 0)
+                            {
+                                <span>
+                                    @attachmentCount ATTACHMENT(S)
+                                </span>
+                            }
+                            else
+                            {
+                                <span>ARTICLE</span>
+                            }
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="gs-empty">
+
+                <span>CONTENT IN DEVELOPMENT</span>
+
+                <p>
+                    Articles, exercises and demonstrations
+                    will appear here as material is published
+                    in the Content Manager.
+                </p>
+
+            </div>
+        }
+
+    </section>
+
+</div>
+
+
+<style>
+
+    .gs-page {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 55px 35px 100px;
+    background: #252525;
+    color: #e8e5e5;
+}
+
+    /* HEADER */
+
+    .gs-header {
+        max-width: 790px;
+        padding-bottom: 48px;
+    }
+
+    .gs-kicker {
+        color: #b98b91;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin-bottom: 22px;
+    }
+
+    .gs-kicker span {
+        color: #777;
+        padding: 0 7px;
+    }
+
+    .gs-header h1 {
+        color: #f0eded;
+        font-size: clamp(38px, 5vw, 56px);
+        font-weight: 600;
+        letter-spacing: -1.5px;
+        margin: 0;
+    }
+
+    .gs-subtitle {
+        color: #b98b91;
+        font-size: 20px;
+        margin-top: 8px;
+    }
+
+    .gs-intro {
+        color: #bcb8b9;
+        font-size: 15px;
+        line-height: 1.85;
+        max-width: 720px;
+        margin-top: 23px;
+    }
+
+
+    /* SECTION HEADINGS */
+
+    .gs-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #494044;
+        padding-top: 19px;
+        margin-bottom: 12px;
+        color: #b98b91;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.7px;
+    }
+
+
+    
+/* SUBJECT GRID */
+
+.gs-subject-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.gs-subject-card {
+    background: #2d2d2d;
+    border: 1px solid #414141;
+    overflow: hidden;
+}
+
+.gs-subject-image {
+    position: relative;
+    aspect-ratio: 16 / 8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #383033;
+    border-bottom: 1px solid #494044;
+}
+
+.gs-subject-image > span:first-child {
+    color: #b98b91;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.gs-image-number {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    color: #eee9ea;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.gs-image-grip {
+    background: linear-gradient(135deg, #393235, #292729);
+}
+
+.gs-image-sticking {
+    background: linear-gradient(135deg, #343438, #29292d);
+}
+
+.gs-image-notation {
+    background: linear-gradient(135deg, #393532, #292827);
+}
+
+.gs-image-coordination {
+    background: linear-gradient(135deg, #353239, #29272d);
+}
+
+.gs-subject-content {
+    padding: 22px 24px 25px;
+}
+
+.gs-subject-kicker {
+    color: #b98b91;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.gs-subject-content h2 {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 10px;
+}
+
+.gs-subject-content p {
+    color: #bcb8b9;
+    font-size: 14px;
+    line-height: 1.75;
+    margin: 0;
+}
+
+
+
+    /* PUBLISHED MATERIAL */
+
+    .gs-material {
+        margin-top: 65px;
+    }
+
+    .gs-material-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .gs-material-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 25px;
+        padding: 25px 12px;
+        border-bottom: 1px solid #494044;
+    }
+
+    .gs-material-kicker {
+        color: #b98b91;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1.3px;
+        margin-bottom: 10px;
+    }
+
+    .gs-material-kicker span {
+        color: #777;
+        padding: 0 5px;
+    }
+
+    .gs-material-main h3 {
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 600;
+        margin: 0 0 8px;
+    }
+
+    .gs-material-main p {
+        color: #bcb8b9;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0;
+        max-width: 720px;
+    }
+
+    .gs-material-details {
+        flex-shrink: 0;
+        color: #b98b91;
+        font-size: 10px;
+        letter-spacing: 1px;
+        text-align: right;
+    }
+
+    .gs-empty {
+        padding: 30px 12px;
+        background: #2b2426;
+    }
+
+    .gs-empty span {
+        color: #b98b91;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .gs-empty p {
+        color: #bcb8b9;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 12px 0 0;
+        max-width: 600px;
+    }
+
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 700px) {
+
+        .gs-page {
+            padding: 35px 20px 70px;
+        }
+
+        .gs-subject-row {
+            grid-template-columns: 35px minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        .gs-subject-side {
+            display: none;
+        }
+
+        .gs-subject-grid {
+            grid-template-columns: 1fr;
+}
+
+    }
+
+    @@media (max-width: 480px) {
+
+        .gs-material-item {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .gs-material-details {
+            text-align: left;
+        }
+
+    }
+
+</style>

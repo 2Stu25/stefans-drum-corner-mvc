@@ -1,0 +1,324 @@
+﻿
+@using StefansDrumCorner.Web.Models.Content
+@model ContentCategory
+
+@{
+    ViewData["Title"] = Model.Name;
+
+    var contentItems = ViewBag.ContentItems as List<ContentItem>
+        ?? new List<ContentItem>();
+
+    var featuredItem = contentItems
+        .FirstOrDefault(item => item.IsFeatured)
+        ?? contentItems.FirstOrDefault();
+
+    var remainingItems = contentItems
+        .Where(item => featuredItem == null || item.Id != featuredItem.Id)
+        .ToList();
+
+    var featuredVideo = featuredItem?.ContentMedia?
+        .FirstOrDefault(m =>
+            m.Role == MediaRole.MainVideo &&
+            m.MediaAsset != null);
+
+    var featuredThumbnail = featuredItem?.ContentMedia?
+        .FirstOrDefault(m =>
+            m.Role == MediaRole.Thumbnail &&
+            m.MediaAsset != null);
+}
+
+<link rel="stylesheet"
+      href="~/css/videos.css"
+      asp-append-version="true" />
+
+<main class="videos-page">
+
+    <!-- PAGE HEADER -->
+
+    <header class="videos-header">
+
+        <h1>@Model.Name</h1>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+        {
+            <h2>@Model.Subtitle</h2>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="videos-intro">
+                @Model.Description
+            </p>
+        }
+        else
+        {
+            <p class="videos-intro">
+                Drum kit demonstrations, performances, grooves and
+                interpretations from behind the kit.
+            </p>
+        }
+
+        <div class="videos-rule"></div>
+
+    </header>
+
+
+    <!-- FEATURED DEMONSTRATION -->
+
+    @if (featuredItem != null)
+    {
+        <section class="videos-featured">
+
+            <div class="videos-featured-layout">
+
+                <div class="videos-featured-media">
+
+                    @if (featuredVideo != null)
+                    {
+                        <video preload="metadata"
+                               playsinline
+                               poster="@(featuredThumbnail != null
+                                   ? Url.Content("~/" + featuredThumbnail.MediaAsset.StorageKey)
+                                   : null)">
+
+                            <source src="@Url.Content("~/" + featuredVideo.MediaAsset.StorageKey)" />
+
+                            Your browser does not support video playback.
+                        </video>
+
+                        <button type="button"
+                                class="videos-play-button"
+                                data-video-play
+                                aria-label="Play featured video">
+                            <span>▶</span>
+                        </button>
+                    }
+                    else if (featuredThumbnail != null)
+                    {
+                        <img src="@Url.Content("~/" + featuredThumbnail.MediaAsset.StorageKey)"
+                             alt="@featuredItem.Title" />
+                    }
+                    else
+                    {
+                        <div class="videos-placeholder">
+                            <span class="videos-placeholder-icon">▶</span>
+                            <span class="videos-placeholder-label">VIDEO PREVIEW</span>
+                        </div>
+                    }
+
+                </div>
+
+                <div class="videos-featured-info">
+
+                    <div class="videos-label">
+                        FEATURED DEMONSTRATION
+                    </div>
+
+                    <h2>@featuredItem.Title</h2>
+
+                    @if (!string.IsNullOrWhiteSpace(featuredItem.Description))
+                    {
+                        <p>@featuredItem.Description</p>
+                    }
+
+                </div>
+
+            </div>
+
+        </section>
+    }
+
+
+    <!-- VIDEO GALLERY -->
+
+    @if (contentItems.Any())
+    {
+        <section class="videos-gallery">
+
+            <div class="videos-section-heading">
+                <span>MORE VIDEOS</span>
+                <span class="videos-section-count">
+                    @remainingItems.Count.ToString("00") VIDEOS
+                </span>
+            </div>
+
+            <div class="videos-grid">
+
+                @foreach (var item in remainingItems)
+                {
+                    var video = item.ContentMedia?
+                        .FirstOrDefault(m =>
+                            m.Role == MediaRole.MainVideo &&
+                            m.MediaAsset != null);
+
+                    var thumbnail = item.ContentMedia?
+                        .FirstOrDefault(m =>
+                            m.Role == MediaRole.Thumbnail &&
+                            m.MediaAsset != null);
+
+                    <article class="videos-card">
+
+                        <div class="videos-card-media">
+
+                            @if (video != null)
+                            {
+                                <video preload="none"
+                                       playsinline
+                                       poster="@(thumbnail != null
+                                           ? Url.Content("~/" + thumbnail.MediaAsset.StorageKey)
+                                           : null)">
+
+                                    <source src="@Url.Content("~/" + video.MediaAsset.StorageKey)" />
+
+                                    Your browser does not support video playback.
+                                </video>
+
+                                <button type="button"
+                                        class="videos-play-button"
+                                        data-video-play
+                                        aria-label="Play @item.Title">
+                                    <span>▶</span>
+                                </button>
+                            }
+                            else if (thumbnail != null)
+                            {
+                                <img src="@Url.Content("~/" + thumbnail.MediaAsset.StorageKey)"
+                                     alt="@item.Title" />
+                            }
+                            else
+                            {
+                                <div class="videos-placeholder">
+                                    <span class="videos-placeholder-icon">▶</span>
+                                    <span class="videos-placeholder-label">VIDEO PREVIEW</span>
+                                </div>
+                            }
+
+                        </div>
+
+                        <div class="videos-card-info">
+
+                            <h3>@item.Title</h3>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p>@item.Description</p>
+                            }
+
+                        </div>
+
+                    </article>
+                }
+
+                @* Visual placeholders until more videos are published. *@
+
+                @if (remainingItems.Count == 0)
+                {
+                    <article class="videos-card">
+
+                        <div class="videos-card-media">
+                            <div class="videos-placeholder">
+                                <span class="videos-placeholder-icon">▶</span>
+                                <span class="videos-placeholder-label">COMING SOON</span>
+                            </div>
+                        </div>
+
+                        <div class="videos-card-info">
+                            <h3>Video title one</h3>
+                            <p>Drum demonstration</p>
+                        </div>
+
+                    </article>
+
+                    <article class="videos-card">
+
+                        <div class="videos-card-media">
+                            <div class="videos-placeholder">
+                                <span class="videos-placeholder-icon">▶</span>
+                                <span class="videos-placeholder-label">COMING SOON</span>
+                            </div>
+                        </div>
+
+                        <div class="videos-card-info">
+                            <h3>Video title two</h3>
+                            <p>Groove demonstration</p>
+                        </div>
+
+                    </article>
+                }
+                else if (remainingItems.Count == 1)
+                {
+                    <article class="videos-card">
+
+                        <div class="videos-card-media">
+                            <div class="videos-placeholder">
+                                <span class="videos-placeholder-icon">▶</span>
+                                <span class="videos-placeholder-label">COMING SOON</span>
+                            </div>
+                        </div>
+
+                        <div class="videos-card-info">
+                            <h3>Video title two</h3>
+                            <p>Groove demonstration</p>
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+        </section>
+    }
+
+
+    <!-- EMPTY CATEGORY -->
+
+    @if (!contentItems.Any())
+    {
+        <div class="videos-empty">
+            New drum demonstrations and performances will appear here.
+        </div>
+    }
+
+
+    <!-- BACK LINK -->
+
+    <div class="videos-back">
+        <a asp-controller="Home" asp-action="Index">
+            ← BACK TO HOME
+        </a>
+    </div>
+
+</main>
+
+
+<!-- CUSTOM VIDEO PLAY BUTTON BEHAVIOUR -->
+
+<script>
+    document.querySelectorAll("[data-video-play]").forEach(button => {
+
+        const mediaContainer = button.parentElement;
+        const video = mediaContainer.querySelector("video");
+
+        if (!video) {
+            return;
+        }
+
+        video.addEventListener("playing", () => {
+            button.hidden = true;
+        });
+
+        button.addEventListener("click", async () => {
+
+            video.controls = true;
+
+            try {
+                await video.play();
+            }
+            catch (error) {
+                button.hidden = false;
+            }
+
+        });
+
+    });
+</script>

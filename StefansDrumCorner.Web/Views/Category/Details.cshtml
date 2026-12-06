@@ -111,29 +111,33 @@
                 @foreach (var item in contentItems)
                 {
                     var thumbnail = item.ContentMedia
-                        .FirstOrDefault(m => m.Role == MediaRole.Thumbnail);
+                        .Where(m => m.MediaAsset.MediaType == MediaType.Image)
+                        .OrderBy(m => m.DisplayOrder)
+                        .FirstOrDefault();
 
-                    <article class="practice-lab-topic">
+                    <article class="gear-room-card">
 
                         @if (thumbnail != null)
                         {
-                            <img src="@Url.Content("~/" + thumbnail.MediaAsset.StorageKey)"
-                                 alt="@item.Title" />
+                            <div class="gear-room-card-image">
+                                <img src="@Url.Content("~/" + thumbnail.MediaAsset.StorageKey)"
+                                     alt="@item.Title" />
+                            </div>
                         }
 
-                        <span class="topic-number">
-                            CONTENT
-                        </span>
+                        <div class="gear-room-card-content">
 
-                        <h2>@item.Title</h2>
+                            <h2>@item.Title</h2>
 
-                        @if (!string.IsNullOrWhiteSpace(item.Description))
-                        {
-                            <p>@item.Description</p>
-                        }
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p>@item.Description</p>
+                            }
+
+                        </div>
 
                     </article>
-                }
+                 }
 
             </div>
 

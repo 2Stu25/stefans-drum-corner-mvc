@@ -229,14 +229,12 @@ namespace StefansDrumCorner.Web.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("int");
 
                     b.Property<string>("ExploreLinkText")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ImageId")
@@ -257,7 +255,6 @@ namespace StefansDrumCorner.Web.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Subtitle")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -396,6 +393,47 @@ namespace StefansDrumCorner.Web.Migrations
                     b.ToTable("MediaAssets");
                 });
 
+            modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.SectionContentBlock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BlockType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MediaAssetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TextContent")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("MediaAssetId");
+
+                    b.ToTable("SectionContentBlocks");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -493,8 +531,28 @@ namespace StefansDrumCorner.Web.Migrations
                     b.Navigation("MediaAsset");
                 });
 
+            modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.SectionContentBlock", b =>
+                {
+                    b.HasOne("StefansDrumCorner.Web.Models.Content.ContentCategory", "Category")
+                        .WithMany("SectionContentBlocks")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StefansDrumCorner.Web.Models.Content.MediaAsset", "MediaAsset")
+                        .WithMany()
+                        .HasForeignKey("MediaAssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Category");
+
+                    b.Navigation("MediaAsset");
+                });
+
             modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.ContentCategory", b =>
                 {
+                    b.Navigation("SectionContentBlocks");
+
                     b.Navigation("SubCategories");
                 });
 

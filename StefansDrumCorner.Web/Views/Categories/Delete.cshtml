@@ -1,0 +1,126 @@
+﻿
+@using StefansDrumCorner.Web.Models.Content
+@model ContentCategory
+
+@{
+    ViewData["Title"] = "Delete Category";
+
+    var subCategories = ViewBag.SubCategories as List<ContentCategory>
+        ?? new List<ContentCategory>();
+
+    int subCategoryCount = (int)ViewBag.SubCategoryCount;
+    int contentItemCount = (int)ViewBag.ContentItemCount;
+
+    bool isMainCategory = Model.ParentCategoryId == null;
+}
+
+<section class="admin-dashboard">
+
+    <header class="admin-dashboard-header">
+
+        <span class="account-label">PRIVATE ACCESS / PERMANENT DELETION</span>
+
+        <div class="admin-dashboard-title-row">
+
+            <h1>DELETE CATEGORY</h1>
+
+            <a asp-controller="Categories"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="content-manager-back">
+                CANCEL
+            </a>
+
+        </div>
+
+        <p>Review the information below before confirming permanent deletion.</p>
+
+    </header>
+
+    <div class="admin-dashboard-section">
+
+        <h2>CATEGORY TO DELETE</h2>
+
+        <h3>@Model.Name</h3>
+
+        <p>
+            @(isMainCategory ? "MAIN CATEGORY" : "SUBCATEGORY")
+        </p>
+
+        @if (isMainCategory && subCategoryCount > 0)
+        {
+            <h2>SUBCATEGORIES TO DELETE</h2>
+
+            <ul>
+                @foreach (var subCategory in subCategories)
+                {
+                    <li>@subCategory.Name</li>
+                }
+            </ul>
+        }
+
+        <h2>DELETION SUMMARY</h2>
+
+        <p>
+            Categories:
+            <strong>@(1 + subCategoryCount)</strong>
+        </p>
+
+        <p>
+            Content items:
+            <strong>@contentItemCount</strong>
+        </p>
+
+        <p>
+            The associated media records will also be removed.
+            Physical media files will only be deleted if they are
+            not used by any other content item or category.
+        </p>
+
+        <p>
+            <strong>
+                This operation is permanent. Deleted categories and
+                content items cannot be restored.
+            </strong>
+        </p>
+
+    </div>
+
+    <form asp-controller="Categories"
+          asp-action="Delete"
+          asp-route-id="@Model.Id"
+          method="post"
+          class="content-manager-form">
+
+        <div>
+            <label>
+                <input type="checkbox"
+                       name="confirm"
+                       value="true"
+                       required />
+
+                I understand that this category and its associated
+                content will be permanently deleted.
+            </label>
+        </div>
+
+        <button type="submit"
+                class="content-manager-back"
+                onclick="return confirm('Permanently delete this category and all listed content? This cannot be undone.')">
+
+            PERMANENTLY DELETE
+
+        </button>
+
+        <a asp-controller="Categories"
+           asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="content-manager-back">
+
+            CANCEL
+
+        </a>
+
+    </form>
+
+</section>
