@@ -21,6 +21,7 @@ namespace StefansDrumCorner.Web.Data
         public DbSet<MediaAsset> MediaAssets { get; set; }
 
         public DbSet<ContentMedia> ContentMedia { get; set; }
+        public DbSet<SectionContentBlock> SectionContentBlocks { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -58,6 +59,20 @@ namespace StefansDrumCorner.Web.Data
                 .HasOne(cm => cm.MediaAsset)
                 .WithMany()
                 .HasForeignKey(cm => cm.MediaAssetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // SectionContentBlock -> ContentCategory
+            builder.Entity<SectionContentBlock>()
+                .HasOne(b => b.Category)
+                .WithMany(c => c.SectionContentBlocks)
+                .HasForeignKey(b => b.CategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // SectionContentBlock -> MediaAsset
+            builder.Entity<SectionContentBlock>()
+                .HasOne(b => b.MediaAsset)
+                .WithMany()
+                .HasForeignKey(b => b.MediaAssetId)
                 .OnDelete(DeleteBehavior.Restrict);
 
 

@@ -170,11 +170,32 @@ namespace StefansDrumCorner.Web.Controllers
             // Existing content form information.
             ViewBag.CreateMode = create;
 
+            // Determine the initial display order for new content.
+            int defaultDisplayOrder = 0;
+
+            if (create &&
+                newContentItem == null &&
+                categoryId.HasValue)
+            {
+                int? highestDisplayOrder = await _context.ContentItems
+                    .Where(c => c.CategoryId == categoryId.Value)
+                    .Select(c => (int?)c.DisplayOrder)
+                    .MaxAsync();
+
+                defaultDisplayOrder = highestDisplayOrder.HasValue
+                    ? highestDisplayOrder.Value + 1
+                    : 0;
+            }
+
+            // Existing content form information.
+            ViewBag.CreateMode = create;
+
             ViewBag.NewContentItem = newContentItem
                 ?? new ContentItem
                 {
                     CategoryId = categoryId,
-                    Status = ContentStatus.Draft
+                    Status = ContentStatus.Draft,
+                    DisplayOrder = defaultDisplayOrder
                 };
 
             // Category workspace information.
@@ -186,17 +207,35 @@ namespace StefansDrumCorner.Web.Controllers
                 IsActive = true
             };
 
-            // Only allow an active main category to be selected as the parent.
-            if (parentCategoryId.HasValue &&
-                categories.Any(c =>
-                    c.Id == parentCategoryId.Value &&
-                    c.ParentCategoryId == null &&
-                    c.IsActive))
+            ContentCategory? newCategoryParent = null;
+            int newCategoryDepth = 1;
+
+            if (parentCategoryId.HasValue)
             {
-                newCategoryModel.ParentCategoryId = parentCategoryId;
+                newCategoryParent = categories.FirstOrDefault(
+                    c => c.Id == parentCategoryId.Value);
+
+                if (newCategoryParent != null)
+                {
+                    int parentDepth = GetCategoryDepth(
+                        newCategoryParent,
+                        categories);
+
+                    if (parentDepth < 4)
+                    {
+                        newCategoryModel.ParentCategoryId = newCategoryParent.Id;
+                        newCategoryDepth = parentDepth + 1;
+                    }
+                    else
+                    {
+                        newCategoryParent = null;
+                    }
+                }
             }
 
             ViewBag.NewCategory = newCategoryModel;
+            ViewBag.NewCategoryParent = newCategoryParent;
+            ViewBag.NewCategoryDepth = newCategoryDepth;
             ViewBag.ShowArchivedCategories = showArchived;
             ViewBag.ArchivedCategories = archivedCategories;
             ViewBag.ArchivedContentItems = archivedContentItems;
@@ -325,7 +364,7 @@ namespace StefansDrumCorner.Web.Controllers
                 // Return to the Content Manager with the submitted values.
                 return await Index(
                     selectedId: id,
-                    categoryId: contentItem.CategoryId,
+                    categoryId: originalCategoryId,
                     status: null,
                     create: false);
             }
@@ -1096,6 +1135,8 @@ namespace StefansDrumCorner.Web.Controllers
 
                 await transaction.CommitAsync();
 
+                TempData["SuccessMessage"] = "Content created successfully.";
+
                 return RedirectToAction(
                     nameof(Index),
                     new { selectedId = contentItem.Id });
@@ -1142,6 +1183,29 @@ namespace StefansDrumCorner.Web.Controllers
         // HELPERS
         // =====================================================
 
+        private static int GetCategoryDepth(
+            ContentCategory category,
+            List<ContentCategory> categories)
+        {
+            int depth = 1;
+            int? parentId = category.ParentCategoryId;
+
+            while (parentId.HasValue)
+            {
+                var parent = categories.FirstOrDefault(
+                    c => c.Id == parentId.Value);
+
+                if (parent == null)
+                {
+                    break;
+                }
+
+                depth++;
+                parentId = parent.ParentCategoryId;
+            }
+
+            return depth;
+        }
         private async Task<List<ContentCategory>> LoadCategoriesAsync(
             int? includeCategoryId = null)
         {

@@ -1,0 +1,607 @@
+﻿
+@using StefansDrumCorner.Web.Models.Content
+@model ContentCategory
+
+@{
+    ViewData["Title"] = Model.Name;
+
+    var contentItems = ViewBag.ContentItems as List<ContentItem>
+        ?? new List<ContentItem>();
+
+    var heroImage = Model.Image;
+}
+
+<div class="gear-room-page">
+
+    <!-- HERO -->
+
+    <header class="gear-room-hero">
+
+        <div class="gear-room-hero-content">
+
+            <div class="gear-room-kicker">
+                03 / EQUIPMENT JOURNAL
+            </div>
+
+            <h1>@Model.Name</h1>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+            {
+                <h2>@Model.Subtitle</h2>
+            }
+            else
+            {
+                <h2>Equipment, sound &amp; personal setup</h2>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="gear-room-hero-description">
+                    @Model.Description
+                </p>
+            }
+            else
+            {
+                <p class="gear-room-hero-description">
+                    A closer look at the instruments, hardware and equipment
+                    behind the sound. Personal notes, practical observations
+                    and the details that make a difference.
+                </p>
+            }
+
+            <a href="#gear-collection" class="gear-room-hero-link">
+                EXPLORE THE COLLECTION
+                <span>↓</span>
+            </a>
+
+        </div>
+
+        <div class="gear-room-hero-image">
+
+            @if (heroImage != null &&
+                 !string.IsNullOrWhiteSpace(heroImage.StorageKey))
+            {
+                <img src="@Url.Content("~/" + heroImage.StorageKey.TrimStart('/'))"
+                     alt="@heroImage.AltText"
+                     onerror="this.style.display='none'" />
+            }
+            else
+            {
+                <div class="gear-room-image-placeholder">
+                    <span>THE EQUIPMENT</span>
+                    <span>IMAGE PLACEHOLDER</span>
+                </div>
+            }
+
+            <div class="gear-room-image-caption">
+                THE EQUIPMENT / 01
+            </div>
+
+        </div>
+
+    </header>
+
+
+   
+    @{
+        var gearSections = Model.SubCategories
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.DisplayOrder)
+            .ThenBy(c => c.Name)
+            .ToList();
+
+        var drumKitCategory = gearSections
+            .FirstOrDefault(c => c.Name == "Drum Kit");
+
+        var cymbalsCategory = gearSections
+            .FirstOrDefault(c => c.Name == "Cymbals");
+
+        var hardwareCategory = gearSections
+            .FirstOrDefault(c => c.Name == "Hardware & Setup");
+
+        // Cymbal subsections
+        var rideCategory = cymbalsCategory?.SubCategories
+            .FirstOrDefault(c => c.Name == "Ride");
+
+        var crashCategory = cymbalsCategory?.SubCategories
+            .FirstOrDefault(c => c.Name == "Crash");
+
+        var hiHatCategory = cymbalsCategory?.SubCategories
+            .FirstOrDefault(c => c.Name == "Hi-Hats");
+
+        // Hardware subsections
+        var pedalsCategory = hardwareCategory?.SubCategories
+            .FirstOrDefault(c => c.Name == "Pedals");
+
+        var standsCategory = hardwareCategory?.SubCategories
+            .FirstOrDefault(c => c.Name == "Stands & Mounts");
+
+        var additionalSetupCategory = hardwareCategory?.SubCategories
+            .FirstOrDefault(c => c.Name == "Additional Setup");
+    }
+
+<!-- COLLECTION OVERVIEW -->
+
+<section class="gear-room-collection" id="gear-collection">
+
+    <div class="gear-room-section-heading">
+
+        <div>
+            <span class="gear-room-eyebrow">INSIDE THE GEAR ROOM</span>
+            <h2>The Collection</h2>
+        </div>
+
+        <span class="gear-room-section-index">
+            @gearSections.Count.ToString("00") CATEGORIES
+        </span>
+
+    </div>
+
+    <div class="gear-room-collection-grid">
+
+        
+        @foreach (var gearCategory in gearSections)
+        {
+            <a href="#gear-section-@gearCategory.Id"
+               class="gear-room-collection-card">
+
+                <span class="gear-room-card-number">
+                    @gearCategory.DisplayOrder.ToString("00")
+                </span>
+
+                <div class="gear-room-collection-card-content">
+
+                    @if (gearCategory.Image != null &&
+                         !string.IsNullOrWhiteSpace(gearCategory.Image.StorageKey))
+                    {
+                        <div class="gear-room-collection-card-image">
+                            <img src="@Url.Content("~/" + gearCategory.Image.StorageKey.TrimStart('/'))"
+                                 alt="@gearCategory.Image.AltText"
+                                 loading="lazy" />
+                        </div>
+                    }
+
+                    <h3>@gearCategory.Name</h3>
+
+                    @if (!string.IsNullOrWhiteSpace(gearCategory.Description))
+                    {
+                        <p>@gearCategory.Description</p>
+                    }
+                    else
+                    {
+                        <p>Explore this equipment category.</p>
+                    }
+
+                </div>
+
+                <span class="gear-room-card-arrow">↗</span>
+
+            </a>
+        }
+
+
+    </div>
+
+</section>
+
+
+
+    <!-- 01 DRUM KIT -->
+
+    <section class="gear-room-equipment-section" id="drum-kit">
+
+        <div class="gear-room-equipment-heading">
+            <span class="gear-room-eyebrow">01 / THE FOUNDATION</span>
+            <h2>Drum Kit</h2>
+            <p>
+                The shells, configuration and finish. The instrument at the
+                centre of the setup.
+            </p>
+        </div>
+
+        <div class="gear-room-feature-layout">
+
+            @if (drumKitCategory?.Image != null &&
+            !string.IsNullOrWhiteSpace(drumKitCategory.Image.StorageKey))
+            {
+                <div class="gear-room-feature-image gear-room-category-image">
+                    <img src="@Url.Content("~/" + drumKitCategory.Image.StorageKey.TrimStart('/'))"
+                         alt="@(drumKitCategory.Image.AltText ?? drumKitCategory.Name)"
+                         loading="lazy" />
+                </div>
+            }
+            else
+            {
+                <div class="gear-room-feature-image gear-room-placeholder-drum">
+                    <span>DRUM KIT</span>
+                    <span>PHOTO PLACEHOLDER</span>
+                </div>
+            }
+
+            <div class="gear-room-feature-details">
+
+                <span class="gear-room-detail-label">FEATURED EQUIPMENT</span>
+                <h3>The Main Kit</h3>
+
+                <p>
+                    A closer look at the drum kit, its configuration and
+                    the details that define its character.
+                </p>
+
+                <div class="gear-room-spec-list">
+
+                    <div>
+                        <span>BRAND / MODEL</span>
+                        <strong>To be added</strong>
+                    </div>
+
+                    <div>
+                        <span>SHELL CONFIGURATION</span>
+                        <strong>To be added</strong>
+                    </div>
+
+                    <div>
+                        <span>FINISH</span>
+                        <strong>Purple / White Burst</strong>
+                    </div>
+
+                    <div>
+                        <span>ADDITIONAL NOTES</span>
+                        <strong>Personal setup and modifications</strong>
+                    </div>
+
+                </div>
+
+                <span class="gear-room-placeholder-note">
+                    SAMPLE CONTENT / REPLACE WITH YOUR EQUIPMENT DETAILS
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+   
+    <!-- 02 CYMBALS -->
+
+    <section class="gear-room-equipment-section" id="cymbals">
+
+        <div class="gear-room-equipment-heading">
+            <span class="gear-room-eyebrow">02 / TONE &amp; TEXTURE</span>
+            <h2>Cymbals</h2>
+            <p>
+                The voices of the kit. Different weights, sizes and
+                characteristics create the palette of sounds.
+            </p>
+        </div>
+
+        <div class="gear-room-three-card-grid">
+
+            @if (cymbalsCategory?.SubCategories != null)
+            {
+                var cymbalIndex = 0;
+
+                foreach (var cymbal in cymbalsCategory.SubCategories
+                    .Where(c => c.IsActive)
+                    .OrderBy(c => c.DisplayOrder))
+                {
+                    cymbalIndex++;
+
+                    <article class="gear-room-equipment-card">
+
+                        <div class="gear-room-card-image">
+
+                            @if (cymbal.Image != null &&
+                                 !string.IsNullOrWhiteSpace(cymbal.Image.StorageKey))
+                            {
+                                <img src="@Url.Content("~/" + cymbal.Image.StorageKey.TrimStart('/'))"
+                                     alt="@(cymbal.Image.AltText ?? cymbal.Name)"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="gear-room-placeholder-cymbal">
+                                    <span>PHOTO PLACEHOLDER</span>
+                                </div>
+                            }
+
+                        </div>
+
+                        <div class="gear-room-equipment-card-content">
+
+                            <span class="gear-room-detail-label">
+                                @cymbalIndex.ToString("00") / @cymbal.Name.ToUpperInvariant()
+                            </span>
+
+                            <h3>@cymbal.Name</h3>
+
+                            @if (!string.IsNullOrWhiteSpace(cymbal.Description))
+                            {
+                                <p>@cymbal.Description</p>
+                            }
+
+                        </div>
+
+                    </article>
+                }
+            }
+
+        </div>
+
+    </section>
+
+
+
+
+
+    <!-- 03 DRUMSTICKS -->
+
+    <section class="gear-room-equipment-section" id="drumsticks">
+
+        <div class="gear-room-equipment-heading">
+            <span class="gear-room-eyebrow">03 / THE CONNECTION</span>
+            <h2>Drumsticks</h2>
+            <p>
+                The point of contact between drummer and instrument.
+                Weight, balance, dimensions and material all matter.
+            </p>
+        </div>
+
+        <div class="gear-room-feature-layout gear-room-reverse-layout">
+
+            <div class="gear-room-feature-details">
+
+                <span class="gear-room-detail-label">STICK REFERENCE</span>
+                <h3>Finding the Right Stick</h3>
+
+                <p>
+                    A reference for the models and stick characteristics
+                    used in practice and performance.
+                </p>
+
+                <div class="gear-room-spec-list">
+
+                    <div>
+                        <span>BRAND</span>
+                        <strong>To be added</strong>
+                    </div>
+
+                    <div>
+                        <span>MODEL</span>
+                        <strong>To be added</strong>
+                    </div>
+
+                    <div>
+                        <span>LENGTH</span>
+                        <strong>To be added</strong>
+                    </div>
+
+                    <div>
+                        <span>MATERIAL / TIP</span>
+                        <strong>To be added</strong>
+                    </div>
+
+                </div>
+
+                <span class="gear-room-placeholder-note">
+                    SAMPLE CONTENT / REPLACE WITH YOUR STICK DETAILS
+                </span>
+
+            </div>
+
+            @if (gearSections.FirstOrDefault(c => c.Name == "Drumsticks")?.Image != null &&
+                 !string.IsNullOrWhiteSpace(gearSections.First(c => c.Name == "Drumsticks").Image!.StorageKey))
+            {
+                var drumsticksCategory = gearSections.First(c => c.Name == "Drumsticks");
+
+                <div class="gear-room-feature-image gear-room-category-image">
+                    <img src="@Url.Content("~/" + drumsticksCategory.Image!.StorageKey.TrimStart('/'))"
+                         alt="@(drumsticksCategory.Image.AltText ?? drumsticksCategory.Name)"
+                         loading="lazy" />
+                </div>
+            }
+            else
+            {
+                <div class="gear-room-feature-image gear-room-placeholder-sticks">
+                    <span>DRUMSTICKS</span>
+                    <span>PHOTO PLACEHOLDER</span>
+                </div>
+            }
+
+        </div>
+
+    </section>
+
+
+    <!-- 04 HARDWARE & SETUP -->
+
+    <section class="gear-room-equipment-section" id="hardware">
+
+        <div class="gear-room-equipment-heading">
+            <span class="gear-room-eyebrow">04 / THE COMPLETE SETUP</span>
+            <h2>Hardware &amp; Setup</h2>
+            <p>
+                The equipment that supports the kit and makes the
+                complete playing setup possible.
+            </p>
+        </div>
+
+        <div class="gear-room-three-card-grid">
+
+            <!-- PEDALS -->
+
+            <article class="gear-room-equipment-card">
+
+                <div class="gear-room-card-image">
+
+                    @if (pedalsCategory?.Image != null &&
+                         !string.IsNullOrWhiteSpace(pedalsCategory.Image.StorageKey))
+                    {
+                        <img src="@Url.Content("~/" + pedalsCategory.Image.StorageKey.TrimStart('/'))"
+                             alt="@(pedalsCategory.Image.AltText ?? pedalsCategory.Name)"
+                             loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="gear-room-placeholder-hardware">
+                            <span>PHOTO PLACEHOLDER</span>
+                        </div>
+                    }
+
+                </div>
+
+                <div class="gear-room-equipment-card-content">
+                    <span class="gear-room-detail-label">01 / PEDALS</span>
+                    <h3>Pedals</h3>
+                    <p>
+                        Bass drum pedals, response, feel and adjustment.
+                    </p>
+                    <span class="gear-room-placeholder-note">EQUIPMENT DETAILS TO BE ADDED</span>
+                </div>
+
+            </article>
+
+
+            <!-- STANDS & MOUNTS -->
+
+            <article class="gear-room-equipment-card">
+
+                <div class="gear-room-card-image">
+
+                    @if (standsCategory?.Image != null &&
+                         !string.IsNullOrWhiteSpace(standsCategory.Image.StorageKey))
+                    {
+                        <img src="@Url.Content("~/" + standsCategory.Image.StorageKey.TrimStart('/'))"
+                             alt="@(standsCategory.Image.AltText ?? standsCategory.Name)"
+                             loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="gear-room-placeholder-hardware">
+                            <span>PHOTO PLACEHOLDER</span>
+                        </div>
+                    }
+
+                </div>
+
+                <div class="gear-room-equipment-card-content">
+                    <span class="gear-room-detail-label">02 / STANDS</span>
+                    <h3>Stands &amp; Mounts</h3>
+                    <p>
+                        Cymbal stands, snare stands, racks and mounting solutions.
+                    </p>
+                    <span class="gear-room-placeholder-note">EQUIPMENT DETAILS TO BE ADDED</span>
+                </div>
+
+            </article>
+
+
+            <!-- ADDITIONAL SETUP -->
+
+            <article class="gear-room-equipment-card">
+
+                <div class="gear-room-card-image">
+
+                    @if (additionalSetupCategory?.Image != null &&
+                         !string.IsNullOrWhiteSpace(additionalSetupCategory.Image.StorageKey))
+                    {
+                        <img src="@Url.Content("~/" + additionalSetupCategory.Image.StorageKey.TrimStart('/'))"
+                             alt="@(additionalSetupCategory.Image.AltText ?? additionalSetupCategory.Name)"
+                             loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="gear-room-placeholder-hardware">
+                            <span>PHOTO PLACEHOLDER</span>
+                        </div>
+                    }
+
+                </div>
+
+                <div class="gear-room-equipment-card-content">
+                    <span class="gear-room-detail-label">03 / ADDITIONAL</span>
+                    <h3>Additional Setup</h3>
+                    <p>
+                        Extra hi-hat, timbalitos and other additions to the kit.
+                    </p>
+                    <span class="gear-room-placeholder-note">EQUIPMENT DETAILS TO BE ADDED</span>
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- PUBLISHED CONTENT FROM CONTENT MANAGER -->
+
+    @if (contentItems.Any())
+    {
+        <section class="gear-room-notes-section" id="equipment-notes">
+
+            <div class="gear-room-section-heading">
+                <div>
+                    <span class="gear-room-eyebrow">FROM THE CONTENT LIBRARY</span>
+                    <h2>Equipment Notes</h2>
+                </div>
+
+                <span class="gear-room-section-index">
+                    @contentItems.Count.ToString("00") ITEMS
+                </span>
+            </div>
+
+            <div class="gear-room-notes-grid">
+
+                @foreach (var item in contentItems)
+                {
+                    var itemImage = item.ContentMedia
+                        .Where(m => m.MediaAsset != null &&
+                                    m.MediaAsset.MediaType == MediaType.Image)
+                        .OrderBy(m => m.DisplayOrder)
+                        .FirstOrDefault();
+
+                    <article class="gear-room-note-card">
+
+                        @if (itemImage?.MediaAsset != null)
+                        {
+                            <div class="gear-room-note-image">
+                                <img src="@Url.Content("~/" + itemImage.MediaAsset.StorageKey.TrimStart('/'))"
+                                     alt="@itemImage.MediaAsset.AltText"
+                                     loading="lazy" />
+                            </div>
+                        }
+
+                        <div class="gear-room-note-content">
+
+                            <span class="gear-room-detail-label">EQUIPMENT NOTE</span>
+
+                            <h3>@item.Title</h3>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p>@item.Description</p>
+                            }
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+        </section>
+    }
+
+
+    <!-- FOOTER -->
+
+    <footer class="gear-room-footer">
+        <span>STEFAN'S DRUM CORNER</span>
+        <span>03 / GEAR ROOM</span>
+    </footer>
+
+</div>

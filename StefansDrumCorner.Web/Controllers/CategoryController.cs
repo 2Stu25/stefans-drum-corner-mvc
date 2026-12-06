@@ -30,6 +30,15 @@ namespace StefansDrumCorner.Web.Controllers
             return await LoadCategory("videos");
         }
 
+        // Dedicated Gear Room URL:
+        // /GearRoom
+        [HttpGet("/GearRoom")]
+        public async Task<IActionResult> GearRoom()
+        {
+            return await LoadCategory("gear-room");
+        }
+
+
         private async Task<IActionResult> LoadCategory(string slug)
         {
             if (string.IsNullOrWhiteSpace(slug))
@@ -41,6 +50,12 @@ namespace StefansDrumCorner.Web.Controllers
                 .Include(c => c.Image)
                 .Include(c => c.SubCategories
                     .Where(s => s.IsActive))
+                    .ThenInclude(s => s.Image)
+                .Include(c => c.SubCategories
+                    .Where(s => s.IsActive))
+                    .ThenInclude(s => s.SubCategories
+                        .Where(sub => sub.IsActive))
+                    .ThenInclude(sub => sub.Image)
                 .FirstOrDefaultAsync(c =>
                     c.Slug == slug &&
                     c.IsActive);
@@ -68,6 +83,14 @@ namespace StefansDrumCorner.Web.Controllers
                 StringComparison.OrdinalIgnoreCase))
             {
                 return View("~/Views/Videos/Index.cshtml", category);
+            }
+
+            if (string.Equals(
+                category.Slug,
+                "gear-room",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return View("~/Views/GearRoom/Index.cshtml", category);
             }
 
             return View("~/Views/Category/Details.cshtml", category);

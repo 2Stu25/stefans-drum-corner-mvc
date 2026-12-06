@@ -20,59 +20,99 @@
         .ToList();
 }
 
-<div class="practice-lab-page">
+<div class="practice-lab-page practice-lab-theme">
 
+    
     <!-- PAGE INTRODUCTION -->
+
     <header class="practice-lab-header">
 
-        <div class="practice-lab-kicker">
-            02 / PRACTICE LAB
+        <div class="practice-lab-intro-content">
+
+            <div class="practice-lab-kicker">
+                02 / PRACTICE LAB
+            </div>
+
+            <h1>Technique, Training &amp; Development</h1>
+
+            <p class="practice-lab-intro">
+                Exploring the mechanics of drumming. Develop your technique,
+                coordination and control through focused exercises,
+                practical studies and training.
+            </p>
+
         </div>
 
-        <h1>Technique, Training &amp; Development</h1>
+        <div class="practice-lab-intro-image">
 
-        <p class="practice-lab-intro">
-            Exploring the mechanics of drumming. Practice pad techniques,
-            grip variations, sticking, weighted training and exercises
-            for developing control, strength and precision.
-        </p>
+            @if (category?.Image != null)
+            {
+                <img src="@Url.Content("~/" + category.Image.StorageKey.TrimStart('/'))"
+                     alt="@(category.Image.AltText ?? "Practice Lab")"
+                     asp-append-version="true">
+            }
+            else
+            {
+                <div class="practice-lab-image-placeholder">
+                    <span>PRACTICE LAB</span>
+                </div>
+            }
 
-        <div class="practice-lab-rule"></div>
+        </div>
 
     </header>
 
 
     <!-- SUBJECT AREAS -->
-    <section class="practice-lab-topics">
 
-        <div class="practice-lab-section-heading">
-            <span>EXPLORE THE LAB</span>
-            <span class="practice-lab-section-number">01 — 04</span>
-        </div>
+    <section class="practice-lab-topics">
 
         <div class="practice-lab-topic-grid">
 
             @foreach (var collection in subCategories)
             {
-                <a href="#@collection.Slug"
+                <a asp-controller="PracticeLab"
+                   asp-action="Category"
+                   asp-route-slug="@collection.Slug"
                    class="practice-lab-topic">
 
-                    <span class="topic-number">
-                        @collection.DisplayOrder.ToString("00")
-                    </span>
+                    <div class="practice-lab-topic-content">
 
-                    <h2>@collection.Name</h2>
+                        <span class="topic-number">
+                            @collection.DisplayOrder.ToString("00")
+                        </span>
 
-                    @if (!string.IsNullOrWhiteSpace(collection.Description))
-                    {
-                        <p>@collection.Description</p>
-                    }
-                    else if (!string.IsNullOrWhiteSpace(collection.Subtitle))
-                    {
-                        <p>@collection.Subtitle</p>
-                    }
+                        <h2>@collection.Name</h2>
 
-                    <span class="topic-arrow">EXPLORE &rsaquo;</span>
+                        @if (!string.IsNullOrWhiteSpace(collection.Description))
+                        {
+                            <p>@collection.Description</p>
+                        }
+                        else if (!string.IsNullOrWhiteSpace(collection.Subtitle))
+                        {
+                            <p>@collection.Subtitle</p>
+                        }
+
+                        <span class="topic-arrow">LEARN MORE &rsaquo;</span>
+
+                    </div>
+
+                    <div class="practice-lab-topic-image">
+
+                        @if (collection.Image != null)
+                        {
+                            <img src="@Url.Content("~/" + collection.Image.StorageKey.TrimStart('/'))"
+                                 alt="@(collection.Image.AltText ?? collection.Name)"
+                                 asp-append-version="true">
+                        }
+                        else
+                        {
+                            <div class="practice-lab-image-placeholder">
+                                <span>@collection.Name</span>
+                            </div>
+                        }
+
+                    </div>
 
                 </a>
             }
@@ -82,6 +122,8 @@
     </section>
 
 
+
+
     <!-- PRACTICE MATERIAL -->
     <section class="practice-lab-materials">
 
@@ -89,6 +131,8 @@
             <span>FROM THE PRACTICE ROOM</span>
             <span class="practice-lab-section-number">LATEST MATERIAL</span>
         </div>
+
+        <div class="practice-lab-material-grid" id="practice-material-list">
                 @foreach (var item in contentItems
                     .Where(item =>
                         item.CategoryId.HasValue &&
@@ -385,7 +429,7 @@
           
 
         }
-
+        </div>
 
         <!-- CONTENT ASSIGNED DIRECTLY TO THE MAIN PRACTICE LAB CATEGORY -->
 

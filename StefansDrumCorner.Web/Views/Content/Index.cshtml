@@ -59,8 +59,8 @@
     var newCategory = ViewBag.NewCategory as ContentCategory
     ?? new ContentCategory();
 
-    var newCategoryParent = rootCategories.FirstOrDefault(
-    c => c.Id == newCategory.ParentCategoryId);
+    var newCategoryParent = ViewBag.NewCategoryParent as ContentCategory;
+    int newCategoryDepth = ViewBag.NewCategoryDepth ?? 1;
 
     bool categoryFormMode = newCategoryMode || editCategory != null;
 }
@@ -141,13 +141,14 @@
 
         
 
-        <a asp-controller="Content"
-           asp-action="Index"
-           asp-route-categoriesView="true"
-           asp-route-newCategory="true"
-           class="cm-new-button">
-            + NEW CATEGORY
-        </a>
+                    <a asp-controller="Content"
+                       asp-action="Index"
+                       asp-route-categoriesView="true"
+                       asp-route-newCategory="true"
+                       asp-route-parentCategoryId="@editCategory?.Id"
+                       class="cm-new-button">
+                        + NEW CATEGORY
+                    </a>
 
     </div>
 
@@ -165,63 +166,124 @@
             
 
 
-            <!-- CATEGORY TREE -->
-            <div class="cm-category-list">
+           <!-- CATEGORY TREE -->
+<div class="cm-category-list">
 
-                @foreach (var root in rootCategories)
+    @foreach (var root in rootCategories)
+    {
+        var children = categories
+            .Where(c => c.ParentCategoryId == root.Id)
+            .OrderBy(c => c.DisplayOrder)
+            .ThenBy(c => c.Name)
+            .ToList();
+
+        var rootDescendantIds = new HashSet<int>();
+
+        foreach (var child in children)
+        {
+            rootDescendantIds.Add(child.Id);
+
+            var sections = categories
+                .Where(c => c.ParentCategoryId == child.Id)
+                .ToList();
+
+            foreach (var section in sections)
+            {
+                rootDescendantIds.Add(section.Id);
+
+                var subsections = categories
+                    .Where(c => c.ParentCategoryId == section.Id)
+                    .ToList();
+
+                foreach (var subsection in subsections)
                 {
-                    var children = categories
-                        .Where(c => c.ParentCategoryId == root.Id)
+                    rootDescendantIds.Add(subsection.Id);
+                }
+            }
+        }
+
+        var isRootSelected = categoriesView
+            ? editCategory?.Id == root.Id
+            : selectedCategoryId == root.Id;
+
+        var isGroupSelected = isRootSelected ||
+            rootDescendantIds.Contains(
+                categoriesView
+                    ? editCategory?.Id ?? 0
+                    : selectedCategoryId ?? 0);
+
+        <details class="cm-category-group"
+                 open="@(isGroupSelected ? "open" : null)">
+
+            <summary class="cm-category-summary">
+
+                <span class="cm-category-chevron"></span>
+
+                <a asp-controller="Content"
+                   asp-action="Index"
+                   asp-route-categoriesView="@(categoriesView ? "true" : null)"
+                   asp-route-categoryId="@(categoriesView ? null : root.Id)"
+                   asp-route-editCategoryId="@(categoriesView ? root.Id : null)"
+                   asp-route-status="@(categoriesView ? null : selectedStatus)"
+                   class="cm-category-name @(isRootSelected ? "cm-category-selected" : "")"
+                   onclick="event.stopPropagation();">
+
+                    @root.Name
+
+                </a>
+
+                <span class="cm-category-count">
+                    @children.Count
+                </span>
+
+                <span class="cm-category-type cm-category-type-main">MAIN</span>
+
+            </summary>
+
+            <div class="cm-category-subcategories">
+
+                @foreach (var child in children)
+                {
+                    var sections = categories
+                        .Where(c => c.ParentCategoryId == child.Id)
                         .OrderBy(c => c.DisplayOrder)
                         .ThenBy(c => c.Name)
                         .ToList();
 
-                    var isRootSelected = categoriesView
-                        ? editCategory?.Id == root.Id
-                        : selectedCategoryId == root.Id;
+                    var childDescendantIds = new HashSet<int>();
+
+                    foreach (var section in sections)
+                    {
+                        childDescendantIds.Add(section.Id);
+
+                        var subsections = categories
+                            .Where(c => c.ParentCategoryId == section.Id)
+                            .ToList();
+
+                        foreach (var subsection in subsections)
+                        {
+                            childDescendantIds.Add(subsection.Id);
+                        }
+                    }
 
                     var isChildSelected = categoriesView
-                        ? children.Any(c => c.Id == editCategory?.Id)
-                        : children.Any(c => c.Id == selectedCategoryId);
+                        ? editCategory?.Id == child.Id
+                        : selectedCategoryId == child.Id;
 
-                    var isGroupSelected = isRootSelected || isChildSelected;
+                    var isChildGroupSelected = isChildSelected ||
+                        childDescendantIds.Contains(
+                            categoriesView
+                                ? editCategory?.Id ?? 0
+                                : selectedCategoryId ?? 0);
 
-                    <details class="cm-category-group"
-                             open="@(isGroupSelected ? "open" : null)">
+                    if (sections.Any())
+                    {
+                        <details class="cm-category-group cm-category-level-sub"
+                                 open="@(isChildGroupSelected ? "open" : null)">
 
-                        <summary class="cm-category-summary">
+                            <summary class="cm-category-summary">
 
-                            <span class="cm-category-chevron"></span>
-
-                            <a asp-controller="Content"
-                               asp-action="Index"
-                               asp-route-categoriesView="@(categoriesView ? "true" : null)"
-                               asp-route-categoryId="@(categoriesView ? null : root.Id)"
-                               asp-route-editCategoryId="@(categoriesView ? root.Id : null)"
-                               asp-route-status="@(categoriesView ? null : selectedStatus)"
-                               class="cm-category-name @(isRootSelected ? "cm-category-selected" : "")"
-                               onclick="event.stopPropagation();">
-
-                                @root.Name
-
-                            </a>
-
-                            <span class="cm-category-count">
-                                @children.Count
-                            </span>
-
-                            <span class="cm-category-type cm-category-type-main">MAIN</span>
-
-                        </summary>
-                       
-
-                        <div class="cm-category-subcategories">
-
-                            @foreach (var child in children)
-                            {
-                                var isSelected = categoriesView
-                                    ? editCategory?.Id == child.Id
-                                    : selectedCategoryId == child.Id;
+                                <span class="cm-category-chevron"></span>
 
                                 <a asp-controller="Content"
                                    asp-action="Index"
@@ -229,23 +291,154 @@
                                    asp-route-categoryId="@(categoriesView ? null : child.Id)"
                                    asp-route-editCategoryId="@(categoriesView ? child.Id : null)"
                                    asp-route-status="@(categoriesView ? null : selectedStatus)"
-                                   class="cm-subcategory-link @(isSelected ? "cm-category-selected" : "")">
+                                   class="cm-subcategory-link @(isChildSelected ? "cm-category-selected" : "")"
+                                   onclick="event.stopPropagation();">
 
                                     <span class="cm-category-link-name">
                                         @child.Name
                                     </span>
 
-                                    <span class="cm-category-type cm-category-type-sub">SUB</span>
-
                                 </a>
-                            }
 
-                        </div>
+                                <span class="cm-category-count">
+                                    @sections.Count
+                                </span>
 
-                    </details>
+                                <span class="cm-category-type cm-category-type-sub">SUB</span>
+
+                            </summary>
+
+                            <div class="cm-category-subcategories">
+
+                                @foreach (var section in sections)
+                                {
+                                    var subsections = categories
+                                        .Where(c => c.ParentCategoryId == section.Id)
+                                        .OrderBy(c => c.DisplayOrder)
+                                        .ThenBy(c => c.Name)
+                                        .ToList();
+
+                                    var isSectionSelected = categoriesView
+                                        ? editCategory?.Id == section.Id
+                                        : selectedCategoryId == section.Id;
+
+                                    var isSectionGroupSelected = isSectionSelected ||
+                                        subsections.Any(s =>
+                                            s.Id == (categoriesView
+                                                ? editCategory?.Id
+                                                : selectedCategoryId));
+
+                                    if (subsections.Any())
+                                    {
+                                        <details class="cm-category-group cm-category-level-section"
+                                                 open="@(isSectionGroupSelected ? "open" : null)">
+
+                                            <summary class="cm-category-summary">
+
+                                                <span class="cm-category-chevron"></span>
+
+                                                <a asp-controller="Content"
+                                                   asp-action="Index"
+                                                   asp-route-categoriesView="@(categoriesView ? "true" : null)"
+                                                   asp-route-categoryId="@(categoriesView ? null : section.Id)"
+                                                   asp-route-editCategoryId="@(categoriesView ? section.Id : null)"
+                                                   asp-route-status="@(categoriesView ? null : selectedStatus)"
+                                                   class="cm-subcategory-link @(isSectionSelected ? "cm-category-selected" : "")"
+                                                   onclick="event.stopPropagation();">
+
+                                                    <span class="cm-category-link-name">
+                                                              @(section.Name)
+                                                    </span>
+
+                                                </a>
+
+                                                <span class="cm-category-count">
+                                                    @subsections.Count
+                                                </span>
+
+                                                            <span class="cm-category-type cm-category-type-section">SECTION</span>
+
+                                            </summary>
+
+                                            <div class="cm-category-subcategories">
+
+                                                @foreach (var subsection in subsections)
+                                                {
+                                                    var isSubsectionSelected = categoriesView
+                                                        ? editCategory?.Id == subsection.Id
+                                                        : selectedCategoryId == subsection.Id;
+
+                                                    <a asp-controller="Content"
+                                                       asp-action="Index"
+                                                       asp-route-categoriesView="@(categoriesView ? "true" : null)"
+                                                       asp-route-categoryId="@(categoriesView ? null : subsection.Id)"
+                                                       asp-route-editCategoryId="@(categoriesView ? subsection.Id : null)"
+                                                       asp-route-status="@(categoriesView ? null : selectedStatus)"
+                                                       class="cm-subcategory-link cm-category-level-subsection @(isSubsectionSelected ? "cm-category-selected" : "")">
+
+                                                        <span class="cm-category-link-name">
+                                                            @subsection.Name
+                                                        </span>
+
+                                                                    <span class="cm-category-type cm-category-type-subsection">SUBSECTION</span>
+
+                                                    </a>
+                                                }
+
+                                            </div>
+
+                                        </details>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Content"
+                                           asp-action="Index"
+                                           asp-route-categoriesView="@(categoriesView ? "true" : null)"
+                                           asp-route-categoryId="@(categoriesView ? null : section.Id)"
+                                           asp-route-editCategoryId="@(categoriesView ? section.Id : null)"
+                                           asp-route-status="@(categoriesView ? null : selectedStatus)"
+                                           class="cm-subcategory-link cm-category-level-section @(isSectionSelected ? "cm-category-selected" : "")">
+
+                                            <span class="cm-category-link-name">
+                                                            @(section.Name)
+                                            </span>
+
+                                            <span class="cm-category-type cm-category-type-sub">SECTION</span>
+
+                                        </a>
+                                    }
+                                }
+
+                            </div>
+
+                        </details>
+                    }
+                    else
+                    {
+                        <a asp-controller="Content"
+                           asp-action="Index"
+                           asp-route-categoriesView="@(categoriesView ? "true" : null)"
+                           asp-route-categoryId="@(categoriesView ? null : child.Id)"
+                           asp-route-editCategoryId="@(categoriesView ? child.Id : null)"
+                           asp-route-status="@(categoriesView ? null : selectedStatus)"
+                           class="cm-subcategory-link @(isChildSelected ? "cm-category-selected" : "")">
+
+                            <span class="cm-category-link-name">
+                                @child.Name
+                            </span>
+
+                            <span class="cm-category-type cm-category-type-sub">SUB</span>
+
+                        </a>
+                    }
                 }
 
             </div>
+
+        </details>
+    }
+
+</div>
 
 
     @if (!categoriesView)
@@ -633,80 +826,123 @@
             
 
             
+                @if (newCategoryMode)
+                {
+                    <!-- NEW CATEGORY FORM -->
+                    string categoryLevelName = newCategoryDepth switch
+                    {
+                        1 => "MAIN CATEGORY",
+                        2 => "SUBCATEGORY",
+                        3 => "SECTION",
+                        4 => "SUBSECTION",
+                        _ => "MAIN CATEGORY"
+                    };
 
-            @if (newCategoryMode)
-            {
-                <!-- NEW CATEGORY FORM -->
+                    string newCategoryFormHeading = $"NEW {categoryLevelName}";
+                    string categoryNameLabel = $"{categoryLevelName} NAME";
 
-                <form asp-controller="Categories"
+                    <form asp-controller="Categories"
                       asp-action="Create"
                       method="post"
                       enctype="multipart/form-data"
                       class="cm-properties-form"
                       id="newCategoryForm">
 
-                    <div class="cm-properties-header">
+                <div class="cm-properties-header">
 
-                        <div class="cm-panel-section-label">
-                            CATEGORY MANAGER
-                        </div>
+                    <div class="cm-panel-section-label">
+                        CATEGORY MANAGER
+                    </div>
 
-                        <h2 class="cm-properties-title">
-                            NEW CATEGORY
-                        </h2>
+                    <h2 class="cm-properties-title">
+                                @newCategoryFormHeading
+                    </h2>
 
-                        <div class="cm-panel-description">
-                            Create a Main Category or place a Subcategory inside an existing Main Category.
-                        </div>
+                    <div class="cm-panel-description">
+                        Create a new @categoryLevelName.ToLowerInvariant()
+                        @(newCategoryParent != null
+                            ? $"inside {newCategoryParent.Name}."
+                            : "at the top level.")
+                    </div>
+
+                </div>
+
+                <div asp-validation-summary="All"
+                     class="cm-validation-summary">
+                </div>
+
+                <div class="cm-property-section">
+
+                    <div class="cm-field">
+
+                        <label for="Name">
+                            @categoryNameLabel
+                        </label>
+
+                        <input type="text"
+                               id="Name"
+                               name="Name"
+                               value="@newCategory.Name"
+                               placeholder="Enter @categoryLevelName.ToLowerInvariant() name"
+                               required />
 
                     </div>
 
-                    <div asp-validation-summary="All"
-                         class="cm-validation-summary">
+                            <div class="cm-field">
+
+                                <label>
+                                    PARENT
+                                </label>
+
+                                @if (newCategoryParent != null)
+                                {
+                                    <div class="cm-parent-category-display">
+                                        @newCategoryParent.Name
+                                    </div>
+
+                                    <input type="hidden"
+                                           name="ParentCategoryId"
+                                           value="@newCategoryParent.Id" />
+                                }
+                                else
+                                {
+                                    <div class="cm-parent-category-display">
+                                        TOP LEVEL
+                                    </div>
+                                }
+
+                                <small>
+                                    @if (newCategoryParent != null)
+                                    {
+                                        <text>
+                                            This @categoryLevelName.ToLowerInvariant()
+                                            will be created inside @newCategoryParent.Name.
+                                        </text>
+                                    }
+                                    else
+                                    {
+                                        <text>
+                                            This will be created as a main category.
+                                        </text>
+                                    }
+                                </small>
+
+                            </div>
+
+                    <div class="cm-field">
+
+                        <label for="Description">
+                            DESCRIPTION
+                        </label>
+
+                        <textarea id="Description"
+                                  name="Description"
+                                  rows="5">@newCategory.Description</textarea>
+
                     </div>
 
-                    <div class="cm-property-section">
-
-                        <div class="cm-field">
-
-                            <label for="Name">
-                                CATEGORY NAME
-                            </label>
-
-                            <input type="text"
-                                   id="Name"
-                                   name="Name"
-                                   value="@newCategory.Name"
-                                   placeholder="Enter category name"
-                                   required />
-
-                        </div>
-
-                        <div class="cm-field">
-
-                            <label for="Subtitle">
-                                SUBTITLE
-                            </label>
-
-                            <input type="text"
-                                   id="Subtitle"
-                                   name="Subtitle"
-                                   value="@newCategory.Subtitle" />
-
-                        </div>
-
-                        <div class="cm-field">
-
-                            <label for="Description">
-                                DESCRIPTION
-                            </label>
-
-                            <textarea id="Description"
-                                      name="Description"
-                                      rows="5">@newCategory.Description</textarea>
-
-                        </div>
-
+                    @if (newCategoryDepth == 1)
+                    {
                         <div class="cm-field">
 
                             <label for="ExploreLinkText">
@@ -721,332 +957,17 @@
 
                             <small>
                                 Link text displayed on the homepage category card.
-                                Mainly intended for Main Categories.
                             </small>
 
                         </div>
+                    }
 
-                        <div class="cm-field">
+                            
 
-                            <label for="ParentCategoryId">
-                                CATEGORY TYPE
-                            </label>
+                </div>
 
-                            <select id="ParentCategoryId"
-                                    name="ParentCategoryId">
+                        <!-- CATEGORY IMAGE -->
 
-                                <option value=""
-                                        selected="@(newCategory.ParentCategoryId == null ? "selected" : null)">
-                                    Main Category
-                                </option>
-
-                                @foreach (var root in rootCategories)
-                                {
-                                    <option value="@root.Id"
-                                            selected="@(newCategory.ParentCategoryId == root.Id ? "selected" : null)">
-                                        Subcategory under @root.Name
-                                    </option>
-                                }
-
-                            </select>
-
-                            <small>
-                                Choose Main Category to create a top level category.
-                                Select an existing Main Category to create a Subcategory inside it.
-                            </small>
-
-                        </div>
-
-                    </div>
-
-                    <!-- CATEGORY IMAGE -->
-
-                    <div class="cm-property-section cm-category-image-section">
-
-                        <details class="cm-media-accordion" name="attachedMedia">
-
-                            <summary class="cm-media-accordion-summary">
-
-                                <span class="cm-media-role">CATEGORY IMAGE</span>
-
-                                <span class="cm-media-filename">
-                                    @(newCategory.Image?.OriginalFileName ?? "No image assigned")
-                                </span>
-
-                                <span class="cm-media-expand-icon"></span>
-
-                            </summary>
-
-                            <div class="cm-media-accordion-content">
-
-                                @if (newCategory.Image != null)
-                                {
-                                    <img src="@Url.Content("~/" + newCategory.Image.StorageKey)"
-                                         alt="@newCategory.Name"
-                                         class="cm-category-image-preview" />
-                                }
-
-                                <div class="cm-category-image-actions">
-
-                                    <input type="file"
-                                           id="categoryImageFile"
-                                           name="imageFile"
-                                           accept=".jpg,.jpeg,.png,.webp"
-                                           class="cm-category-image-file" />
-
-                                    @if (newCategory.Image != null)
-                                    {
-                                        <details class="cm-remove-confirm">
-
-                                            <summary class="cm-remove-media-button">
-                                                REMOVE
-                                            </summary>
-
-                                            <div class="cm-remove-confirm-panel">
-
-                                                <span>Remove this category image?</span>
-
-                                                <div class="cm-remove-confirm-actions">
-
-                                                    <button type="button"
-                                                            class="cm-remove-cancel"
-                                                            onclick="this.closest('details').open = false">
-                                                        CANCEL
-                                                    </button>
-
-                                                    <button type="button"
-                                                            class="cm-remove-confirm-button"
-                                                            onclick="this.closest('form').querySelector('[name=removeImage]').value='true'; this.closest('form').requestSubmit()">
-                                                        CONFIRM REMOVE
-                                                    </button>
-
-                                                </div>
-
-                                            </div>
-
-                                        </details>
-                                    }
-
-                                </div>
-
-                            </div>
-
-                        </details>
-
-                        <input type="hidden" name="removeImage" value="false" />
-
-                    </div>
-
-                    <!-- CATEGORY STATUS -->
-
-                    <div class="cm-featured-field">
-
-                        <label>
-                            <input type="checkbox"
-                                   name="IsActive"
-                                   value="true"
-                                   checked="@newCategory.IsActive" />
-
-                            <span>ACTIVE CATEGORY</span>
-                        </label>
-
-                    </div>
-
-                    <input type="hidden" name="IsActive" value="false" />
-
-                    <!-- FORM ACTIONS -->
-
-                    <div class="cm-category-form-actions">
-
-                        <a asp-controller="Content"
-                           asp-action="Index"
-                           class="cm-cancel-button">
-                            CANCEL
-                        </a>
-
-                        <button type="submit"
-                                class="cm-save-button">
-                            CREATE CATEGORY
-                        </button>
-
-                    </div>
-
-                </form>
-            }
-
-
-            @if (editCategory != null)
-            {
-                <!-- EDIT CATEGORY FORM -->
-
-                <form asp-controller="Categories"
-                      asp-action="Edit"
-                      asp-route-id="@editCategory.Id"
-                      method="post"
-                      enctype="multipart/form-data"
-                      class="cm-properties-form">
-
-                    <input type="hidden"
-                           name="Id"
-                           value="@editCategory.Id" />
-
-
-                   
-                    <div class="cm-properties-header"
-                         style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
-
-                        <div>
-                            <div class="cm-panel-section-label">
-                                CATEGORY MANAGER
-                            </div>
-
-                            <h2 class="cm-properties-title">
-                                EDIT CATEGORY OR COLLECTION
-                            </h2>
-                        </div>
-
-                        @if (editCategory.ParentCategoryId == null)
-                        {
-                            <a asp-controller="Content"
-                               asp-action="Index"
-                               asp-route-categoriesView="true"
-                               asp-route-newCategory="true"
-                               asp-route-parentCategoryId="@editCategory.Id"
-                               class="cm-new-button">
-                                + NEW COLLECTION
-                            </a>
-                        }
-
-                    </div>
-
-
-                       
-                    <div asp-validation-summary="All"
-                         class="cm-validation-summary">
-                    </div>
-
-
-                    <div class="cm-property-section">
-
-                        
-                        
-                   
-                    @* COLLECTIONS BELONGING TO THIS MAIN CATEGORY *@
-
-                    @if (editCategory.ParentCategoryId == null)
-                    {
-                        var childCollections = categories
-                            .Where(c => c.ParentCategoryId == editCategory.Id)
-                            .OrderBy(c => c.DisplayOrder)
-                            .ThenBy(c => c.Name)
-                            .ToList();
-
-                        <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:nowrap;">
-
-                        <div class="cm-property-section-heading">
-                            COLLECTIONS (@childCollections.Count)
-                        </div>
-
-                        <p class="cm-panel-description"
-                       style="margin:0; line-height:1; white-space:nowrap;">
-                        Collections belonging to @editCategory.Name.
-                    </p>
-
-                    </div>
-}
-
-
-
-
-                        <div class="cm-field">
-
-                            <label for="Name">
-                                CATEGORY NAME
-                            </label>
-
-                            <input type="text"
-                                   id="Name"
-                                   name="Name"
-                                   value="@editCategory.Name"
-                                   required />
-
-                        </div>
-
-
-                        <div class="cm-field">
-
-                            <label for="Subtitle">
-                                SUBTITLE
-                            </label>
-
-                            <input type="text"
-                                   id="Subtitle"
-                                   name="Subtitle"
-                                   value="@editCategory.Subtitle" />
-
-                        </div>
-
-
-                        <div class="cm-field">
-
-                            <label for="Description">
-                                DESCRIPTION
-                            </label>
-
-                            <textarea id="Description"
-                                      name="Description"
-                                      rows="5">@editCategory.Description</textarea>
-
-                        </div>
-
-                        <div class="cm-field">
-
-                            <label for="ExploreLinkText">
-                                EXPLORE LINK TEXT
-                            </label>
-
-                            <input type="text"
-                                   id="ExploreLinkText"
-                                   name="ExploreLinkText"
-                                   value="@editCategory.ExploreLinkText"
-                                   placeholder="e.g. EXPLORE PRACTICE" />
-
-    <small>
-        Link text displayed on the homepage category card.
-        Mainly intended for main categories.
-    </small>
-
-</div>
-
-                        <div class="cm-field">
-
-                            <label for="ParentCategoryId">
-                                PARENT CATEGORY
-                            </label>
-
-                            <select id="ParentCategoryId"
-                                    name="ParentCategoryId">
-
-                                <option value="">
-                                    Main category
-                                </option>
-
-                                @foreach (var root in rootCategories.Where(c => c.Id != editCategory.Id))
-                                {
-                                    <option value="@root.Id"
-                                            selected="@(editCategory.ParentCategoryId == root.Id ? "selected" : null)">
-                                        @root.Name
-                                    </option>
-                                }
-
-                            </select>
-
-                        </div>
-
-                    </div>
-
-
-                   
                         <div class="cm-property-section cm-category-image-section">
 
                             <details class="cm-media-accordion" name="attachedMedia">
@@ -1056,7 +977,7 @@
                                     <span class="cm-media-role">CATEGORY IMAGE</span>
 
                                     <span class="cm-media-filename">
-                                        @(editCategory.Image?.OriginalFileName ?? "No image assigned")
+                                        No image selected
                                     </span>
 
                                     <span class="cm-media-expand-icon"></span>
@@ -1065,64 +986,21 @@
 
                                 <div class="cm-media-accordion-content">
 
-                                    @if (editCategory.Image != null)
-                                    {
-                                        <img src="@Url.Content("~/" + editCategory.Image.StorageKey)"
-                                             alt="@editCategory.Name"
-                                             class="cm-category-image-preview" />
-                                    }
-
                                     <div class="cm-category-image-actions">
 
                                         <input type="file"
                                                id="categoryImageFile"
                                                name="imageFile"
                                                accept=".jpg,.jpeg,.png,.webp"
-                                               class="cm-category-image-file" />
+                                               class="cm-category-image-file"
+                                               style="display: none;"
+                                               onchange="if (this.files.length) this.form.requestSubmit();" />
 
-                                        @if (editCategory.Image != null)
-                                        {
-                                            <button type="submit"
-                                                    class="cm-save-button"
-                                                    onclick="if (!document.getElementById('categoryImageFile').files.length) {
-                                                alert('Please choose an image first.');
-                                                return false;
-                                                }">
-                                                REPLACE
-                                            </button>
-                                        }
-
-                                        @if (editCategory.Image != null)
-                                        {
-                                            <details class="cm-remove-confirm">
-
-                                                <summary class="cm-remove-media-button">
-                                                    REMOVE
-                                                </summary>
-
-                                                <div class="cm-remove-confirm-panel">
-
-                                                    <span>Remove this category image?</span>
-
-                                                    <div class="cm-remove-confirm-actions">
-
-                                                        <button type="button"
-                                                                class="cm-remove-cancel"
-                                                                onclick="this.closest('details').open = false">
-                                                            CANCEL
-                                                        </button>
-
-                                                        <button type="button"
-                                                                class="cm-remove-confirm-button"
-                                                                onclick="this.closest('form').querySelector('[name=removeImage]').value='true'; this.closest('form').requestSubmit()">
-                                                            CONFIRM REMOVE
-                                                        </button>
-
-                                                    </div>
-
-                                                </div>
-                                            </details>
-                                        }
+                                        <button type="button"
+                                                class="cm-save-button"
+                                                onclick="this.closest('.cm-category-image-actions').querySelector('[type=file]').click();">
+                                            CHOOSE IMAGE
+                                        </button>
 
                                     </div>
 
@@ -1130,505 +1008,387 @@
 
                             </details>
 
-                            <input type="hidden" name="removeImage" value="false" />
-
                         </div>
 
 
-                       <div class="cm-category-bottom-row">
+                <!-- CATEGORY STATUS -->
 
-                            <div class="cm-featured-field">
-                                <label>
-                                    <input type="checkbox"
-                                           name="IsActive"
-                                           value="true"
-                                           checked="@editCategory.IsActive" />
+                <div class="cm-featured-field">
 
-                                    <span>ACTIVE CATEGORY</span>
-                                </label>
-                               
-                                <input type="hidden"
-                                       name="IsActive"
-                                       value="false" />
-                            </div>
+                    <label>
+                        <input type="checkbox"
+                               name="IsActive"
+                               value="true"
+                               checked="@newCategory.IsActive" />
 
-                            <div class="cm-category-form-actions">
+                        <span>ACTIVE CATEGORY</span>
+                    </label>
 
-                                <a asp-controller="Content"
-                                   asp-action="Index"
-                                   asp-route-categoriesView="true"
-                                   asp-route-editCategoryId="@editCategory.Id"
-                                   class="cm-cancel-button">
-                                    CANCEL
-                                </a>
+                </div>
 
-                                <button type="button"
-                                    class="cm-remove-media-button"
-                                        onclick="document.getElementById('deleteCategoryModal').showModal()">
-                                    DELETE CATEGORY
-                                </button>
+                <input type="hidden" name="IsActive" value="false" />
 
-                                <button type="submit" class="cm-save-button">
-                                    SAVE CATEGORY
-                                </button>
+                <!-- FORM ACTIONS -->
 
-                            </div>
+                <div class="cm-category-form-actions">
 
-                        </div>
+                    <a asp-controller="Content"
+                       asp-action="Index"
+                       class="cm-cancel-button">
+                        CANCEL
+                    </a>
 
-                       
-                        @if (TempData["CategoryMessage"] != null)
-                        {
-                            <div class="cm-category-success-message">
-                                <span class="cm-success-icon">✓</span>
-                                @TempData["CategoryMessage"]
-                            </div>
-                        }
+                    <button type="submit"
+                            class="cm-save-button">
+                        CREATE @categoryLevelName
+                    </button>
 
-                
-                </form>
-            <dialog id="deleteCategoryModal" class="cm-delete-modal">
+                </div>
 
-                <div class="cm-delete-modal-content">
+            </form>
 
-                    <h3>DELETE CATEGORY?</h3>
+            }
 
-                    <p>
-                        Permanently delete <strong>@editCategory.Name</strong>?
-                    </p>
 
-                    <p class="cm-delete-warning">
-                        Associated collections and their content will also be deleted.
-                        This cannot be undone.
-                    </p>
-
-                    <div class="cm-delete-modal-actions">
-
-                        <button type="button"
-                                class="cm-cancel-button"
-                                onclick="document.getElementById('deleteCategoryModal').close()">
-                            CANCEL
-                        </button>
+                @if (editCategory != null)
+                {
+                    <!-- EDIT CATEGORY FORM -->
 
                         <form asp-controller="Categories"
-                              asp-action="Delete"
+                              asp-action="Edit"
                               asp-route-id="@editCategory.Id"
-                              method="post">
+                              method="post"
+                              enctype="multipart/form-data"
+                              class="cm-properties-form">
 
-                            <input type="hidden" name="confirm" value="true" />
+                            <input type="hidden" name="Id" value="@editCategory.Id" />
 
-                            <button type="submit" class="cm-delete-confirm-button">
-                                DELETE PERMANENTLY
-                            </button>
+                            <div asp-validation-summary="All"
+                                 class="cm-validation-summary">
+                            </div>
+
+
+                            <div class="cm-property-section">
+
+                                @* COLLECTIONS BELONGING TO THIS MAIN CATEGORY *@
+
+                                @if (editCategory.ParentCategoryId == null)
+                                {
+                                    var childCollections = categories
+                                        .Where(c => c.ParentCategoryId == editCategory.Id)
+                                        .OrderBy(c => c.DisplayOrder)
+                                        .ThenBy(c => c.Name)
+                                        .ToList();
+
+                                    <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:nowrap;">
+
+                                        <div class="cm-property-section-heading">
+                                            COLLECTIONS (@childCollections.Count)
+                                        </div>
+
+                                        <p class="cm-panel-description"
+                                           style="margin:0; line-height:1; white-space:nowrap;">
+                                            Collections belonging to @editCategory.Name.
+                                        </p>
+
+                                    </div>
+                                }
+
+
+                                <div class="cm-field">
+
+                                    <label for="Name">
+                                        CATEGORY NAME
+                                    </label>
+
+                                    <input type="text"
+                                           id="Name"
+                                           name="Name"
+                                           value="@editCategory.Name"
+                                           required />
+
+                                </div>
+
+
+                                <div class="cm-field">
+
+                                    <label for="Subtitle">
+                                        SUBTITLE
+                                    </label>
+
+                                    <input type="text"
+                                           id="Subtitle"
+                                           name="Subtitle"
+                                           value="@editCategory.Subtitle" />
+
+                                </div>
+
+
+                                <div class="cm-field">
+
+                                    <label for="Description">
+                                        DESCRIPTION
+                                    </label>
+
+                                    <textarea id="Description"
+                                              name="Description"
+                                              rows="5">@editCategory.Description</textarea>
+
+                                </div>
+
+
+                                <div class="cm-field">
+
+                                    <label for="ExploreLinkText">
+                                        EXPLORE LINK TEXT
+                                    </label>
+
+                                    <input type="text"
+                                           id="ExploreLinkText"
+                                           name="ExploreLinkText"
+                                           value="@editCategory.ExploreLinkText"
+                                           placeholder="e.g. EXPLORE PRACTICE" />
+
+                                    <small>
+                                        Link text displayed on the homepage category card.
+                                        Mainly intended for main categories.
+                                    </small>
+
+                                </div>
+
+
+                                <div class="cm-field">
+
+                                    <label for="ParentCategoryId">
+                                        PARENT CATEGORY
+                                    </label>
+
+                                    <select id="ParentCategoryId"
+                                            name="ParentCategoryId">
+
+                                        <option value="">
+                                            Main category
+                                        </option>
+
+                                        @foreach (var root in rootCategories.Where(c => c.Id != editCategory.Id))
+                                        {
+                                            <option value="@root.Id"
+                                                    selected="@(editCategory.ParentCategoryId == root.Id ? "selected" : null)">
+                                                @root.Name
+                                            </option>
+                                        }
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- CATEGORY IMAGE -->
+
+                            <div class="cm-property-section cm-category-image-section">
+
+                                <details class="cm-media-accordion" name="attachedMedia">
+
+                                    <summary class="cm-media-accordion-summary">
+
+                                        <span class="cm-media-role">CATEGORY IMAGE</span>
+
+                                        <span class="cm-media-filename">
+                                            @(editCategory.Image?.OriginalFileName ?? "No image assigned")
+                                        </span>
+
+                                        <span class="cm-media-expand-icon"></span>
+
+                                    </summary>
+
+                                    <div class="cm-media-accordion-content">
+
+                                        @if (editCategory.Image != null)
+                                        {
+                                            <img src="@Url.Content("~/" + editCategory.Image.StorageKey)"
+                                                 alt="@editCategory.Name"
+                                                 class="cm-category-image-preview" />
+                                        }
+
+                                        <div class="cm-category-image-actions">
+
+                                            <input type="file"
+                                                   id="categoryImageFile"
+                                                   name="imageFile"
+                                                   accept=".jpg,.jpeg,.png,.webp"
+                                                   class="cm-category-image-file"
+                                                   style="display: none;"
+                                                   onchange="if (this.files.length) this.form.requestSubmit();" />
+
+                                            <button type="button"
+                                                    class="cm-save-button"
+                                                    onclick="this.closest('.cm-category-image-actions').querySelector('[type=file]').click();">
+                                                @(editCategory.Image != null ? "REPLACE IMAGE" : "CHOOSE IMAGE")
+                                            </button>
+
+                                            @if (editCategory.Image != null)
+                                            {
+                                                <details class="cm-remove-confirm">
+
+                                                    <summary class="cm-remove-media-button">
+                                                        REMOVE
+                                                    </summary>
+
+                                                    <div class="cm-remove-confirm-panel">
+
+                                                        <span>Remove this category image?</span>
+
+                                                        <div class="cm-remove-confirm-actions">
+
+                                                            <button type="button"
+                                                                    class="cm-remove-cancel"
+                                                                    onclick="this.closest('details').open = false">
+                                                                CANCEL
+                                                            </button>
+
+                                                            <button type="button"
+                                                                    class="cm-remove-confirm-button"
+                                                                    onclick="this.closest('form').querySelector('[name=removeImage]').value='true'; this.closest('form').requestSubmit()">
+                                                                CONFIRM REMOVE
+                                                            </button>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </details>
+                                            }
+
+                                        </div>
+
+                                    </div>
+
+                                </details>
+
+                                <input type="hidden" name="removeImage" value="false" />
+
+                            </div>
+
+
+                            <div class="cm-category-bottom-row">
+
+                                <div class="cm-featured-field">
+
+                                    <label>
+                                        <input type="checkbox"
+                                               name="IsActive"
+                                               value="true"
+                                               checked="@editCategory.IsActive" />
+
+                                        <span>ACTIVE CATEGORY</span>
+                                    </label>
+
+                                    <input type="hidden"
+                                           name="IsActive"
+                                           value="false" />
+
+                                </div>
+
+
+                                <div class="cm-category-form-actions">
+
+                                    <a asp-controller="Content"
+                                       asp-action="Index"
+                                       asp-route-categoriesView="true"
+                                       asp-route-editCategoryId="@editCategory.Id"
+                                       class="cm-cancel-button">
+                                        CANCEL
+                                    </a>
+
+                                    <button type="button"
+                                            class="cm-remove-media-button"
+                                            onclick="document.getElementById('deleteCategoryModal').showModal()">
+                                        DELETE CATEGORY
+                                    </button>
+
+                                    <button type="submit" class="cm-save-button">
+                                        SAVE CATEGORY
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            @if (TempData["CategoryMessage"] != null)
+                            {
+                                <div class="cm-category-success-message">
+                                    <span class="cm-success-icon">✓</span>
+                                    @TempData["CategoryMessage"]
+                                </div>
+                            }
+
+                            @if (TempData["RemoveImageValue"] != null)
+                            {
+                                <div>@TempData["RemoveImageValue"]</div>
+                            }
+                            @if (TempData["SavedImageId"] != null)
+                            {
+                                <div>IMAGE ID AFTER SAVING: @TempData["SavedImageId"]</div>
+                            }
+
+                            @if (TempData["CategoryValidationErrors"] != null)
+                            {
+                                <div>
+                                    VALIDATION ERRORS:
+                                    @TempData["CategoryValidationErrors"]
+                                </div>
+                            }
 
                         </form>
 
-                    </div>
 
-                </div>
+                        <dialog id="deleteCategoryModal" class="cm-delete-modal">
 
-            </dialog>
+                            <div class="cm-delete-modal-content">
 
-                        
+                                <h3>DELETE CATEGORY?</h3>
 
-}
+                                <p>
+                                    Permanently delete <strong>@editCategory.Name</strong>?
+                                </p>
 
-else if (createMode)
-            {
-                <!-- NEW CONTENT FORM -->
+                                <p class="cm-delete-warning">
+                                    Associated collections and their content will also be deleted.
+                                    This cannot be undone.
+                                </p>
 
-                <form id="createContentForm"
-                      asp-controller="Content"
-                      asp-action="Create"
-                      method="post"
-                      enctype="multipart/form-data"
-                      class="cm-properties-form">
+                                <div class="cm-delete-modal-actions">
 
-                    <div class="cm-properties-header">
+                                    <button type="button"
+                                            class="cm-cancel-button"
+                                            onclick="document.getElementById('deleteCategoryModal').close()">
+                                        CANCEL
+                                    </button>
 
-                        <div>
-                            <div class="cm-panel-section-label">
-                                CONTENT MANAGER
-                            </div>
+                                    <form asp-controller="Categories"
+                                          asp-action="Delete"
+                                          asp-route-id="@editCategory.Id"
+                                          method="post">
 
-                            <h2 class="cm-properties-title">
-                                NEW CONTENT
-                            </h2>
-                        </div>
+                                        <input type="hidden" name="confirm" value="true" />
 
-                    </div>
+                                        <button type="submit" class="cm-delete-confirm-button">
+                                            DELETE PERMANENTLY
+                                        </button>
 
+                                    </form>
 
-                    <div asp-validation-summary="All"
-                         class="cm-validation-summary">
-                    </div>
-
-
-                    <div class="cm-property-section">
-
-                        
-
-
-                        <div class="cm-field">
-
-                            <label for="Title">
-                                TITLE
-                            </label>
-
-                            <input type="text"
-                                   id="Title"
-                                   name="Title"
-                                   value="@newContentItem.Title"
-                                   required />
-
-                        </div>
-
-
-                        <div class="cm-field">
-
-                            <label for="CategoryId">
-                                CATEGORY
-                            </label>
-
-                            <select id="CategoryId"
-                                    name="CategoryId">
-
-                                <option value="">
-                                    Select category
-                                </option>
-
-                                @foreach (var root in rootCategories)
-                                {
-                                    <option value="@root.Id"
-                                            selected="@(newContentItem.CategoryId == root.Id ? "selected" : null)">
-                                        @root.Name
-                                    </option>
-
-                                    var children = categories
-                                        .Where(c => c.ParentCategoryId == root.Id)
-                                        .OrderBy(c => c.DisplayOrder)
-                                        .ThenBy(c => c.Name)
-                                        .ToList();
-
-                                    foreach (var child in children)
-                                    {
-                                        <option value="@child.Id"
-                                                selected="@(newContentItem.CategoryId == child.Id ? "selected" : null)">
-                                            @root.Name / @child.Name
-                                        </option>
-                                    }
-                                }
-
-                            </select>
-
-                        </div>
-
-
-                        <div class="cm-field">
-
-                            <label for="Description">
-                                DESCRIPTION
-                            </label>
-
-                            <textarea id="Description"
-                                      name="Description"
-                                      rows="5">@newContentItem.Description</textarea>
-
-                        </div>
-
-
-                        <div class="cm-field">
-
-                            <label for="DisplayOrder">
-                                DISPLAY ORDER
-                            </label>
-
-                            <input type="number"
-                                   id="DisplayOrder"
-                                   name="DisplayOrder"
-                                   value="@newContentItem.DisplayOrder"
-                                   min="0" />
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="cm-property-section">
-
-                        <div class="cm-property-section-heading">
-                            PUBLICATION
-                        </div>
-
-
-                        <div class="cm-publication-controls">
-
-                            <div class="cm-field cm-status-field">
-
-                                <label for="Status">
-                                    STATUS
-                                </label>
-
-                                <select id="Status"
-                                        name="Status">
-
-                                    @foreach (ContentStatus status in Enum.GetValues(typeof(ContentStatus)))
-                                    {
-                                        <option value="@status"
-                                                selected="@(newContentItem.Status == status ? "selected" : null)">
-                                            @status
-                                        </option>
-                                    }
-
-                                </select>
+                                </div>
 
                             </div>
 
+                        </dialog>
 
-                            <div class="cm-featured-field">
+                    }
 
-                                <input type="hidden"
-                                       name="IsFeatured"
-                                       value="false" />
-
-                                <label for="IsFeatured">
-
-                                    <input type="checkbox"
-                                           id="IsFeatured"
-                                           name="IsFeatured"
-                                           value="true"
-                                           checked="@newContentItem.IsFeatured" />
-
-                                    <span>FEATURED CONTENT</span>
-
-                                </label>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </form>
-            }
-
-            else if (selectedItem != null)
-            {
-                <!-- EDIT EXISTING CONTENT FORM -->
-
-                <form id="editContentForm"
-                      asp-controller="Content"
-                      asp-action="Edit"
-                      asp-route-id="@selectedItem.Id"
-                      method="post"
-                      enctype="multipart/form-data"
-                      class="cm-properties-form">
-
-                    <input type="hidden"
-                           name="Id"
-                           value="@selectedItem.Id" />
-
-
-                    
-                    <div class="cm-properties-header"
-                         style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
-
-                        <div>
-                            <div class="cm-panel-section-label">
-                                CATEGORY MANAGER
-                            </div>
-
-                            <h2 class="cm-properties-title">
-                                EDIT CATEGORY OR COLLECTION
-                            </h2>
-                        </div>
-
-                        @if (editCategory != null && editCategory.ParentCategoryId == null)
-                        {
-                            <a asp-controller="Content"
-                               asp-action="Index"
-                               asp-route-categoriesView="true"
-                               asp-route-newCategory="true"
-                               asp-route-parentCategoryId="@editCategory.Id"
-                               class="cm-new-button">
-                                + NEW COLLECTION
-                            </a>
-                        }
-
-                    </div>
-
-
-
-                    <div asp-validation-summary="All"
-                         class="cm-validation-summary">
-                    </div>
-
-
-                    <div class="cm-property-section">
-
-                        
-
-
-                        <div class="cm-field">
-
-                            <label for="Title">
-                                TITLE
-                            </label>
-
-                            <input type="text"
-                                   id="Title"
-                                   name="Title"
-                                   value="@selectedItem.Title"
-                                   required />
-
-                        </div>
-
-
-                        <div class="cm-field">
-
-                            <label for="CategoryId">
-                                CATEGORY
-                            </label>
-
-                            <select id="CategoryId"
-                                    name="CategoryId"
-                                    required>
-
-                                <option value="">
-                                    Select category
-                                </option>
-
-                                @foreach (var root in rootCategories)
-                                {
-                                    <option value="@root.Id"
-                                            selected="@(selectedItem.CategoryId == root.Id ? "selected" : null)">
-                                        @root.Name
-                                    </option>
-
-                                    var children = categories
-                                        .Where(c => c.ParentCategoryId == root.Id)
-                                        .OrderBy(c => c.DisplayOrder)
-                                        .ThenBy(c => c.Name)
-                                        .ToList();
-
-                                    foreach (var child in children)
-                                    {
-                                        <option value="@child.Id"
-                                                selected="@(selectedItem.CategoryId == child.Id ? "selected" : null)">
-                                            @root.Name / @child.Name
-                                        </option>
-                                    }
-                                }
-
-                            </select>
-
-                        </div>
-
-
-                        <div class="cm-field">
-
-                            <label for="Description">
-                                DESCRIPTION
-                            </label>
-
-                            <textarea id="Description"
-                                      name="Description"
-                                      rows="5">@selectedItem.Description</textarea>
-
-                        </div>
-
-
-                        <div class="cm-field">
-
-                            <label for="DisplayOrder">
-                                DISPLAY ORDER
-                            </label>
-
-                            <input type="number"
-                                   id="DisplayOrder"
-                                   name="DisplayOrder"
-                                   value="@selectedItem.DisplayOrder"
-                                   min="0" />
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="cm-property-section">
-
-                        <div class="cm-property-section-heading">
-                            PUBLICATION
-                        </div>
-
-
-                        <div class="cm-publication-controls">
-
-                            <div class="cm-field cm-status-field">
-
-                                <label for="Status">
-                                    STATUS
-                                </label>
-
-                                <select id="Status"
-                                        name="Status">
-
-                                    @foreach (ContentStatus status in Enum.GetValues(typeof(ContentStatus)))
-                                    {
-                                        <option value="@status"
-                                                selected="@(selectedItem.Status == status ? "selected" : null)">
-                                            @status
-                                        </option>
-                                    }
-
-                                </select>
-
-                            </div>
-
-
-                            <div class="cm-featured-field">
-
-                                <input type="hidden"
-                                       name="IsFeatured"
-                                       value="false" />
-
-                                <label for="IsFeatured">
-
-                                    <input type="checkbox"
-                                           id="IsFeatured"
-                                           name="IsFeatured"
-                                           value="true"
-                                           checked="@selectedItem.IsFeatured" />
-
-                                    <span>FEATURED CONTENT</span>
-
-                                </label>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </form>
-            }
-
-            else
-            {
-                <div class="cm-no-selection">
-
-                    <div class="cm-no-selection-title">
-                        NO ITEM SELECTED
-                    </div>
-
-                    <p>
-                        Select an item from the content list to view and edit its properties.
-                    </p>
-
-                </div>
-            }
-
-        </section>
 
 
 
@@ -1913,6 +1673,6 @@ else if (createMode)
                     </div>
                 </section>
         }
-        </div>
+       
 
 

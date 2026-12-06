@@ -22,6 +22,9 @@ namespace StefansDrumCorner.Web.Models.Content
         public ICollection<ContentCategory> SubCategories { get; set; }
             = new List<ContentCategory>();
 
+        public ICollection<SectionContentBlock> SectionContentBlocks { get; set; }
+            = new List<SectionContentBlock>();
+
         public int DisplayOrder { get; set; }
 
         public bool IsActive { get; set; } = true;
