@@ -63,6 +63,28 @@
     int newCategoryDepth = ViewBag.NewCategoryDepth ?? 1;
 
     bool categoryFormMode = newCategoryMode || editCategory != null;
+
+    int GetViewCategoryDepth(ContentCategory category)
+    {
+        int depth = 1;
+        int? parentId = category.ParentCategoryId;
+
+        while (parentId.HasValue)
+        {
+            var parent = categories.FirstOrDefault(
+                c => c.Id == parentId.Value);
+
+            if (parent == null)
+            {
+                break;
+            }
+
+            depth++;
+            parentId = parent.ParentCategoryId;
+        }
+
+        return depth;
+    }
 }
 
 
@@ -146,7 +168,7 @@
                        asp-route-categoriesView="true"
                        asp-route-newCategory="true"
                        asp-route-parentCategoryId="@editCategory?.Id"
-                       class="cm-new-button">
+                       class="cm-new-button @(newCategoryMode ? "cm-new-button-active" : "")">
                         + NEW CATEGORY
                     </a>
 
@@ -822,7 +844,14 @@
 
         <!-- RIGHT PANEL -->
         <div class="cm-right-column">
-        <section class="cm-properties-panel">
+            <div class="cm-properties-panel @(newCategoryMode ? "cm-category-creation-active" : editCategory != null ? (GetViewCategoryDepth(editCategory) switch
+                {
+                    1 => "cm-category-edit-main",
+                    2 => "cm-category-edit-sub",
+                    3 => "cm-category-edit-section",
+                    4 => "cm-category-edit-subsection",
+                    _ => ""
+                }) : "")">
             
 
             
@@ -841,6 +870,23 @@
                     string newCategoryFormHeading = $"NEW {categoryLevelName}";
                     string categoryNameLabel = $"{categoryLevelName} NAME";
 
+                    
+
+                    // Build the complete parent path for the selected category.
+                    var newCategoryParentPath = new List<ContentCategory>();
+
+                    var currentParent = newCategoryParent;
+
+                    while (currentParent != null)
+                    {
+                        newCategoryParentPath.Insert(0, currentParent);
+
+                        currentParent = currentParent.ParentCategoryId.HasValue
+                            ? categories.FirstOrDefault(
+                                c => c.Id == currentParent.ParentCategoryId.Value)
+                            : null;
+                    }
+
                     <form asp-controller="Categories"
                       asp-action="Create"
                       method="post"
@@ -848,7 +894,7 @@
                       class="cm-properties-form"
                       id="newCategoryForm">
 
-                <div class="cm-properties-header">
+                        <div class="cm-properties-header">
 
                     <div class="cm-panel-section-label">
                         CATEGORY MANAGER
@@ -891,41 +937,80 @@
                             <div class="cm-field">
 
                                 <label>
-                                    PARENT
+                                    PARENT CATEGORY
                                 </label>
 
-                                @if (newCategoryParent != null)
+                                @if (newCategoryDepth > 1)
                                 {
-                                    <div class="cm-parent-category-display">
-                                        @newCategoryParent.Name
+                                    <div class="cm-parent-selectors"
+                                         id="newCategoryParentSelectors">
+
+                                        @for (int level = 1; level < newCategoryDepth; level++)
+                                        {
+                                            var selectedParent = newCategoryParentPath
+                                                .ElementAtOrDefault(level - 1);
+
+                                            <div class="cm-parent-selector-row">
+
+                                                <label>
+                                                    @(level switch
+                                                    {
+                                                        1 => "MAIN CATEGORY",
+                                                        2 => "SUBCATEGORY",
+                                                        3 => "SECTION",
+                                                        _ => "PARENT"
+                                                    })
+                                                </label>
+
+                                                <select class="cm-parent-level-select"
+                                                        data-level="@level">
+
+                                                    <option value="">
+                                                        Select...
+                                                    </option>
+
+                                                    @foreach (var option in categories
+                                                        .Where(c => GetViewCategoryDepth(c) == level)
+                                                        .OrderBy(c => c.DisplayOrder)
+                                                        .ThenBy(c => c.Name))
+                                                    {
+                                                        <option value="@option.Id"
+                                                                data-parent-id="@(option.ParentCategoryId ?? 0)"
+                                                                selected="@(selectedParent?.Id == option.Id ? "selected" : null)">
+                                                            @option.Name
+                                                        </option>
+                                                    }
+
+                                                </select>
+
+                                            </div>
+                                        }
+
                                     </div>
 
                                     <input type="hidden"
                                            name="ParentCategoryId"
-                                           value="@newCategoryParent.Id" />
+                                           id="newCategoryParentId"
+                                           value="@newCategoryParent?.Id" />
+
+                                    <small id="newCategoryParentDescription">
+                                        Select the parent category for this new @categoryLevelName.ToLowerInvariant().
+                                    </small>
                                 }
                                 else
                                 {
                                     <div class="cm-parent-category-display">
                                         TOP LEVEL
                                     </div>
-                                }
 
-                                <small>
-                                    @if (newCategoryParent != null)
-                                    {
-                                        <text>
-                                            This @categoryLevelName.ToLowerInvariant()
-                                            will be created inside @newCategoryParent.Name.
-                                        </text>
-                                    }
-                                    else
-                                    {
-                                        <text>
-                                            This will be created as a main category.
-                                        </text>
-                                    }
-                                </small>
+                                    <input type="hidden"
+                                           name="ParentCategoryId"
+                                           value="" />
+
+                                    <small>
+                                        This will be created as a main category.
+                                    </small>
+                                }
 
                             </div>
 
@@ -1673,6 +1758,81 @@
                     </div>
                 </section>
         }
+
+        
+               
+        <script>
+                            document.addEventListener("DOMContentLoaded", function () {
+
+                                const container = document.getElementById("newCategoryParentSelectors");
+
+                                if (!container) {
+                                    return;
+                                }
+
+                                const selects = Array.from(
+                                    container.querySelectorAll(".cm-parent-level-select")
+                                );
+
+                                const parentIdInput = document.getElementById("newCategoryParentId");
+                                const description = document.getElementById("newCategoryParentDescription");
+
+                                function updateParentSelectors(changedIndex = -1) {
+
+                                    let selectedParentId = 0;
+
+                                    selects.forEach((select, index) => {
+
+                                        const requiredParentId = selectedParentId;
+
+                                     if (changedIndex >= 0 && index > changedIndex) {
+                                        select.value = "";
+                                    }
+
+                                        Array.from(select.options).forEach(option => {
+
+                                            if (!option.value) {
+                                                option.hidden = false;
+                                                return;
+                                            }
+
+                                            option.hidden =
+                                                Number(option.dataset.parentId) !== requiredParentId;
+                                        });
+
+                                        select.disabled = index > 0 && requiredParentId === null;
+
+                                        selectedParentId = select.value
+                                            ? Number(select.value)
+                                            : null;
+                                    });
+
+                                    const lastSelect = selects[selects.length - 1];
+                                    const complete = lastSelect && lastSelect.value !== "";
+
+                                    parentIdInput.value = complete ? lastSelect.value : "";
+
+                                    if (description) {
+                                        description.textContent = complete
+                                            ? "This category will be created inside the selected parent."
+                                            : "Select each parent category to complete the parent path.";
+                                    }
+                                }
+
+                                selects.forEach((select, index) => {
+
+                                    select.addEventListener("change", function () {
+                                        updateParentSelectors(index);
+                                    });
+
+                                });
+
+                                updateParentSelectors(-1);
+
+                            });
+        </script>
+
+
        
 
 
