@@ -85,6 +85,25 @@
 
         return depth;
     }
+
+    bool IsDescendantOf(int categoryId, int ancestorId)
+    {
+        var current = categories.FirstOrDefault(
+            c => c.Id == categoryId);
+
+        while (current != null && current.ParentCategoryId.HasValue)
+        {
+            if (current.ParentCategoryId.Value == ancestorId)
+            {
+                return true;
+            }
+
+            current = categories.FirstOrDefault(
+                c => c.Id == current.ParentCategoryId.Value);
+        }
+
+        return false;
+    }
 }
 
 
@@ -172,7 +191,62 @@
                         + NEW CATEGORY
                     </a>
 
+                    <button type="button"
+                            id="editHierarchyButton"
+                            class="cm-category-action">
+                        EDIT HIERARCHY
+                    </button>
+
     </div>
+                <div id="cmHierarchyConfirm"
+                     class="cm-hierarchy-confirm"
+                     hidden
+                     role="dialog"
+                     aria-modal="true"
+                     aria-labelledby="cmHierarchyConfirmTitle">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="cm-hierarchy-confirm-title"
+                         id="cmHierarchyConfirmTitle">
+                        CONFIRM CATEGORY MOVE
+                    </div>
+
+                    <div class="cm-hierarchy-confirm-details">
+                        <div>
+                            <span>Category:</span>
+                            <strong id="cmMoveCategoryName"></strong>
+                        </div>
+
+                        <div>
+                            <span>From:</span>
+                            <strong id="cmMoveOldParent"></strong>
+                        </div>
+
+                        <div>
+                            <span>To:</span>
+                            <strong id="cmMoveNewParent"></strong>
+                        </div>
+                    </div>
+                    <div id="cmMoveError"
+                         class="cm-hierarchy-confirm-error"
+                         hidden>
+                    </div>
+
+                    <div class="cm-hierarchy-confirm-actions">
+                        <button type="button"
+                                id="cmConfirmMoveButton"
+                                class="cm-category-action">
+                            CONFIRM MOVE
+                        </button>
+
+                        <button type="button"
+                                id="cmCancelMoveButton"
+                                class="cm-category-action">
+                            CANCEL
+                        </button>
+                    </div>
+                </div>
 
         <a asp-controller="Content"
            asp-action="Index"
@@ -188,7 +262,8 @@
             
 
 
-           <!-- CATEGORY TREE -->
+
+<!-- CATEGORY TREE -->
 <div class="cm-category-list">
 
     @foreach (var root in rootCategories)
@@ -235,11 +310,20 @@
                     : selectedCategoryId ?? 0);
 
         <details class="cm-category-group"
+                 draggable="true"
+                 data-category-id="@root.Id"
+                 data-parent-id=""
+                 data-depth="1"
                  open="@(isGroupSelected ? "open" : null)">
 
             <summary class="cm-category-summary">
 
                 <span class="cm-category-chevron"></span>
+
+                <span class="cm-drag-handle"
+                      title="Drag to change category position">
+                    ⠿
+                </span>
 
                 <a asp-controller="Content"
                    asp-action="Index"
@@ -258,7 +342,9 @@
                     @children.Count
                 </span>
 
-                <span class="cm-category-type cm-category-type-main">MAIN</span>
+                <span class="cm-category-type cm-category-type-main">
+                    MAIN
+                </span>
 
             </summary>
 
@@ -301,11 +387,20 @@
                     if (sections.Any())
                     {
                         <details class="cm-category-group cm-category-level-sub"
+                                 draggable="true"
+                                 data-category-id="@child.Id"
+                                 data-parent-id="@root.Id"
+                                 data-depth="2"
                                  open="@(isChildGroupSelected ? "open" : null)">
 
                             <summary class="cm-category-summary">
 
                                 <span class="cm-category-chevron"></span>
+
+                                <span class="cm-drag-handle"
+                                      title="Drag to change category position">
+                                    ⠿
+                                </span>
 
                                 <a asp-controller="Content"
                                    asp-action="Index"
@@ -326,23 +421,25 @@
                                     @sections.Count
                                 </span>
 
-                                <span class="cm-category-type cm-category-type-sub">SUB</span>
+                                <span class="cm-category-type cm-category-type-sub">
+                                    SUB
+                                </span>
 
                             </summary>
 
                             <div class="cm-category-subcategories">
 
-                                @foreach (var section in sections)
+                                @foreach (var sectionItem in sections)
                                 {
                                     var subsections = categories
-                                        .Where(c => c.ParentCategoryId == section.Id)
+                                                    .Where(c => c.ParentCategoryId == sectionItem.Id)
                                         .OrderBy(c => c.DisplayOrder)
                                         .ThenBy(c => c.Name)
                                         .ToList();
 
                                     var isSectionSelected = categoriesView
-                                        ? editCategory?.Id == section.Id
-                                        : selectedCategoryId == section.Id;
+                                                    ? editCategory?.Id == sectionItem.Id
+                                                    : selectedCategoryId == sectionItem.Id;
 
                                     var isSectionGroupSelected = isSectionSelected ||
                                         subsections.Any(s =>
@@ -350,85 +447,91 @@
                                                 ? editCategory?.Id
                                                 : selectedCategoryId));
 
-                                    if (subsections.Any())
-                                    {
-                                        <details class="cm-category-group cm-category-level-section"
-                                                 open="@(isSectionGroupSelected ? "open" : null)">
+                                    <details class="cm-category-group cm-category-level-section"
+                                             draggable="true"
+                                            data-category-id="@sectionItem.Id"
+                                             data-parent-id="@child.Id"
+                                             data-depth="3"
+                                             open="@(isSectionGroupSelected ? "open" : null)">
 
-                                            <summary class="cm-category-summary">
+                                        <summary class="cm-category-summary">
 
-                                                <span class="cm-category-chevron"></span>
+                                            <span class="cm-category-chevron"
+                                                  style="@(subsections.Any() ? null : "display:none;")"></span>
 
-                                                <a asp-controller="Content"
-                                                   asp-action="Index"
-                                                   asp-route-categoriesView="@(categoriesView ? "true" : null)"
-                                                   asp-route-categoryId="@(categoriesView ? null : section.Id)"
-                                                   asp-route-editCategoryId="@(categoriesView ? section.Id : null)"
-                                                   asp-route-status="@(categoriesView ? null : selectedStatus)"
-                                                   class="cm-subcategory-link @(isSectionSelected ? "cm-category-selected" : "")"
-                                                   onclick="event.stopPropagation();">
+                                            <span class="cm-drag-handle"
+                                                  title="Drag to change category position">
+                                                ⠿
+                                            </span>
 
-                                                    <span class="cm-category-link-name">
-                                                              @(section.Name)
-                                                    </span>
+                                            <a asp-controller="Content"
+                                               asp-action="Index"
+                                               draggable="true"
+                                               asp-route-categoriesView="@(categoriesView ? "true" : null)"
+                                               asp-route-categoryId="@(categoriesView ? null : sectionItem.Id)"
+                                               asp-route-editCategoryId="@(categoriesView ? sectionItem.Id : null)"
+                                               asp-route-status="@(categoriesView ? null : selectedStatus)"
+                                               class="cm-subcategory-link @(isSectionSelected ? "cm-category-selected" : "")"
+                                               onclick="event.stopPropagation();">
 
-                                                </a>
+                                                <span class="cm-category-link-name">
+                                                                @sectionItem.Name
+                                                </span>
 
+                                            </a>
+
+                                            @if (subsections.Count > 0)
+                                            {
                                                 <span class="cm-category-count">
                                                     @subsections.Count
                                                 </span>
+                                            }
 
-                                                            <span class="cm-category-type cm-category-type-section">SECTION</span>
-
-                                            </summary>
-
-                                            <div class="cm-category-subcategories">
-
-                                                @foreach (var subsection in subsections)
-                                                {
-                                                    var isSubsectionSelected = categoriesView
-                                                        ? editCategory?.Id == subsection.Id
-                                                        : selectedCategoryId == subsection.Id;
-
-                                                    <a asp-controller="Content"
-                                                       asp-action="Index"
-                                                       asp-route-categoriesView="@(categoriesView ? "true" : null)"
-                                                       asp-route-categoryId="@(categoriesView ? null : subsection.Id)"
-                                                       asp-route-editCategoryId="@(categoriesView ? subsection.Id : null)"
-                                                       asp-route-status="@(categoriesView ? null : selectedStatus)"
-                                                       class="cm-subcategory-link cm-category-level-subsection @(isSubsectionSelected ? "cm-category-selected" : "")">
-
-                                                        <span class="cm-category-link-name">
-                                                            @subsection.Name
-                                                        </span>
-
-                                                                    <span class="cm-category-type cm-category-type-subsection">SUBSECTION</span>
-
-                                                    </a>
-                                                }
-
-                                            </div>
-
-                                        </details>
-                                    }
-                                    else
-                                    {
-                                        <a asp-controller="Content"
-                                           asp-action="Index"
-                                           asp-route-categoriesView="@(categoriesView ? "true" : null)"
-                                           asp-route-categoryId="@(categoriesView ? null : section.Id)"
-                                           asp-route-editCategoryId="@(categoriesView ? section.Id : null)"
-                                           asp-route-status="@(categoriesView ? null : selectedStatus)"
-                                           class="cm-subcategory-link cm-category-level-section @(isSectionSelected ? "cm-category-selected" : "")">
-
-                                            <span class="cm-category-link-name">
-                                                            @(section.Name)
+                                            <span class="cm-category-type cm-category-type-section">
+                                                SECTION
                                             </span>
 
-                                            <span class="cm-category-type cm-category-type-sub">SECTION</span>
+                                        </summary>
 
-                                        </a>
-                                    }
+                                        <div class="cm-category-subcategories">
+
+                                            @foreach (var subsection in subsections)
+                                            {
+                                                var isSubsectionSelected = categoriesView
+                                                    ? editCategory?.Id == subsection.Id
+                                                    : selectedCategoryId == subsection.Id;
+
+                                                <a asp-controller="Content"
+                                                   asp-action="Index"
+                                                   draggable="true"
+                                                   asp-route-categoriesView="@(categoriesView ? "true" : null)"
+                                                   asp-route-categoryId="@(categoriesView ? null : subsection.Id)"
+                                                   asp-route-editCategoryId="@(categoriesView ? subsection.Id : null)"
+                                                   asp-route-status="@(categoriesView ? null : selectedStatus)"
+                                                   data-category-id="@subsection.Id"
+                                                               data-parent-id="@sectionItem.Id"
+                                                   data-depth="4"
+                                                   class="cm-subcategory-link cm-category-level-subsection @(isSubsectionSelected ? "cm-category-selected" : "")">
+
+                                                    <span class="cm-drag-handle"
+                                                          title="Drag to change category position">
+                                                        ⠿
+                                                    </span>
+
+                                                    <span class="cm-category-link-name">
+                                                        @subsection.Name
+                                                    </span>
+
+                                                    <span class="cm-category-type cm-category-type-subsection">
+                                                        SUBSECTION
+                                                    </span>
+
+                                                </a>
+                                            }
+
+                                        </div>
+
+                                    </details>
                                 }
 
                             </div>
@@ -443,13 +546,23 @@
                            asp-route-categoryId="@(categoriesView ? null : child.Id)"
                            asp-route-editCategoryId="@(categoriesView ? child.Id : null)"
                            asp-route-status="@(categoriesView ? null : selectedStatus)"
-                           class="cm-subcategory-link @(isChildSelected ? "cm-category-selected" : "")">
+                           class="cm-subcategory-link @(isChildSelected ? "cm-category-selected" : "")"
+                           data-category-id="@child.Id"
+                           data-parent-id="@root.Id"
+                           data-depth="2">
+
+                            <span class="cm-drag-handle"
+                                  title="Drag to change category position">
+                                ⠿
+                            </span>
 
                             <span class="cm-category-link-name">
                                 @child.Name
                             </span>
 
-                            <span class="cm-category-type cm-category-type-sub">SUB</span>
+                            <span class="cm-category-type cm-category-type-sub">
+                                SUB
+                            </span>
 
                         </a>
                     }
@@ -461,6 +574,7 @@
     }
 
 </div>
+
 
 
     @if (!categoriesView)
@@ -1180,92 +1294,80 @@
                                 }
 
 
-                                <div class="cm-field">
+                               @{
+    // Find all descendants so this category cannot become
+    // its own parent, directly or indirectly.
+    var descendantIds = new HashSet<int>();
+    var pendingIds = new Stack<int>();
 
-                                    <label for="Name">
-                                        CATEGORY NAME
-                                    </label>
+    pendingIds.Push(editCategory.Id);
 
-                                    <input type="text"
-                                           id="Name"
-                                           name="Name"
-                                           value="@editCategory.Name"
-                                           required />
+    while (pendingIds.Count > 0)
+    {
+        int currentId = pendingIds.Pop();
 
-                                </div>
+        foreach (var child in categories.Where(
+            c => c.ParentCategoryId == currentId))
+        {
+            if (descendantIds.Add(child.Id))
+            {
+                pendingIds.Push(child.Id);
+            }
+        }
+    }
 
+    var possibleParents = categories
+        .Where(c =>
+            c.Id != editCategory.Id &&
+            !descendantIds.Contains(c.Id) &&
+            GetViewCategoryDepth(c) <= 3)
+        .OrderBy(c => c.DisplayOrder)
+        .ThenBy(c => c.Name)
+        .ToList();
+}
 
-                                <div class="cm-field">
+<div class="cm-field">
 
-                                    <label for="Subtitle">
-                                        SUBTITLE
-                                    </label>
+    <label for="editCategoryParentId">
+        PARENT CATEGORY
+    </label>
 
-                                    <input type="text"
-                                           id="Subtitle"
-                                           name="Subtitle"
-                                           value="@editCategory.Subtitle" />
+    <select name="ParentCategoryId"
+            id="editCategoryParentId">
 
-                                </div>
+        <option value="">
+            MAIN CATEGORY (NO PARENT)
+        </option>
 
+        @foreach (var option in possibleParents)
+        {
+            var path = new List<string>();
+            var cursor = option;
 
-                                <div class="cm-field">
+            while (cursor != null)
+            {
+                path.Insert(0, cursor.Name);
 
-                                    <label for="Description">
-                                        DESCRIPTION
-                                    </label>
+                cursor = cursor.ParentCategoryId.HasValue
+                    ? categories.FirstOrDefault(
+                        c => c.Id == cursor.ParentCategoryId.Value)
+                    : null;
+            }
 
-                                    <textarea id="Description"
-                                              name="Description"
-                                              rows="5">@editCategory.Description</textarea>
+            <option value="@option.Id"
+                    selected="@(editCategory.ParentCategoryId == option.Id ? "selected" : null)">
+                @string.Join(" / ", path)
+            </option>
+        }
 
-                                </div>
+    </select>
 
+    <small>
+        Select where this category belongs. Leave it at MAIN CATEGORY if it should have no parent.
+    </small>
 
-                                <div class="cm-field">
+</div>
 
-                                    <label for="ExploreLinkText">
-                                        EXPLORE LINK TEXT
-                                    </label>
-
-                                    <input type="text"
-                                           id="ExploreLinkText"
-                                           name="ExploreLinkText"
-                                           value="@editCategory.ExploreLinkText"
-                                           placeholder="e.g. EXPLORE PRACTICE" />
-
-                                    <small>
-                                        Link text displayed on the homepage category card.
-                                        Mainly intended for main categories.
-                                    </small>
-
-                                </div>
-
-
-                                <div class="cm-field">
-
-                                    <label for="ParentCategoryId">
-                                        PARENT CATEGORY
-                                    </label>
-
-                                    <select id="ParentCategoryId"
-                                            name="ParentCategoryId">
-
-                                        <option value="">
-                                            Main category
-                                        </option>
-
-                                        @foreach (var root in rootCategories.Where(c => c.Id != editCategory.Id))
-                                        {
-                                            <option value="@root.Id"
-                                                    selected="@(editCategory.ParentCategoryId == root.Id ? "selected" : null)">
-                                                @root.Name
-                                            </option>
-                                        }
-
-                                    </select>
-
-                                </div>
 
                             </div>
 
@@ -1759,78 +1861,732 @@
                 </section>
         }
 
-        
-               
-        <script>
-                            document.addEventListener("DOMContentLoaded", function () {
+                <script>
+                                    document.addEventListener("DOMContentLoaded", function () {
 
-                                const container = document.getElementById("newCategoryParentSelectors");
+                                        const editButton = document.getElementById("editHierarchyButton");
+                                        const categoryList = document.querySelector(".cm-category-list");
 
-                                if (!container) {
-                                    return;
-                                }
+                                        if (!editButton || !categoryList) {
+                                            return;
+                                        }
 
-                                const selects = Array.from(
-                                    container.querySelectorAll(".cm-parent-level-select")
-                                );
+                                        let hierarchyEditMode = false;
+                                        let draggedCategory = null;
+                                        let dropTarget = null;
+                                        let dropPosition = null;
+                                        let pendingCategoryId = null;
+                                        let pendingMove = null;
 
-                                const parentIdInput = document.getElementById("newCategoryParentId");
-                                const description = document.getElementById("newCategoryParentDescription");
+                                        const moveModal = document.getElementById("cmHierarchyConfirm");
+                                        const moveCategoryName = document.getElementById("cmMoveCategoryName");
+                                        const moveOldParent = document.getElementById("cmMoveOldParent");
+                                        const moveNewParent = document.getElementById("cmMoveNewParent");
+                                        const confirmMoveButton = document.getElementById("cmConfirmMoveButton");
+                                        const cancelMoveButton = document.getElementById("cmCancelMoveButton");
 
-                                function updateParentSelectors(changedIndex = -1) {
+                                        // EDIT HIERARCHY BUTTON
 
-                                    let selectedParentId = 0;
+                                        editButton.addEventListener("click", function () {
 
-                                    selects.forEach((select, index) => {
+                                            if (pendingMove) {
+                                                cancelPendingMove();
+                                            }
 
-                                        const requiredParentId = selectedParentId;
+                                            hierarchyEditMode = !hierarchyEditMode;
 
-                                     if (changedIndex >= 0 && index > changedIndex) {
-                                        select.value = "";
-                                    }
+                                            document.body.classList.toggle(
+                                                "cm-hierarchy-edit-mode",
+                                                hierarchyEditMode
+                                            );
 
-                                        Array.from(select.options).forEach(option => {
+                                            editButton.textContent = hierarchyEditMode
+                                                ? "CANCEL EDITING"
+                                                : "EDIT HIERARCHY";
 
-                                            if (!option.value) {
-                                                option.hidden = false;
+                                            if (!hierarchyEditMode) {
+                                                clearDragState();
+                                            }
+                                        });
+
+
+                                        // GET DIRECT CHILD CONTAINER
+
+                                        function getChildContainer(category) {
+
+                                            if (!category) {
+                                                return null;
+                                            }
+
+                                            return Array.from(category.children).find(element =>
+                                                element.classList.contains("cm-category-subcategories")
+                                            ) || null;
+                                        }
+
+
+                                        // GET CATEGORY DEPTH
+
+                                        function getSubtreeHeight(category) {
+
+                                            let maxHeight = 1;
+                                            const childContainer = getChildContainer(category);
+
+                                            if (!childContainer) {
+                                                return maxHeight;
+                                            }
+
+                                            const children = childContainer.querySelectorAll(
+                                                ":scope > [data-category-id]"
+                                            );
+
+                                            children.forEach(child => {
+                                                maxHeight = Math.max(
+                                                    maxHeight,
+                                                    1 + getSubtreeHeight(child)
+                                                );
+                                            });
+
+                                            return maxHeight;
+                                        }
+
+
+                                        // UPDATE CATEGORY ARROW
+
+                                        function updateChevron(category) {
+
+                                            if (!category) {
                                                 return;
                                             }
 
-                                            option.hidden =
-                                                Number(option.dataset.parentId) !== requiredParentId;
+                                            const childContainer = getChildContainer(category);
+                                            const hasChildren = childContainer &&
+                                                childContainer.querySelector(
+                                                    ":scope > [data-category-id]"
+                                                );
+
+                                            const chevron = category.querySelector(
+                                                ":scope > summary .cm-category-chevron"
+                                            );
+
+                                            if (chevron) {
+                                                chevron.style.display = hasChildren ? "" : "none";
+                                            }
+                                        }
+
+                                        
+                                    // UPDATE CATEGORY COUNTS IMMEDIATELY
+
+                                    function updateCategoryCounts() {
+
+                                        const categoryElements = categoryList.querySelectorAll(
+                                            "[data-category-id]"
+                                        );
+
+                                        categoryElements.forEach(category => {
+
+                                            const childContainer = getChildContainer(category);
+
+                                            if (!childContainer) {
+                                                return;
+                                            }
+
+                                            const childCount = Array.from(childContainer.children)
+                                                .filter(element =>
+                                                    element.matches("[data-category-id]")
+                                                ).length;
+
+                                            const summary = category.querySelector(":scope > summary");
+
+                                            if (!summary) {
+                                                return;
+                                            }
+
+                                            let countElement = summary.querySelector(
+                                                ":scope > .cm-category-count"
+                                            );
+
+                                            // Add a count when children exist.
+                                            if (!countElement && childCount > 0) {
+
+                                                countElement = document.createElement("span");
+                                                countElement.className = "cm-category-count";
+
+                                                const categoryType = summary.querySelector(
+                                                    ":scope > .cm-category-type"
+                                                );
+
+                                                if (categoryType) {
+                                                    summary.insertBefore(countElement, categoryType);
+                                                } else {
+                                                    summary.appendChild(countElement);
+                                                }
+                                            }
+
+                                            // Update an existing count.
+                                            if (countElement) {
+
+                                                // SECTION categories hide their count when empty.
+                                                if (Number(category.dataset.depth) === 3 && childCount === 0) {
+
+                                                    countElement.remove();
+
+                                                } else {
+
+                                                    countElement.textContent = childCount;
+                                                }
+                                            }
+                                        });
+                                    }
+
+
+
+                                        // UPDATE CATEGORY AND ITS DESCENDANTS
+
+                                       
+                                    function updateSubtree(category, newDepth, newParentId) {
+
+                                        category.dataset.depth = newDepth;
+                                        category.dataset.parentId = newParentId ?? "";
+
+                                        // Find the category's hierarchy level label.
+                                        const levelLabel = category.querySelector(
+                                            ":scope > summary > .cm-category-type"
+                                        ) || category.querySelector(
+                                            ":scope > summary .cm-category-type"
+                                        ) || category.querySelector(
+                                            ":scope > .cm-category-type"
+                                        );
+
+                                        if (levelLabel) {
+
+                                        const labels = {
+                                            1: "MAIN",
+                                            2: "SUB",
+                                            3: "SECTION",
+                                            4: "SUBSECTION"
+                                        };
+
+                                        const levelClasses = {
+                                            1: "cm-category-type-main",
+                                            2: "cm-category-type-sub",
+                                            3: "cm-category-type-section",
+                                            4: "cm-category-type-subsection"
+                                        };
+
+                                        levelLabel.textContent = labels[newDepth] || "";
+                                        
+
+                                        levelLabel.classList.remove(
+                                            "cm-category-type-main",
+                                            "cm-category-type-sub",
+                                            "cm-category-type-section",
+                                            "cm-category-type-subsection"
+                                        );
+
+                                        levelLabel.classList.add(levelClasses[newDepth]);
+                                    }
+
+                                        const childContainer = getChildContainer(category);
+
+                                        if (!childContainer) {
+                                            updateChevron(category);
+                                            return;
+                                        }
+
+                                        const children = Array.from(childContainer.children)
+                                            .filter(element =>
+                                                element.matches("[data-category-id]")
+                                            );
+
+                                        children.forEach(child => {
+                                            updateSubtree(
+                                                child,
+                                                newDepth + 1,
+                                                category.dataset.categoryId
+                                            );
                                         });
 
-                                        select.disabled = index > 0 && requiredParentId === null;
-
-                                        selectedParentId = select.value
-                                            ? Number(select.value)
-                                            : null;
-                                    });
-
-                                    const lastSelect = selects[selects.length - 1];
-                                    const complete = lastSelect && lastSelect.value !== "";
-
-                                    parentIdInput.value = complete ? lastSelect.value : "";
-
-                                    if (description) {
-                                        description.textContent = complete
-                                            ? "This category will be created inside the selected parent."
-                                            : "Select each parent category to complete the parent path.";
+                                        updateChevron(category);
                                     }
-                                }
 
-                                selects.forEach((select, index) => {
 
-                                    select.addEventListener("change", function () {
-                                        updateParentSelectors(index);
+
+                                        // GET THE CATEGORY ELEMENT
+
+                                        function getCategoryElement(element) {
+
+                                            return element.closest("[data-category-id]");
+                                        }
+
+                                                                            // GET CATEGORY NAME
+
+                                    function getCategoryName(category) {
+
+                                        if (!category) {
+                                            return "Main categories";
+                                        }
+
+                                        const nameElement = category.querySelector(
+                                            ":scope > summary .cm-category-name, " +
+                                            ":scope > summary .cm-category-link-name, " +
+                                            ":scope > .cm-category-link-name"
+                                        );
+
+                                        return nameElement
+                                            ? nameElement.textContent.trim()
+                                            : "Unknown category";
+                                    }
+
+
+                                    // SHOW MOVE CONFIRMATION
+
+                                    function showMoveConfirmation(category, oldParent, newParent) {
+
+                                        moveCategoryName.textContent = getCategoryName(category);
+                                        moveOldParent.textContent = getCategoryName(oldParent);
+                                        moveNewParent.textContent = getCategoryName(newParent);
+
+                                        moveModal.hidden = false;
+
+                                        const categoryRect = category.getBoundingClientRect();
+                                        const modalRect = moveModal.getBoundingClientRect();
+
+                                        let left = categoryRect.right + 12;
+
+                                        if (left + modalRect.width > window.innerWidth - 12) {
+                                            left = categoryRect.left - modalRect.width - 12;
+                                        }
+
+                                        left = Math.max(12, left);
+
+                                        let top = categoryRect.top;
+
+                                        top = Math.min(
+                                            top,
+                                            window.innerHeight - modalRect.height - 12
+                                        );
+
+                                        top = Math.max(12, top);
+
+                                        moveModal.style.left = left + "px";
+                                        moveModal.style.top = top + "px";
+                                    }
+
+
+                                    // CANCEL THE PENDING MOVE
+
+                                    
+                                    function cancelPendingMove() {
+
+                                        if (!pendingMove) {
+                                            return;
+                                        }
+
+                                        const movedCategory = pendingMove.movedCategory;
+                                        const originalCategory = pendingMove.originalCategory;
+                                        const originalParentElement = pendingMove.originalParentElement;
+                                        const originalNextSibling = pendingMove.originalNextSibling;
+
+                                        // Remove the category from its temporary position.
+                                        if (movedCategory && movedCategory.parentElement) {
+                                            movedCategory.remove();
+                                        }
+
+                                        // Restore the original category and its original position.
+                                        if (originalNextSibling &&
+                                            originalNextSibling.parentElement === originalParentElement) {
+
+                                            originalParentElement.insertBefore(
+                                                originalCategory,
+                                                originalNextSibling
+                                            );
+
+                                        } else {
+
+                                            originalParentElement.appendChild(originalCategory);
+                                        }
+
+                                        updateChevron(pendingMove.oldParent);
+                                        updateChevron(pendingMove.newParent);
+
+                                        moveModal.hidden = true;
+                                        pendingMove = null;
+                                    }
+
+
+                                        // CHECK WHETHER A CATEGORY IS INSIDE ANOTHER
+
+                                        function isDescendant(parent, possibleDescendant) {
+
+                                            return parent.contains(possibleDescendant);
+                                        }
+
+
+                                        // CHECK WHETHER A CATEGORY CAN ACCEPT ANOTHER CATEGORY
+
+                                        function canDropInto(target) {
+
+                                            if (!draggedCategory || !target) {
+                                                return false;
+                                            }
+
+                                            if (target === draggedCategory) {
+                                                return false;
+                                            }
+
+                                            if (isDescendant(draggedCategory, target)) {
+                                                return false;
+                                            }
+
+                                            const childContainer = getChildContainer(target);
+
+                                            if (!childContainer) {
+                                                return false;
+                                            }
+
+                                            const targetDepth = Number(target.dataset.depth);
+                                            const subtreeHeight = getSubtreeHeight(draggedCategory);
+
+                                            return targetDepth + subtreeHeight <= 4;
+                                        }
+
+
+                                        // CLEAR VISUAL DRAG FEEDBACK
+
+                                        function clearDragState() {
+
+                                            categoryList.querySelectorAll(
+                                                ".cm-dragging, .cm-drop-before, .cm-drop-after, .cm-drop-into"
+                                            ).forEach(element => {
+                                                element.classList.remove(
+                                                    "cm-dragging",
+                                                    "cm-drop-before",
+                                                    "cm-drop-after",
+                                                    "cm-drop-into"
+                                                );
+                                            });
+
+                                            draggedCategory = null;
+                                            dropTarget = null;
+                                            dropPosition = null;
+                                            pendingCategoryId = null;
+                                        }
+
+
+                                        // IDENTIFY THE CATEGORY WHEN THE HANDLE IS PRESSED
+
+                                        categoryList.addEventListener("pointerdown", function (event) {
+
+                                            const handle = event.target.closest(".cm-drag-handle");
+
+                                            if (!handle || !hierarchyEditMode) {
+                                                return;
+                                            }
+
+                                            const category = getCategoryElement(handle);
+
+                                            if (category) {
+                                                pendingCategoryId = category.dataset.categoryId;
+                                            }
+                                        });
+
+
+                                        // START DRAGGING
+
+                                        categoryList.addEventListener("dragstart", function (event) {
+
+                                            if (!hierarchyEditMode) {
+                                                event.preventDefault();
+                                                return;
+                                            }
+
+                                            const category = getCategoryElement(event.target);
+
+                                            if (!category || !pendingCategoryId ||
+                                                category.dataset.categoryId !== pendingCategoryId) {
+
+                                                event.preventDefault();
+                                                return;
+                                            }
+
+                                            draggedCategory = category;
+
+                                            event.dataTransfer.effectAllowed = "move";
+                                            event.dataTransfer.setData(
+                                                "text/plain",
+                                                category.dataset.categoryId
+                                            );
+
+                                            category.classList.add("cm-dragging");
+                                        });
+
+
+                                        // DETERMINE WHERE THE CATEGORY WILL BE DROPPED
+
+                                        categoryList.addEventListener("dragover", function (event) {
+
+                                            if (!hierarchyEditMode || !draggedCategory) {
+                                                return;
+                                            }
+
+                                            const target = getCategoryElement(event.target);
+
+                                            if (!target || target === draggedCategory ||
+                                                isDescendant(draggedCategory, target)) {
+                                                return;
+                                            }
+
+                                            event.preventDefault();
+
+                                            categoryList.querySelectorAll(
+                                                ".cm-drop-before, .cm-drop-after, .cm-drop-into"
+                                            ).forEach(element => {
+                                                element.classList.remove(
+                                                    "cm-drop-before",
+                                                    "cm-drop-after",
+                                                    "cm-drop-into"
+                                                );
+                                            });
+
+                                            dropTarget = target;
+
+                                            const targetSurface = target.querySelector(":scope > summary") || target;
+                                            const rect = targetSurface.getBoundingClientRect();
+                                            const relativeY = (event.clientY - rect.top) / rect.height;
+
+                                            if (canDropInto(target) &&
+                                                relativeY > 0.25 &&
+                                                relativeY < 0.75) {
+
+                                                dropPosition = "into";
+                                                target.classList.add("cm-drop-into");
+
+                                            } else {
+
+                                                dropPosition = relativeY < 0.5
+                                                    ? "before"
+                                                    : "after";
+
+                                                target.classList.add(
+                                                    dropPosition === "before"
+                                                        ? "cm-drop-before"
+                                                        : "cm-drop-after"
+                                                );
+                                            }
+                                        });
+
+
+                                                                            // DROP CATEGORY
+
+                                    categoryList.addEventListener("drop", function (event) {
+
+                                        if (!hierarchyEditMode || !draggedCategory || !dropTarget) {
+                                            return;
+                                        }
+
+                                        event.preventDefault();
+
+                                        const dragged = draggedCategory;
+                                        const target = dropTarget;
+                                        const position = dropPosition;
+
+                                        // Remember the original position before moving.
+
+                                        const originalCategory = dragged.cloneNode(true);
+                                        const originalParentElement = dragged.parentElement;
+                                        const originalNextSibling = dragged.nextSibling;
+
+                                        const oldParent = originalParentElement.closest(
+                                            "[data-category-id]"
+                                        );
+
+                                        // Perform the temporary move.
+
+                                        if (position === "into" && canDropInto(target)) {
+
+                                            const childContainer = getChildContainer(target);
+
+                                            if (childContainer) {
+
+                                                childContainer.appendChild(dragged);
+
+                                                updateSubtree(
+                                                    dragged,
+                                                    Number(target.dataset.depth) + 1,
+                                                    target.dataset.categoryId
+                                                );
+                                            }
+
+                                        } else if (position === "before" || position === "after") {
+
+                                            const targetParent = target.parentElement;
+
+                                            if (position === "before") {
+
+                                                targetParent.insertBefore(dragged, target);
+
+                                            } else {
+
+                                                targetParent.insertBefore(
+                                                    dragged,
+                                                    target.nextSibling
+                                                );
+                                            }
+
+                                            const newParent = dragged.parentElement.closest(
+                                                "[data-category-id]"
+                                            );
+
+                                            const newDepth = newParent
+                                                ? Number(newParent.dataset.depth) + 1
+                                                : 1;
+
+                                            updateSubtree(
+                                                dragged,
+                                                newDepth,
+                                                newParent ? newParent.dataset.categoryId : ""
+                                            );
+                                        }
+
+                                        const newParent = dragged.parentElement.closest(
+                                            "[data-category-id]"
+                                        );
+
+                                        // Remember everything needed to confirm or cancel.
+
+                                        pendingMove = {
+                                            movedCategory: dragged,
+                                            originalCategory: originalCategory,
+                                            originalParentElement: originalParentElement,
+                                            originalNextSibling: originalNextSibling,
+                                            oldParent: oldParent,
+                                            newParent: newParent
+                                        };
+
+                                        updateChevron(oldParent);
+                                        updateChevron(newParent);
+
+                                        clearDragState();
+
+                                        // Show confirmation beside the moved category.
+
+                                        showMoveConfirmation(
+                                            dragged,
+                                            oldParent,
+                                            newParent
+                                        );
                                     });
+                                    
+                                    const hierarchyUpdateUrl = '@Url.Action("UpdateHierarchy", "Categories")';
 
-                                });
+                                    const moveError = document.getElementById("cmMoveError");
 
-                                updateParentSelectors(-1);
+                                    async function savePendingMove() {
+                                        if (!pendingMove) {
+                                            return;
+                                        }
 
-                            });
-        </script>
+                                        confirmMoveButton.disabled = true;
+                                        cancelMoveButton.disabled = true;
+
+                                        moveError.hidden = true;
+                                        moveError.textContent = "";
+
+                                        try {
+                                            const updates = [];
+
+                                            function collectCategories(container, parentId) {
+                                                const categories = Array.from(container.children)
+                                                    .filter(element =>
+                                                        element.matches("[data-category-id]")
+                                                    );
+
+                                                categories.forEach((category, index) => {
+                                                    const categoryId = Number(category.dataset.categoryId);
+
+                                                    updates.push({
+                                                        id: categoryId,
+                                                        parentCategoryId: parentId,
+                                                        displayOrder: index + 1
+                                                    });
+
+                                                    const childContainer = getChildContainer(category);
+
+                                                    if (childContainer) {
+                                                        collectCategories(childContainer, categoryId);
+                                                    }
+                                                });
+                                            }
+
+                                            // Collect the complete hierarchy in its current order.
+                                            collectCategories(categoryList, null);
+
+                                            const tokenInput = moveModal.querySelector(
+                                                'input[name="__RequestVerificationToken"]'
+                                            );
+
+                                            if (!tokenInput) {
+                                                throw new Error("The security token could not be found.");
+                                            }
+
+                                            const response = await fetch(hierarchyUpdateUrl, {
+                                                method: "POST",
+                                                headers: {
+                                                    "Content-Type": "application/json",
+                                                    "RequestVerificationToken": tokenInput.value
+                                                },
+                                                body: JSON.stringify(updates)
+                                            });
+
+                                            const result = await response.json();
+
+                                            if (!response.ok || !result.success) {
+                                                throw new Error(
+                                                    result.message || "The category move could not be saved."
+                                                );
+                                            }
+
+                                            // The server confirmed the save.
+                                            updateCategoryCounts();
+
+                                            moveModal.hidden = true;
+                                            pendingMove = null;
+
+                                        } catch (error) {
+                                            moveError.textContent = error.message;
+                                            moveError.hidden = false;
+
+                                        } finally {
+                                            confirmMoveButton.disabled = false;
+                                            cancelMoveButton.disabled = false;
+                                        }
+                                    }
+
+                                    // CONFIRM MOVE
+                                    confirmMoveButton.addEventListener("click", savePendingMove);
+
+                                    // CANCEL
+                                    cancelMoveButton.addEventListener("click", cancelPendingMove);
+
+
+
+                                        // FINISH DRAGGING
+
+                                        categoryList.addEventListener("dragend", function () {
+                                            clearDragState();
+                                        });
+
+                                    });
+                </script>
+
+
+        
+               
+        
+              
+
+
+        
 
 
        

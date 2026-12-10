@@ -159,7 +159,7 @@ namespace StefansDrumCorner.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,Name,Subtitle,Description,ExploreLinkText,ParentCategoryId,IsActive")]
+            [Bind("Id,Name,Subtitle,Description,ExploreLinkText,IsActive")]
             ContentCategory updatedCategory,
             IFormFile? imageFile,
             bool removeImage = false)
@@ -187,37 +187,15 @@ namespace StefansDrumCorner.Web.Controllers
                     "A category name is required.");
             }
 
-            if (!removeImage &&
-            updatedCategory.ParentCategoryId == null &&
-            string.IsNullOrWhiteSpace(updatedCategory.Subtitle))
-
-                if (updatedCategory.ParentCategoryId == null &&
-                string.IsNullOrWhiteSpace(updatedCategory.Description))
+            if (category.ParentCategoryId == null &&
+            string.IsNullOrWhiteSpace(updatedCategory.Description))
             {
                 ModelState.AddModelError(
                     "Description",
                     "A description is required for main categories.");
             }
 
-            var allCategories = await _context.ContentCategories
-                .ToListAsync();
-
-            var descendantIds = GetDescendantCategoryIds(
-                id,
-                allCategories);
-
-            int subtreeHeight = GetCategorySubtreeHeight(
-                id,
-                allCategories);
-
-            // Main categories must remain at the top level.
-            if (category.ParentCategoryId == null &&
-                updatedCategory.ParentCategoryId.HasValue)
-            {
-                ModelState.AddModelError(
-                    "ParentCategoryId",
-                    "Main categories must remain at the top level.");
-            }
+            
 
 
 
@@ -256,7 +234,7 @@ namespace StefansDrumCorner.Web.Controllers
             category.Name = newName;
             category.Subtitle = updatedCategory.Subtitle?.Trim() ?? string.Empty;
             category.Description = updatedCategory.Description?.Trim() ?? string.Empty;
-            category.ParentCategoryId = updatedCategory.ParentCategoryId;
+            
             category.IsActive = updatedCategory.IsActive;
             category.ExploreLinkText = updatedCategory.ExploreLinkText?.Trim() ?? string.Empty;
 
@@ -718,6 +696,122 @@ namespace StefansDrumCorner.Web.Controllers
 
             return View(archivedCategories);
         }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateHierarchy(
+            [FromBody] List<CategoryHierarchyUpdate>? updates)
+        {
+            if (updates == null || updates.Count == 0)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "No hierarchy changes were submitted."
+                });
+            }
+
+            // Load all categories so we can validate the complete hierarchy.
+            var categories = await _context.ContentCategories.ToListAsync();
+
+            var categoriesById = categories.ToDictionary(c => c.Id);
+
+            // Prevent duplicate category updates.
+            if (updates.Select(u => u.Id).Distinct().Count() != updates.Count)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "A category was submitted more than once."
+                });
+            }
+
+            // Validate and apply the proposed changes in memory.
+            foreach (var update in updates)
+            {
+                if (!categoriesById.TryGetValue(update.Id, out var category))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = $"Category ID {update.Id} does not exist."
+                    });
+                }
+
+                if (update.DisplayOrder < 1)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Display order must be at least 1."
+                    });
+                }
+
+                if (update.ParentCategoryId.HasValue &&
+                    !categoriesById.ContainsKey(update.ParentCategoryId.Value))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "The selected parent category does not exist."
+                    });
+                }
+
+                category.ParentCategoryId = update.ParentCategoryId;
+                category.DisplayOrder = update.DisplayOrder;
+            }
+
+            // Validate the complete proposed hierarchy.
+            foreach (var category in categories)
+            {
+                var visited = new HashSet<int>();
+                int currentId = category.Id;
+                int depth = 0;
+
+                while (true)
+                {
+                    if (!visited.Add(currentId))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "This change would create a circular category hierarchy."
+                        });
+                    }
+
+                    depth++;
+
+                    var currentCategory = categoriesById[currentId];
+
+                    if (!currentCategory.ParentCategoryId.HasValue)
+                    {
+                        break;
+                    }
+
+                    currentId = currentCategory.ParentCategoryId.Value;
+                }
+
+                if (depth > 4)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Categories cannot be moved beyond the fourth level."
+                    });
+                }
+            }
+
+            // All validation passed. Save the complete hierarchy.
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Category hierarchy updated successfully."
+            });
+        }
+
 
         // =====================================================
         // HELPERS

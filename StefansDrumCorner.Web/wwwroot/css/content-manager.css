@@ -269,13 +269,13 @@
     transition: background 0.2s ease;
 }
 
-    .cm-category-summary::-webkit-details-marker {
-        display: none;
-    }
+.cm-category-summary::-webkit-details-marker {
+    display: none;
+}
 
-    .cm-category-summary:hover {
-        background: #38252a;
-    }
+.cm-category-summary:hover {
+    background: #38252a;
+}
 
 /* Expand and collapse indicator */
 
@@ -338,10 +338,10 @@
     transition: background 0.2s ease, color 0.2s ease;
 }
 
-    .cm-subcategory-link:hover {
-        background: #402a30;
-        color: #fff !important;
-    }
+.cm-subcategory-link:hover {
+    background: #402a30;
+    color: #fff !important;
+}
 
 .cm-category-link-name {
     flex: 1;
@@ -360,41 +360,114 @@
     padding: 5px 5px 9px 18px;
 }
 
+/* HIERARCHY EDITING */
 
-/* Main category child group - show all included subcategories  */
+.cm-drag-handle {
+    display: none;
+    flex-shrink: 0;
+    width: 20px;
+    color: #a99ba0;
+    font-size: 19px;
+    line-height: 1;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+}
+
+.cm-drag-handle:active {
+    cursor: grabbing;
+}
+
+/* Show handles only during hierarchy editing */
+
+.cm-hierarchy-edit-mode .cm-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Prevent category navigation while editing */
+
+.cm-hierarchy-edit-mode .cm-category-name,
+.cm-hierarchy-edit-mode .cm-subcategory-link {
+    cursor: default;
+}
+
+/* Keep drag handles interactive */
+
+.cm-hierarchy-edit-mode .cm-drag-handle {
+    pointer-events: auto;
+}
+
+/* DRAG AND DROP FEEDBACK */
+
+.cm-dragging {
+    opacity: 0.4;
+}
+
+.cm-drop-before {
+    box-shadow: inset 0 2px 0 #6c91c5;
+}
+
+.cm-drop-after {
+    box-shadow: inset 0 -2px 0 #6c91c5;
+}
+
+.cm-hierarchy-edit-mode .cm-drag-handle {
+    cursor: grab;
+}
+
+.cm-hierarchy-edit-mode .cm-drag-handle:active {
+    cursor: grabbing;
+}
+
+.cm-drop-into {
+    outline: 2px solid #6c91c5;
+    outline-offset: -2px;
+    background: #382d3b;
+}
+
+
+
+/* Main category child group */
 
 .cm-category-group:not(.cm-category-level-sub):not(.cm-category-level-section) > .cm-category-subcategories {
-    margin: 3px 4px 10px 9px;
-    padding: 8px 7px 9px 13px;
-    border: 1px solid #68404a;
-    border-left: 4px solid #a35465;
-    border-radius: 6px;
-    background: #302126;
+    margin: 5px 4px 10px 9px;
+    padding: 5px 5px 7px 9px;
+    border: none;
+    border-left: 2px solid #514047;
+    border-radius: 0;
+    background: transparent;
 }
 
 
-/* Subcategory level */
+
+
+/* SUBcategories: independent sibling cards */
 
 .cm-category-level-sub {
-    margin: 2px 0;
-    border-bottom: 1px solid #403136;
+    margin: 4px 0;
+    padding: 2px 5px;
+    border: 1px solid #51454b;
+    border-radius: 5px;
+    background: #29252a;
 }
 
-    .cm-category-level-sub > .cm-category-summary {
-        min-height: 44px;
-        padding-left: 7px;
-    }
+.cm-category-level-sub > .cm-category-summary {
+    min-height: 44px;
+    padding-left: 7px;
+}
 
-    /* Group of sections belonging to a subcategory */
+/* Sections belonging to a SUBcategory */
 
-    .cm-category-level-sub > .cm-category-subcategories {
-        margin: 2px 0 7px 4px;
-        padding: 5px 5px 7px 13px;
-        border: 1px solid #49383e;
-        border-left: 3px solid #76505a;
-        border-radius: 5px;
-        background: #292326;
-    }
+.cm-category-level-sub > .cm-category-subcategories {
+    margin: 3px 0 6px 12px;
+    padding: 5px 5px 7px 10px;
+    border: 1px solid #68404a;
+    border-left: 3px solid #a35465;
+    border-radius: 4px;
+    background: #302126;
+}
 
 /* Section level */
 
@@ -403,10 +476,10 @@
     border-bottom: 1px solid #3b3034;
 }
 
-    .cm-category-level-section > .cm-category-summary {
-        min-height: 42px;
-        padding-left: 5px;
-    }
+.cm-category-level-section > .cm-category-summary {
+    min-height: 42px;
+    padding-left: 5px;
+}
 
 /* Section links without children */
 
@@ -2307,5 +2380,67 @@
                 flex-wrap: wrap;
             }
         }
+
+/* HIERARCHY MOVE CONFIRMATION */
+
+.cm-hierarchy-confirm {
+    position: fixed;
+    z-index: 10000;
+    width: 310px;
+    max-width: calc(100vw - 24px);
+    padding: 16px;
+    border: 1px solid #80515e;
+    border-radius: 7px;
+    background: #211519;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+    .cm-hierarchy-confirm[hidden] {
+        display: none;
+    }
+
+.cm-hierarchy-confirm-title {
+    margin-bottom: 14px;
+    color: #e3cbd1;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.cm-hierarchy-confirm-details {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 16px;
+    font-size: 12px;
+}
+
+.cm-hierarchy-confirm-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cm-hierarchy-confirm-details span {
+    color: #a99ba0;
+}
+
+.cm-hierarchy-confirm-details strong {
+    color: #f0e7e9;
+    font-weight: 600;
+}
+
+.cm-hierarchy-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cm-hierarchy-confirm-error {
+    margin-bottom: 12px;
+    color: #e58b79;
+    font-size: 12px;
+    line-height: 1.4;
+}
 
 

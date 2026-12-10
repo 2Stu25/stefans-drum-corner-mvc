@@ -1208,12 +1208,13 @@ body:has(.gear-room-page) {
 }
 
 
-/* THREE-CARD LAYOUT */
+
+/* FOUR-CARD LAYOUT */
 
 .gear-room-three-card-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
 }
 
 .gear-room-equipment-card {
@@ -1223,19 +1224,27 @@ body:has(.gear-room-page) {
 }
 
 .gear-room-card-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 230px;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
     background: linear-gradient(135deg, #3b2930, #24171c);
     color: var(--gear-muted);
     font-size: 0.7rem;
     letter-spacing: 0.16em;
 }
 
+    .gear-room-card-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
 .gear-room-equipment-card-content {
-    padding: 25px;
+    padding: 14px;
 }
+
 
 .gear-room-equipment-card h3 {
     margin: 12px 0;
@@ -1244,10 +1253,10 @@ body:has(.gear-room-page) {
 }
 
 .gear-room-equipment-card p {
-    min-height: 65px;
+    margin: 8px 0 0;
     color: var(--gear-muted);
-    font-size: 0.88rem;
-    line-height: 1.7;
+    font-size: 0.82rem;
+    line-height: 1.55;
 }
 
 .gear-room-collection-card-image {
@@ -1370,9 +1379,16 @@ body:has(.gear-room-page) {
         gap: 30px;
     }
 
-    .gear-room-three-card-grid,
-    .gear-room-notes-grid {
-        grid-template-columns: repeat(2, 1fr);
+    @media (max-width: 1000px) {
+        .gear-room-three-card-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 560px) {
+        .gear-room-three-card-grid {
+            grid-template-columns: 1fr;
+        }
     }
 }
 
