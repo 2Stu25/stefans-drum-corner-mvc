@@ -264,6 +264,13 @@
 
 
 <!-- CATEGORY TREE -->
+            @{
+                var categoryTreeSelectedId = newCategoryMode
+                    ? newCategoryParent?.Id
+                    : categoriesView
+                        ? editCategory?.Id
+                        : selectedCategoryId;
+            }
 <div class="cm-category-list">
 
     @foreach (var root in rootCategories)
@@ -299,15 +306,10 @@
             }
         }
 
-        var isRootSelected = categoriesView
-            ? editCategory?.Id == root.Id
-            : selectedCategoryId == root.Id;
+        var isRootSelected = categoryTreeSelectedId == root.Id;
 
         var isGroupSelected = isRootSelected ||
-            rootDescendantIds.Contains(
-                categoriesView
-                    ? editCategory?.Id ?? 0
-                    : selectedCategoryId ?? 0);
+            rootDescendantIds.Contains(categoryTreeSelectedId ?? 0);
 
         <details class="cm-category-group"
                  draggable="true"
@@ -374,15 +376,10 @@
                         }
                     }
 
-                    var isChildSelected = categoriesView
-                        ? editCategory?.Id == child.Id
-                        : selectedCategoryId == child.Id;
+                    var isChildSelected = categoryTreeSelectedId == child.Id;
 
                     var isChildGroupSelected = isChildSelected ||
-                        childDescendantIds.Contains(
-                            categoriesView
-                                ? editCategory?.Id ?? 0
-                                : selectedCategoryId ?? 0);
+                        childDescendantIds.Contains(categoryTreeSelectedId ?? 0);
 
                     if (sections.Any())
                     {
@@ -437,15 +434,10 @@
                                         .ThenBy(c => c.Name)
                                         .ToList();
 
-                                    var isSectionSelected = categoriesView
-                                                    ? editCategory?.Id == sectionItem.Id
-                                                    : selectedCategoryId == sectionItem.Id;
+                                    var isSectionSelected = categoryTreeSelectedId == sectionItem.Id;
 
                                     var isSectionGroupSelected = isSectionSelected ||
-                                        subsections.Any(s =>
-                                            s.Id == (categoriesView
-                                                ? editCategory?.Id
-                                                : selectedCategoryId));
+                                        subsections.Any(s => s.Id == categoryTreeSelectedId);
 
                                     <details class="cm-category-group cm-category-level-section"
                                              draggable="true"
@@ -497,9 +489,7 @@
 
                                             @foreach (var subsection in subsections)
                                             {
-                                                var isSubsectionSelected = categoriesView
-                                                    ? editCategory?.Id == subsection.Id
-                                                    : selectedCategoryId == subsection.Id;
+                                                            var isSubsectionSelected = categoryTreeSelectedId == subsection.Id;
 
                                                 <a asp-controller="Content"
                                                    asp-action="Index"
@@ -1039,12 +1029,14 @@
                             @categoryNameLabel
                         </label>
 
-                        <input type="text"
-                               id="Name"
-                               name="Name"
-                               value="@newCategory.Name"
-                               placeholder="Enter @categoryLevelName.ToLowerInvariant() name"
-                               required />
+                                <input type="text"
+                                       id="Name"
+                                       name="Name"
+                                       value="@newCategory.Name"
+                                       placeholder="Enter @categoryLevelName.ToLowerInvariant() name"
+                                       autocomplete="off"
+                                       data-form-type="other"
+                                       required />
 
                     </div>
 
@@ -1054,61 +1046,18 @@
                                     PARENT CATEGORY
                                 </label>
 
-                                @if (newCategoryDepth > 1)
+                                @if (newCategoryParent != null)
                                 {
-                                    <div class="cm-parent-selectors"
-                                         id="newCategoryParentSelectors">
-
-                                        @for (int level = 1; level < newCategoryDepth; level++)
-                                        {
-                                            var selectedParent = newCategoryParentPath
-                                                .ElementAtOrDefault(level - 1);
-
-                                            <div class="cm-parent-selector-row">
-
-                                                <label>
-                                                    @(level switch
-                                                    {
-                                                        1 => "MAIN CATEGORY",
-                                                        2 => "SUBCATEGORY",
-                                                        3 => "SECTION",
-                                                        _ => "PARENT"
-                                                    })
-                                                </label>
-
-                                                <select class="cm-parent-level-select"
-                                                        data-level="@level">
-
-                                                    <option value="">
-                                                        Select...
-                                                    </option>
-
-                                                    @foreach (var option in categories
-                                                        .Where(c => GetViewCategoryDepth(c) == level)
-                                                        .OrderBy(c => c.DisplayOrder)
-                                                        .ThenBy(c => c.Name))
-                                                    {
-                                                        <option value="@option.Id"
-                                                                data-parent-id="@(option.ParentCategoryId ?? 0)"
-                                                                selected="@(selectedParent?.Id == option.Id ? "selected" : null)">
-                                                            @option.Name
-                                                        </option>
-                                                    }
-
-                                                </select>
-
-                                            </div>
-                                        }
-
+                                    <div class="cm-parent-category-display cm-category-selected">
+                                        @newCategoryParent.Name
                                     </div>
 
                                     <input type="hidden"
                                            name="ParentCategoryId"
-                                           id="newCategoryParentId"
-                                           value="@newCategoryParent?.Id" />
+                                           value="@newCategoryParent.Id" />
 
-                                    <small id="newCategoryParentDescription">
-                                        Select the parent category for this new @categoryLevelName.ToLowerInvariant().
+                                    <small>
+                                        This category will be created inside @newCategoryParent.Name.
                                     </small>
                                 }
                                 else
@@ -1254,11 +1203,12 @@
                     <!-- EDIT CATEGORY FORM -->
 
                         <form asp-controller="Categories"
-                              asp-action="Edit"
-                              asp-route-id="@editCategory.Id"
+                              asp-action="Create"
                               method="post"
                               enctype="multipart/form-data"
-                              class="cm-properties-form">
+                              class="cm-properties-form"
+                              id="newCategoryForm"
+                              autocomplete="off">
 
                             <input type="hidden" name="Id" value="@editCategory.Id" />
 
@@ -1294,79 +1244,8 @@
                                 }
 
 
-                               @{
-    // Find all descendants so this category cannot become
-    // its own parent, directly or indirectly.
-    var descendantIds = new HashSet<int>();
-    var pendingIds = new Stack<int>();
+                              
 
-    pendingIds.Push(editCategory.Id);
-
-    while (pendingIds.Count > 0)
-    {
-        int currentId = pendingIds.Pop();
-
-        foreach (var child in categories.Where(
-            c => c.ParentCategoryId == currentId))
-        {
-            if (descendantIds.Add(child.Id))
-            {
-                pendingIds.Push(child.Id);
-            }
-        }
-    }
-
-    var possibleParents = categories
-        .Where(c =>
-            c.Id != editCategory.Id &&
-            !descendantIds.Contains(c.Id) &&
-            GetViewCategoryDepth(c) <= 3)
-        .OrderBy(c => c.DisplayOrder)
-        .ThenBy(c => c.Name)
-        .ToList();
-}
-
-<div class="cm-field">
-
-    <label for="editCategoryParentId">
-        PARENT CATEGORY
-    </label>
-
-    <select name="ParentCategoryId"
-            id="editCategoryParentId">
-
-        <option value="">
-            MAIN CATEGORY (NO PARENT)
-        </option>
-
-        @foreach (var option in possibleParents)
-        {
-            var path = new List<string>();
-            var cursor = option;
-
-            while (cursor != null)
-            {
-                path.Insert(0, cursor.Name);
-
-                cursor = cursor.ParentCategoryId.HasValue
-                    ? categories.FirstOrDefault(
-                        c => c.Id == cursor.ParentCategoryId.Value)
-                    : null;
-            }
-
-            <option value="@option.Id"
-                    selected="@(editCategory.ParentCategoryId == option.Id ? "selected" : null)">
-                @string.Join(" / ", path)
-            </option>
-        }
-
-    </select>
-
-    <small>
-        Select where this category belongs. Leave it at MAIN CATEGORY if it should have no parent.
-    </small>
-
-</div>
 
 
                             </div>
