@@ -218,45 +218,33 @@
                 </div>
             }
 
-            <div class="gear-room-feature-details">
+           <div class="gear-room-feature-details">
 
-                <span class="gear-room-detail-label">FEATURED EQUIPMENT</span>
-                <h3>The Main Kit</h3>
+            <span class="gear-room-detail-label">FEATURED EQUIPMENT</span>
+            <h3>The Main Kit</h3>
 
-                <p>
-                    A closer look at the drum kit, its configuration and
-                    the details that define its character.
-                </p>
+            @if (!string.IsNullOrWhiteSpace(drumKitCategory?.Description))
+            {
+                <p>@drumKitCategory.Description</p>
+            }
 
+            @if (drumKitCategory?.EquipmentSpecifications.Any() == true)
+            {
                 <div class="gear-room-spec-list">
 
-                    <div>
-                        <span>BRAND / MODEL</span>
-                        <strong>To be added</strong>
-                    </div>
-
-                    <div>
-                        <span>SHELL CONFIGURATION</span>
-                        <strong>To be added</strong>
-                    </div>
-
-                    <div>
-                        <span>FINISH</span>
-                        <strong>Purple / White Burst</strong>
-                    </div>
-
-                    <div>
-                        <span>ADDITIONAL NOTES</span>
-                        <strong>Personal setup and modifications</strong>
-                    </div>
+                    @foreach (var specification in drumKitCategory.EquipmentSpecifications
+                        .OrderBy(s => s.DisplayOrder))
+                    {
+                        <div>
+                            <span>@specification.Label</span>
+                            <strong>@specification.Value</strong>
+                        </div>
+                    }
 
                 </div>
+            }
 
-                <span class="gear-room-placeholder-note">
-                    SAMPLE CONTENT / REPLACE WITH YOUR EQUIPMENT DETAILS
-                </span>
-
-            </div>
+        </div>
 
         </div>
 

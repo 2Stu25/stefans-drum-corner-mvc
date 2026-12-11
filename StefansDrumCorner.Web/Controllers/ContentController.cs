@@ -77,6 +77,8 @@ namespace StefansDrumCorner.Web.Controllers
             {
                 categoryToEdit = await _context.ContentCategories
                     .Include(c => c.Image)
+                    .Include(c => c.EquipmentSpecifications
+                        .OrderBy(s => s.DisplayOrder))
                     .FirstOrDefaultAsync(c => c.Id == categoryToEditId.Value);
 
                 if (categoryToEdit == null)

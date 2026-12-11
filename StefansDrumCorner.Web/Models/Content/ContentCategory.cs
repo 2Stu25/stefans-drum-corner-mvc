@@ -25,6 +25,8 @@ namespace StefansDrumCorner.Web.Models.Content
         public ICollection<SectionContentBlock> SectionContentBlocks { get; set; }
             = new List<SectionContentBlock>();
 
+        public ICollection<EquipmentSpecification> EquipmentSpecifications { get; set; }
+            = new List<EquipmentSpecification>();
         public int DisplayOrder { get; set; }
 
         public bool IsActive { get; set; } = true;

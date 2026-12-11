@@ -1203,7 +1203,8 @@
                     <!-- EDIT CATEGORY FORM -->
 
                         <form asp-controller="Categories"
-                              asp-action="Create"
+                              asp-action="Edit"
+                              asp-route-id="@editCategory.Id"
                               method="post"
                               enctype="multipart/form-data"
                               class="cm-properties-form"
@@ -1211,45 +1212,11 @@
                               autocomplete="off">
 
                             <input type="hidden" name="Id" value="@editCategory.Id" />
+                            <input type="hidden" name="Name" value="@editCategory.Name" />
 
                             <div asp-validation-summary="All"
                                  class="cm-validation-summary">
                             </div>
-
-
-                            <div class="cm-property-section">
-
-                                @* COLLECTIONS BELONGING TO THIS MAIN CATEGORY *@
-
-                                @if (editCategory.ParentCategoryId == null)
-                                {
-                                    var childCollections = categories
-                                        .Where(c => c.ParentCategoryId == editCategory.Id)
-                                        .OrderBy(c => c.DisplayOrder)
-                                        .ThenBy(c => c.Name)
-                                        .ToList();
-
-                                    <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:nowrap;">
-
-                                        <div class="cm-property-section-heading">
-                                            COLLECTIONS (@childCollections.Count)
-                                        </div>
-
-                                        <p class="cm-panel-description"
-                                           style="margin:0; line-height:1; white-space:nowrap;">
-                                            Collections belonging to @editCategory.Name.
-                                        </p>
-
-                                    </div>
-                                }
-
-
-                              
-
-
-
-                            </div>
-
 
                             <!-- CATEGORY IMAGE -->
 
@@ -1338,6 +1305,57 @@
                             </div>
 
 
+                            <div class="cm-property-section">
+
+                                <!-- CATEGORY DESCRIPTION -->
+
+    <div class="cm-field">
+
+        <label for="EditDescription">
+            DESCRIPTION
+        </label>
+
+        <textarea id="EditDescription"
+                  name="Description"
+                  rows="5">@editCategory.Description</textarea>
+
+    </div>
+
+                                @* COLLECTIONS BELONGING TO THIS MAIN CATEGORY *@
+
+                                @if (editCategory.ParentCategoryId == null)
+                                {
+                                    var childCollections = categories
+                                        .Where(c => c.ParentCategoryId == editCategory.Id)
+                                        .OrderBy(c => c.DisplayOrder)
+                                        .ThenBy(c => c.Name)
+                                        .ToList();
+
+                                    <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:nowrap;">
+
+                                        <div class="cm-property-section-heading">
+                                            COLLECTIONS (@childCollections.Count)
+                                        </div>
+
+                                        <p class="cm-panel-description"
+                                           style="margin:0; line-height:1; white-space:nowrap;">
+                                            Collections belonging to @editCategory.Name.
+                                        </p>
+
+                                    </div>
+                                }
+
+
+                              
+
+
+
+                            </div>
+
+
+                            
+
+
                             <div class="cm-category-bottom-row">
 
                                 <div class="cm-featured-field">
@@ -1371,11 +1389,11 @@
                                     <button type="button"
                                             class="cm-remove-media-button"
                                             onclick="document.getElementById('deleteCategoryModal').showModal()">
-                                        DELETE CATEGORY
+                                        DELETE 
                                     </button>
 
                                     <button type="submit" class="cm-save-button">
-                                        SAVE CATEGORY
+                                        SAVE DESCRIPTION
                                     </button>
 
                                 </div>
@@ -1391,14 +1409,7 @@
                                 </div>
                             }
 
-                            @if (TempData["RemoveImageValue"] != null)
-                            {
-                                <div>@TempData["RemoveImageValue"]</div>
-                            }
-                            @if (TempData["SavedImageId"] != null)
-                            {
-                                <div>IMAGE ID AFTER SAVING: @TempData["SavedImageId"]</div>
-                            }
+                            
 
                             @if (TempData["CategoryValidationErrors"] != null)
                             {
@@ -1409,6 +1420,188 @@
                             }
 
                         </form>
+
+                        
+                    @if (editCategory != null)
+                    {
+                        <!-- EQUIPMENT SPECIFICATIONS -->
+
+                        <form asp-controller="Categories"
+                              asp-action="SaveSpecifications"
+                              method="post"
+                              class="cm-properties-form"
+                              id="equipmentSpecificationsForm">
+
+                            <input type="hidden"
+                                   name="categoryId"
+                                   value="@editCategory.Id" />
+
+                            <div class="cm-property-section">
+
+                                <div class="cm-property-section-heading">
+                                    EQUIPMENT SPECIFICATIONS
+                                </div>
+
+                                <p class="cm-panel-description">
+                                    Add technical details and specifications belonging to this category.
+                                </p>
+
+                                <div id="equipmentSpecificationRows">
+
+                                    @if (editCategory.EquipmentSpecifications.Any())
+                                    {
+                                        @for (int i = 0; i < editCategory.EquipmentSpecifications.Count; i++)
+                                        {
+                                            var specification = editCategory.EquipmentSpecifications
+                                                .OrderBy(s => s.DisplayOrder)
+                                                .ElementAt(i);
+
+                                            <div class="cm-specification-row">
+
+                                                <input type="hidden"
+                                                       name="specifications[@i].Id"
+                                                       value="@specification.Id" />
+
+                                                <div class="cm-field">
+                                                    <label>LABEL</label>
+                                                    <input type="text"
+                                                           name="specifications[@i].Label"
+                                                           value="@specification.Label"
+                                                           placeholder="e.g. Brand" />
+                                                </div>
+
+                                                <div class="cm-field">
+                                                    <label>VALUE</label>
+                                                    <input type="text"
+                                                           name="specifications[@i].Value"
+                                                           value="@specification.Value"
+                                                           placeholder="e.g. Pearl" />
+                                                </div>
+
+                                                <button type="button"
+                                                        class="cm-remove-media-button"
+                                                        onclick="this.closest('.cm-specification-row').remove()">
+                                                    REMOVE
+                                                </button>
+
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="cm-specification-row">
+
+                                            <input type="hidden"
+                                                   name="specifications[0].Id"
+                                                   value="0" />
+
+                                            <div class="cm-field">
+                                                <label>LABEL</label>
+                                                <input type="text"
+                                                       name="specifications[0].Label"
+                                                       placeholder="e.g. Brand" />
+                                            </div>
+
+                                            <div class="cm-field">
+                                                <label>VALUE</label>
+                                                <input type="text"
+                                                       name="specifications[0].Value"
+                                                       placeholder="e.g. Pearl" />
+                                            </div>
+
+                                            <button type="button"
+                                                    class="cm-remove-media-button"
+                                                    onclick="this.closest('.cm-specification-row').remove()">
+                                                REMOVE
+                                            </button>
+
+                                        </div>
+                                    }
+
+                                </div>
+
+                                <button type="button"
+                                        class="cm-category-action"
+                                        id="addEquipmentSpecification">
+                                    + ADD SPECIFICATION
+                                </button>
+
+                            </div>
+
+                            <div class="cm-category-form-actions">
+
+                                <button type="submit" class="cm-save-button">
+                                    SAVE SPECIFICATIONS
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                        <template id="equipmentSpecificationTemplate">
+                            <div class="cm-specification-row">
+
+                                <input type="hidden"
+                                       name="specifications[__index__].Id"
+                                       value="0" />
+
+                                <div class="cm-field">
+                                    <label>LABEL</label>
+                                    <input type="text"
+                                           name="specifications[__index__].Label"
+                                           placeholder="e.g. Brand" />
+                                </div>
+
+                                <div class="cm-field">
+                                    <label>VALUE</label>
+                                    <input type="text"
+                                           name="specifications[__index__].Value"
+                                           placeholder="e.g. Pearl" />
+                                </div>
+
+                                <button type="button"
+                                        class="cm-remove-media-button"
+                                        onclick="this.closest('.cm-specification-row').remove()">
+                                    REMOVE
+                                </button>
+
+                            </div>
+                        </template>
+
+                        <script>
+                                            (() => {
+                                                const addButton = document.getElementById(
+                                                    "addEquipmentSpecification"
+                                                );
+
+                                                const rowsContainer = document.getElementById(
+                                                    "equipmentSpecificationRows"
+                                                );
+
+                                                const template = document.getElementById(
+                                                    "equipmentSpecificationTemplate"
+                                                );
+
+                                                if (!addButton || !rowsContainer || !template) {
+                                                    return;
+                                                }
+
+                                                let nextIndex = @editCategory.EquipmentSpecifications.Count;
+
+                                                addButton.addEventListener("click", () => {
+                                                    const html = template.innerHTML.replace(
+                                                        /__index__/g,
+                                                        nextIndex
+                                                    );
+
+                                                    rowsContainer.insertAdjacentHTML("beforeend", html);
+
+                                                    nextIndex++;
+                                                });
+                                            })();
+                        </script>
+                    }
+
 
 
                         <dialog id="deleteCategoryModal" class="cm-delete-modal">

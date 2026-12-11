@@ -135,6 +135,116 @@ namespace StefansDrumCorner.Web.Controllers
                     });
         }
 
+
+        // =====================================================
+        // SAVE EQUIPMENT SPECIFICATIONS
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSpecifications(
+            int categoryId,
+            List<EquipmentSpecificationInput> specifications)
+        {
+            var category = await _context.ContentCategories
+                .Include(c => c.EquipmentSpecifications)
+                .FirstOrDefaultAsync(c => c.Id == categoryId);
+
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            specifications ??= new List<EquipmentSpecificationInput>();
+
+            // Prevent duplicate specification IDs.
+            var submittedIds = specifications
+                .Where(s => s.Id > 0)
+                .Select(s => s.Id)
+                .ToList();
+
+            if (submittedIds.Distinct().Count() != submittedIds.Count)
+            {
+                return BadRequest("A specification was submitted more than once.");
+            }
+
+            // Only allow updates to specifications belonging to this category.
+            foreach (var input in specifications.Where(s => s.Id > 0))
+            {
+                if (!category.EquipmentSpecifications.Any(s => s.Id == input.Id))
+                {
+                    return BadRequest("Invalid specification ID.");
+                }
+            }
+
+            // Remove existing specifications that were removed from the form.
+            var specificationsToRemove = category.EquipmentSpecifications
+                .Where(s => !submittedIds.Contains(s.Id))
+                .ToList();
+
+            _context.EquipmentSpecifications.RemoveRange(specificationsToRemove);
+
+            // Add new specifications and update existing ones.
+            int displayOrder = 1;
+
+            foreach (var input in specifications)
+            {
+                string label = input.Label.Trim();
+                string value = input.Value.Trim();
+
+                // Ignore completely empty rows.
+                if (string.IsNullOrWhiteSpace(label) &&
+                    string.IsNullOrWhiteSpace(value))
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(label) ||
+                    string.IsNullOrWhiteSpace(value))
+                {
+                    ModelState.AddModelError(
+                        "",
+                        "Both a label and a value are required for each specification.");
+
+                    return BadRequest(ModelState);
+                }
+
+                if (input.Id > 0)
+                {
+                    var existing = category.EquipmentSpecifications
+                        .First(s => s.Id == input.Id);
+
+                    existing.Label = label;
+                    existing.Value = value;
+                    existing.DisplayOrder = displayOrder;
+                    existing.UpdatedAtUtc = DateTime.UtcNow;
+                }
+                else
+                {
+                    category.EquipmentSpecifications.Add(
+                        new EquipmentSpecification
+                        {
+                            Label = label,
+                            Value = value,
+                            DisplayOrder = displayOrder
+                        });
+                }
+
+                displayOrder++;
+            }
+
+            await _context.SaveChangesAsync();
+
+            TempData["CategoryMessage"] = "EQUIPMENT SPECIFICATIONS SAVED";
+
+            return RedirectToAction("Index", "Content", new
+            {
+                categoriesView = true,
+                editCategoryId = categoryId
+            });
+        }
+
+
         // =====================================================
         // EDIT
         // =====================================================
@@ -165,7 +275,7 @@ namespace StefansDrumCorner.Web.Controllers
             bool removeImage = false)
         {
             TempData["CategoryMessage"] = "EDIT ACTION WAS REACHED";
-            TempData["RemoveImageValue"] = $"REMOVE IMAGE VALUE: {removeImage}";
+            
             if (id != updatedCategory.Id)
             {
                 return BadRequest();
@@ -256,21 +366,8 @@ namespace StefansDrumCorner.Web.Controllers
                 {
                     category.Image = null;
                 }
-                Console.WriteLine($"Image removed from category: {category.Image == null}");
-
-                Console.WriteLine($"ImageId before saving: {category.ImageId}");
 
                 await _context.SaveChangesAsync();
-
-                var savedImageId = await _context.ContentCategories
-                    .AsNoTracking()
-                    .Where(c => c.Id == id)
-                    .Select(c => c.ImageId)
-                    .SingleAsync();
-
-                TempData["SavedImageId"] = savedImageId?.ToString() ?? "NULL";
-
-                Console.WriteLine($"ImageId after saving: {savedImageId}");
             }
             catch
             {
@@ -298,6 +395,8 @@ namespace StefansDrumCorner.Web.Controllers
                 editCategoryId = category.Id
             });
         }
+
+
 
         // =====================================================
         // DETAILS

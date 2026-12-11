@@ -23,6 +23,8 @@ namespace StefansDrumCorner.Web.Data
         public DbSet<ContentMedia> ContentMedia { get; set; }
         public DbSet<SectionContentBlock> SectionContentBlocks { get; set; }
 
+        public DbSet<EquipmentSpecification> EquipmentSpecifications { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -74,6 +76,13 @@ namespace StefansDrumCorner.Web.Data
                 .WithMany()
                 .HasForeignKey(b => b.MediaAssetId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // EquipmentSpecification -> ContentCategory
+            builder.Entity<EquipmentSpecification>()
+                .HasOne(s => s.Category)
+                .WithMany(c => c.EquipmentSpecifications)
+                .HasForeignKey(s => s.CategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
 
 
             // Unique slug indexes
