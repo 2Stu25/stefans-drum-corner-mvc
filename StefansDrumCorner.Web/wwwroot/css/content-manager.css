@@ -878,7 +878,7 @@
 .cm-properties-form {
     display: flex;
     flex-direction: column;
-    min-height: 100%;
+    min-height: 0;
 }
 
 .cm-properties-header {
@@ -967,54 +967,77 @@
     margin-bottom: 17px;
 }
 
-    .cm-field:last-child {
+.cm-field:last-child {
+    margin-bottom: 0;
+}
+
+.cm-field label,
+.cm-featured-field label {
+    color: #bbb;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.cm-field input:not([type="file"]),
+.cm-field select,
+.cm-field textarea {
+    width: 100%;
+    min-height: 38px;
+    padding: 9px 11px;
+    border: 1px solid #505050;
+    border-radius: 4px;
+    outline: none;
+    background: #252525;
+    color: #eee;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    box-shadow: none;
+}
+
+.cm-field textarea {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.cm-field input:focus,
+.cm-field select:focus,
+.cm-field textarea:focus {
+    border-color: var(--cm-blue);
+}
+
+.cm-field select {
+    cursor: pointer;
+}
+
+.cm-field select option {
+    background: #252525;
+    color: #eee;
+}
+
+
+/* ---------------------------------------------------------
+   EQUIPMENT SPECIFICATIONS
+   --------------------------------------------------------- */
+
+.cm-specification-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid #4b4b4b;
+    border-radius: 5px;
+    background: #2b2527;
+}
+
+    .cm-specification-row .cm-field {
+        min-width: 0;
         margin-bottom: 0;
     }
 
-    .cm-field label,
-    .cm-featured-field label {
-        color: #bbb;
-        font-size: 9px;
-        font-weight: 600;
-        letter-spacing: 1px;
-    }
-
-    .cm-field input:not([type="file"]),
-    .cm-field select,
-    .cm-field textarea {
-        width: 100%;
-        min-height: 38px;
-        padding: 9px 11px;
-        border: 1px solid #505050;
-        border-radius: 4px;
-        outline: none;
-        background: #252525;
-        color: #eee;
-        font-family: 'Inter', sans-serif;
-        font-size: 12px;
-        box-shadow: none;
-    }
-
-    .cm-field textarea {
-        min-height: 90px;
-        resize: vertical;
-        line-height: 1.6;
-    }
-
-        .cm-field input:focus,
-        .cm-field select:focus,
-        .cm-field textarea:focus {
-            border-color: var(--cm-blue);
-        }
-
-    .cm-field select {
-        cursor: pointer;
-    }
-
-        .cm-field select option {
-            background: #252525;
-            color: #eee;
-        }
 
 
 /* PUBLICATION CONTROLS */
@@ -2317,20 +2340,20 @@
             border-top: 1px solid #4b4b4b;
         }
 
-            .cm-category-bottom-row .cm-featured-field {
+        .cm-category-bottom-row .cm-featured-field {
                 margin: 0;
                 flex: 0 0 auto;
-            }
+        }
 
-            .cm-category-bottom-row .cm-category-form-actions {
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                justify-content: flex-end;
-                gap: 12px;
-                margin: 0;
-                flex: 0 0 auto;
-            }
+        .cm-category-bottom-row .cm-category-form-actions {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            margin: 0;
+            flex: 0 0 auto;
+        }
 
         .cm-category-success-message {
             display: flex;

@@ -49,13 +49,17 @@ namespace StefansDrumCorner.Web.Controllers
             var category = await _context.ContentCategories
                 .Include(c => c.Image)
                 .Include(c => c.SubCategories
-                    .Where(s => s.IsActive))
-                    .ThenInclude(s => s.Image)
+                .Where(s => s.IsActive))
+                .ThenInclude(s => s.Image)
                 .Include(c => c.SubCategories
-                    .Where(s => s.IsActive))
-                    .ThenInclude(s => s.SubCategories
-                        .Where(sub => sub.IsActive))
-                    .ThenInclude(sub => sub.Image)
+                .Where(s => s.IsActive))
+                .ThenInclude(s => s.EquipmentSpecifications
+                .OrderBy(spec => spec.DisplayOrder))
+                .Include(c => c.SubCategories
+                .Where(s => s.IsActive))
+                .ThenInclude(s => s.SubCategories
+                .Where(sub => sub.IsActive))
+                .ThenInclude(sub => sub.Image)
                 .FirstOrDefaultAsync(c =>
                     c.Slug == slug &&
                     c.IsActive);

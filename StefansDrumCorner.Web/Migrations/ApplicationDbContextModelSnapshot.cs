@@ -352,6 +352,41 @@ namespace StefansDrumCorner.Web.Migrations
                     b.ToTable("ContentMedia");
                 });
 
+            modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.EquipmentSpecification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("EquipmentSpecifications");
+                });
+
             modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.MediaAsset", b =>
                 {
                     b.Property<int>("Id")
@@ -531,6 +566,17 @@ namespace StefansDrumCorner.Web.Migrations
                     b.Navigation("MediaAsset");
                 });
 
+            modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.EquipmentSpecification", b =>
+                {
+                    b.HasOne("StefansDrumCorner.Web.Models.Content.ContentCategory", "Category")
+                        .WithMany("EquipmentSpecifications")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.SectionContentBlock", b =>
                 {
                     b.HasOne("StefansDrumCorner.Web.Models.Content.ContentCategory", "Category")
@@ -551,6 +597,8 @@ namespace StefansDrumCorner.Web.Migrations
 
             modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.ContentCategory", b =>
                 {
+                    b.Navigation("EquipmentSpecifications");
+
                     b.Navigation("SectionContentBlocks");
 
                     b.Navigation("SubCategories");
