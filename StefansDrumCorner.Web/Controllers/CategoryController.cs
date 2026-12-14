@@ -38,6 +38,14 @@ namespace StefansDrumCorner.Web.Controllers
             return await LoadCategory("gear-room");
         }
 
+        // Dedicated Drum Kit URL:
+        // /GearRoom/DrumKit
+        [HttpGet("/GearRoom/DrumKit")]
+        public async Task<IActionResult> DrumKit()
+        {
+            return await LoadCategory("drum-kit");
+        }
+
 
         private async Task<IActionResult> LoadCategory(string slug)
         {
@@ -48,18 +56,26 @@ namespace StefansDrumCorner.Web.Controllers
 
             var category = await _context.ContentCategories
                 .Include(c => c.Image)
+
+                // Specifications belonging to the category itself
+                .Include(c => c.EquipmentSpecifications
+                    .OrderBy(spec => spec.DisplayOrder))
+
                 .Include(c => c.SubCategories
-                .Where(s => s.IsActive))
+                    .Where(s => s.IsActive))
                 .ThenInclude(s => s.Image)
+
                 .Include(c => c.SubCategories
-                .Where(s => s.IsActive))
+                    .Where(s => s.IsActive))
                 .ThenInclude(s => s.EquipmentSpecifications
-                .OrderBy(spec => spec.DisplayOrder))
+                    .OrderBy(spec => spec.DisplayOrder))
+
                 .Include(c => c.SubCategories
-                .Where(s => s.IsActive))
+                    .Where(s => s.IsActive))
                 .ThenInclude(s => s.SubCategories
-                .Where(sub => sub.IsActive))
+                    .Where(sub => sub.IsActive))
                 .ThenInclude(sub => sub.Image)
+
                 .FirstOrDefaultAsync(c =>
                     c.Slug == slug &&
                     c.IsActive);
@@ -87,6 +103,14 @@ namespace StefansDrumCorner.Web.Controllers
                 StringComparison.OrdinalIgnoreCase))
             {
                 return View("~/Views/Videos/Index.cshtml", category);
+            }
+
+            if (string.Equals(
+                category.Slug,
+                "drum-kit",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return View("~/Views/GearRoom/DrumKit.cshtml", category);
             }
 
             if (string.Equals(

@@ -71,7 +71,7 @@ namespace StefansDrumCorner.Web.Controllers
             // Load the selected category for editing.
             ContentCategory? categoryToEdit = null;
 
-            int? categoryToEditId = editCategoryId ?? categoryId;
+            int? categoryToEditId = editCategoryId;
 
             if (categoryToEditId.HasValue)
             {
@@ -729,6 +729,44 @@ namespace StefansDrumCorner.Web.Controllers
 
 
         // =====================================================
+        // SAVE MEDIA CAPTION
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveMediaCaption(
+            int contentItemId,
+            int mediaId,
+            string? caption)
+        {
+            // Find the attachment and verify that it belongs to this content item.
+            var attachment = await _context.ContentMedia
+                .FirstOrDefaultAsync(cm =>
+                    cm.Id == mediaId &&
+                    cm.ContentItemId == contentItemId);
+
+            if (attachment == null)
+            {
+                return NotFound();
+            }
+
+            // Save the optional caption.
+            attachment.Caption = string.IsNullOrWhiteSpace(caption)
+                ? null
+                : caption.Trim();
+
+            await _context.SaveChangesAsync();
+
+            TempData["MediaCaptionMessage"] = "Caption saved successfully.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { selectedId = contentItemId });
+        }
+
+
+
+        // =====================================================
         // REPLACE MEDIA
         // =====================================================
 
@@ -1011,7 +1049,7 @@ namespace StefansDrumCorner.Web.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Title,Description,CategoryId,ContentType,Status,DisplayOrder,IsFeatured")]
+            [Bind("Title,Description,CategoryId,Status,DisplayOrder,IsFeatured")]
             ContentItem contentItem,
             List<IFormFile>? mediaFiles)
         {

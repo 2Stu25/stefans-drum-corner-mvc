@@ -142,8 +142,10 @@
         
         @foreach (var gearCategory in gearSections)
         {
-            <a href="#gear-section-@gearCategory.Id"
-               class="gear-room-collection-card">
+                <a href="@(gearCategory.Slug == "drum-kit"
+                               ? "/GearRoom/DrumKit"
+                               : $"#gear-section-{gearCategory.Id}")"
+                   class="gear-room-collection-card">
 
                 <span class="gear-room-card-number">
                     @gearCategory.DisplayOrder.ToString("00")
@@ -245,6 +247,12 @@
             }
 
         </div>
+            <div class="gear-room-section-link">
+                <a href="/GearRoom/DrumKit" class="gear-room-hero-link">
+                    EXPLORE THE DRUM KIT
+                    <span>→</span>
+                </a>
+            </div>
 
         </div>
 

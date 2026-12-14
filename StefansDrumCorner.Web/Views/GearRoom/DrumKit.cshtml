@@ -1,0 +1,460 @@
+﻿@using StefansDrumCorner.Web.Models.Content
+@model ContentCategory
+
+@{
+    ViewData["Title"] = Model.Name;
+
+    var heroImage = Model.Image;
+
+    var contentItems = ViewBag.ContentItems as List<ContentItem>
+        ?? new List<ContentItem>();
+
+    var galleryImages = contentItems
+        .SelectMany(item => item.ContentMedia)
+        .Where(media =>
+            media.Role == MediaRole.GalleryImage &&
+            media.MediaAsset != null &&
+            media.MediaAsset.MediaType == MediaType.Image &&
+            !string.IsNullOrWhiteSpace(media.MediaAsset.StorageKey))
+        .OrderBy(media => media.DisplayOrder)
+        .ToList();
+}
+
+<div class="gear-room-page">
+
+    <!-- HERO -->
+
+    <header class="gear-room-hero">
+
+        <div class="gear-room-hero-content">
+
+            <div class="gear-room-kicker">
+                01 / THE FOUNDATION
+            </div>
+
+            <h1>THE DRUM KIT</h1>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+            {
+                <h2>@Model.Subtitle</h2>
+            }
+            else
+            {
+                <h2>The instrument behind the sound</h2>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="gear-room-hero-description">
+                    @Model.Description
+                </p>
+            }
+
+            <a href="#drum-kit-details" class="gear-room-hero-link">
+                EXPLORE THE DRUM KIT
+                <span>↓</span>
+            </a>
+
+        </div>
+
+        <div class="gear-room-hero-image">
+
+            @if (heroImage != null &&
+                 !string.IsNullOrWhiteSpace(heroImage.StorageKey))
+            {
+                <img src="@Url.Content("~/" + heroImage.StorageKey.TrimStart('/'))"
+                     alt="@(heroImage.AltText ?? Model.Name)"
+                     onerror="this.style.display='none'" />
+            }
+            else
+            {
+                <div class="gear-room-image-placeholder">
+                    <span>THE DRUM KIT</span>
+                    <span>IMAGE PLACEHOLDER</span>
+                </div>
+            }
+
+            <div class="gear-room-image-caption">
+                THE FOUNDATION / 01
+            </div>
+
+        </div>
+
+    </header>
+
+   
+
+<!-- 01 / A KIT WITH A STORY -->
+
+<section class="drum-kit-story" id="drum-kit-details">
+
+    <div class="gear-room-section-heading">
+        <div>
+            <span class="gear-room-eyebrow">01 / THE HISTORY</span>
+            <h2>A KIT WITH A STORY</h2>
+        </div>
+    </div>
+
+    <div class="drum-kit-story-layout">
+
+        <div class="drum-kit-story-content">
+
+            <p class="drum-kit-story-intro">
+                Some drum kits are simply instruments. Others come with a story.
+            </p>
+
+            <p>
+                My Tama kit was specially ordered by Tama's Swedish
+                wholesalers in Kungälv, just outside Gothenburg, for
+                the 2001 Sabian Drum Festival.
+            </p>
+
+            <p>
+                The festival brought together three very different
+                personalities and approaches to drumming: Dom Famularo,
+                Terry Bozzio and Mike Portnoy. It was quite something
+                to have them all gathered at the same event. I was
+                there in the audience myself, and it remains a
+                memorable experience.
+            </p>
+
+            <p>
+                At the end of the festival, the kit was announced for
+                sale at what was quite a high asking price. I eventually
+                bought it from a fellow drummer in Malmö who also
+                worked in the wholesale business.
+            </p>
+
+            <p>
+                What started out as a specially ordered festival kit
+                became my own instrument, and it has been part of my
+                drumming life for many years. The configuration has
+                evolved over time, but the kit still carries a little
+                piece of drumming history with it.
+            </p>
+
+            <p>
+                One interesting detail in the original order was the
+                bass drum size. Mike Portnoy's original specifications
+                called for 24" bass drums, whereas this kit was ordered
+                with 22" bass drums.
+            </p>
+
+        </div>
+
+        <aside class="drum-kit-story-aside">
+
+            <span class="drum-kit-story-year">2001</span>
+
+            <div class="drum-kit-story-aside-divider"></div>
+
+            <span class="gear-room-eyebrow">THE EVENT</span>
+
+            <h3>SABIAN<br />DRUM FESTIVAL</h3>
+
+            <div class="drum-kit-story-aside-divider"></div>
+
+            <span class="gear-room-eyebrow">FESTIVAL LINEUP</span>
+
+            <ul>
+                <li>Dom Famularo</li>
+                <li>Terry Bozzio</li>
+                <li>Mike Portnoy</li>
+            </ul>
+
+            <div class="drum-kit-story-aside-divider"></div>
+
+            <span class="gear-room-eyebrow">KIT BASS DRUMS</span>
+            <strong class="drum-kit-story-size">22"</strong>
+
+        </aside>
+
+    </div>
+
+
+</section>
+
+
+    <!-- 02 / UP CLOSE -->
+
+    <section class="drum-kit-gallery" id="drum-kit-gallery">
+
+        <div class="gear-room-section-heading">
+            <div>
+                <span class="gear-room-eyebrow">02 / THE DETAILS</span>
+                <h2>UP CLOSE</h2>
+            </div>
+
+            <span class="gear-room-section-index">
+                @galleryImages.Count IMAGES
+            </span>
+        </div>
+
+        @if (galleryImages.Any())
+
+        {
+            <div class="drum-kit-gallery-grid">
+
+                @*Gallery Loop*@
+
+                
+                @foreach (var media in galleryImages)
+                {
+                    var asset = media.MediaAsset;
+                    var imageUrl = Url.Content("~/" + asset.StorageKey.TrimStart('/'));
+
+                    <button type="button"
+                            class="drum-kit-gallery-item"
+                            data-image="@imageUrl"
+                            data-caption="@media.Caption"
+                            data-alt="@(asset.AltText ?? asset.OriginalFileName)"
+                            aria-label="View @(media.Caption ?? asset.OriginalFileName)">
+
+                        <img src="@imageUrl"
+                             alt="@(asset.AltText ?? asset.OriginalFileName)"
+                             loading="lazy" />
+
+                        @if (!string.IsNullOrWhiteSpace(media.Caption))
+                        {
+                            <span class="drum-kit-gallery-caption">
+                                @media.Caption
+                            </span>
+                        }
+
+                        <span class="drum-kit-gallery-item-icon">+</span>
+
+                    </button>
+                }
+
+
+            </div>
+        }
+        else
+        {
+            <p class="drum-kit-gallery-empty">
+                PHOTOGRAPHS WILL BE ADDED HERE.
+            </p>
+        }
+
+    </section>
+
+    <!-- IMAGE MODAL -->
+
+    <div class="drum-kit-image-modal"
+         id="drumKitImageModal"
+         aria-hidden="true">
+
+        <button type="button"
+                class="drum-kit-modal-close"
+                aria-label="Close image">
+            &times;
+        </button>
+
+        <div class="drum-kit-modal-content">
+
+            <img id="drumKitModalImage" src="" alt="" />
+
+            <p id="drumKitModalCaption"></p>
+
+        </div>
+
+    </div>
+
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const modal = document.getElementById("drumKitImageModal");
+            const modalImage = document.getElementById("drumKitModalImage");
+            const modalCaption = document.getElementById("drumKitModalCaption");
+            const closeButton = modal.querySelector(".drum-kit-modal-close");
+
+            function openImage(button) {
+                modalImage.src = button.dataset.image;
+                modalImage.alt = button.dataset.alt || "";
+                modalCaption.textContent = button.dataset.caption || "";
+
+                modal.classList.add("is-open");
+                modal.setAttribute("aria-hidden", "false");
+                document.body.style.overflow = "hidden";
+            }
+
+            function closeImage() {
+                modal.classList.remove("is-open");
+                modal.setAttribute("aria-hidden", "true");
+                document.body.style.overflow = "";
+
+                modalImage.src = "";
+            }
+
+            document.querySelectorAll(".drum-kit-gallery-item")
+                .forEach(function(button) {
+                    button.addEventListener("click", function() {
+                        openImage(button);
+                    });
+                });
+
+            closeButton.addEventListener("click", closeImage);
+
+            modal.addEventListener("click", function(event) {
+                if (event.target === modal) {
+                    closeImage();
+                }
+            });
+
+            document.addEventListener("keydown", function(event) {
+                if (event.key === "Escape" && modal.classList.contains("is-open")) {
+                    closeImage();
+                }
+            });
+        });
+    </script>
+
+
+
+
+<!-- 02 / THE CONFIGURATION -->
+
+<section class="drum-kit-configuration" id="configuration">
+
+    <div class="gear-room-section-heading">
+        <div>
+            <span class="gear-room-eyebrow">02 / THE SETUP</span>
+            <h2>THE CONFIGURATION</h2>
+        </div>
+    </div>
+
+    <div class="drum-kit-configuration-content">
+
+        <div class="drum-kit-configuration-intro">
+            <h3>One kit. Many possibilities.</h3>
+
+            <p>
+                The configuration of a drum kit is about more than
+                the number and size of its drums. Their placement,
+                spacing and relationship to the player all contribute
+                to how the instrument feels and responds.
+            </p>
+
+            <p>
+                This section will document the physical layout of
+                my Tama kit, including its drums, dimensions and
+                the way the individual components are arranged.
+            </p>
+        </div>
+
+        <div class="drum-kit-configuration-visual">
+            <span class="gear-room-eyebrow">THE SETUP</span>
+            <strong>CONFIGURATION</strong>
+            <span>PHOTOGRAPH / OVERHEAD VIEW</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- 03 / OPEN HANDED. OPEN FOOTED. -->
+
+<section class="drum-kit-playing" id="playing-approach">
+
+    <div class="gear-room-section-heading">
+        <div>
+            <span class="gear-room-eyebrow">03 / THE APPROACH</span>
+            <h2>OPEN HANDED. OPEN FOOTED.</h2>
+        </div>
+    </div>
+
+    <div class="drum-kit-playing-content">
+
+        <p class="drum-kit-playing-intro">
+            A different way of approaching the instrument.
+        </p>
+
+        <p>
+            My playing approach is built around open-handed playing
+            and an open-footed setup. Rather than relying on one
+            fixed arrangement, I use both sides of the kit to develop
+            flexibility, coordination and freedom of movement.
+        </p>
+
+        <p>
+            The setup includes hi-hats on the left side and a
+            left-side bass drum. This arrangement gives me different
+            possibilities for leading, coordinating and moving
+            around the kit.
+        </p>
+
+        <p>
+            This is not simply a question of where the drums and
+            cymbals are positioned. It is also about how the
+            instrument is approached and how the different limbs
+            work together.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- 04 / EQUIPMENT SPECIFICATIONS -->
+
+<section class="drum-kit-specifications" id="specifications">
+
+    <div class="gear-room-section-heading">
+        <div>
+            <span class="gear-room-eyebrow">04 / THE DETAILS</span>
+            <h2>EQUIPMENT SPECIFICATIONS</h2>
+        </div>
+    </div>
+
+    @if (Model.EquipmentSpecifications?.Any() == true)
+    {
+        <div class="gear-room-spec-list">
+
+            @foreach (var specification in Model.EquipmentSpecifications
+                .OrderBy(s => s.DisplayOrder))
+            {
+                <div>
+                    <span>@specification.Label</span>
+                    <strong>@specification.Value</strong>
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <p class="drum-kit-no-specifications">
+            Equipment specifications have not been added yet.
+        </p>
+    }
+
+</section>
+
+
+<!-- 05 / UP CLOSE -->
+
+<section class="drum-kit-gallery" id="gallery">
+
+    <div class="gear-room-section-heading">
+        <div>
+            <span class="gear-room-eyebrow">05 / THE PHOTOGRAPHS</span>
+            <h2>UP CLOSE</h2>
+        </div>
+    </div>
+
+    <p class="drum-kit-gallery-intro">
+        A closer look at the instrument, its finish, individual
+        drums and the details that make this kit my own.
+    </p>
+
+    <div class="drum-kit-gallery-placeholder">
+        <span>DRUM KIT PHOTOGRAPHIC GALLERY</span>
+        <span>IMAGES TO BE ADDED</span>
+    </div>
+
+</section>
+
+</div>
+

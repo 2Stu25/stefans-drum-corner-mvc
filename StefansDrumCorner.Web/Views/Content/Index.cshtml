@@ -1648,29 +1648,225 @@
 
                     }
 
+                    
+                @if (createMode)
+                {
+                    <!-- CREATE CONTENT FORM -->
+
+                    <form asp-controller="Content"
+                          asp-action="Create"
+                          method="post"
+                          enctype="multipart/form-data"
+                          class="cm-properties-form"
+                          id="createContentForm"
+                          autocomplete="off">
+
+                        <input type="hidden"
+                               name="CategoryId"
+                               value="@(newContentItem.CategoryId ?? selectedCategoryId)" />
+
+                        <div class="cm-property-section">
+
+                            <div class="cm-property-section-heading">
+                                CREATE CONTENT
+                            </div>
+
+                            <p class="cm-panel-description">
+                                Create a content item and attach photographs, videos or other media.
+                            </p>
+
+                            <div class="cm-field">
+                                <label for="ContentTitle">TITLE</label>
+
+                                <input type="text"
+                                       id="ContentTitle"
+                                       name="Title"
+                                       value="@newContentItem.Title"
+                                       placeholder="e.g. Tama Starclassic"
+                                       required />
+                            </div>
+
+                            <div class="cm-field">
+                                <label for="ContentDescription">DESCRIPTION</label>
+
+                                <textarea id="ContentDescription"
+                                          name="Description"
+                                          rows="5"
+                                          placeholder="Write an introduction to this collection...">@newContentItem.Description</textarea>
+                            </div>
+
+                            <div class="cm-field">
+                                <label for="ContentStatus">STATUS</label>
+
+                                <select id="ContentStatus" name="Status">
+                                    <option value="Draft"
+                                            selected="@(newContentItem.Status == ContentStatus.Draft)">
+                                        DRAFT
+                                    </option>
+
+                                    <option value="Published"
+                                            selected="@(newContentItem.Status == ContentStatus.Published)">
+                                        PUBLISHED
+                                    </option>
+
+                                    <option value="Archived"
+                                            selected="@(newContentItem.Status == ContentStatus.Archived)">
+                                        ARCHIVED
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="cm-field">
+                                <label for="ContentDisplayOrder">DISPLAY ORDER</label>
+
+                                <input type="number"
+                                       id="ContentDisplayOrder"
+                                       name="DisplayOrder"
+                                       value="@newContentItem.DisplayOrder"
+                                       min="0" />
+                            </div>
+
+                            <div class="cm-featured-field">
+
+                                <label>
+                                    <input type="checkbox"
+                                           name="IsFeatured"
+                                           value="true"
+                                           checked="@newContentItem.IsFeatured" />
+
+                                    <span>FEATURED CONTENT</span>
+                                </label>
+
+                                <input type="hidden"
+                                       name="IsFeatured"
+                                       value="false" />
+
+                            </div>
+
+                        </div>
+
+                    </form>
+                }
+
+                
+                @if (selectedItem != null && !createMode)
+                {
+                    <!-- EDIT CONTENT FORM -->
+
+                    <form asp-controller="Content"
+                          asp-action="Edit"
+                          asp-route-id="@selectedItem.Id"
+                          method="post"
+                          enctype="multipart/form-data"
+                          class="cm-properties-form"
+                          id="editContentForm"
+                          autocomplete="off">
+
+                        <input type="hidden"
+                               name="CategoryId"
+                               value="@selectedItem.CategoryId" />
+
+                        <div class="cm-property-section">
+
+                            <div class="cm-property-section-heading">
+                                EDIT CONTENT
+                            </div>
+
+                            <div class="cm-field">
+                                <label for="EditContentTitle">TITLE</label>
+                                <input type="text"
+                                       id="EditContentTitle"
+                                       name="Title"
+                                       value="@selectedItem.Title"
+                                       required />
+                            </div>
+
+                            <div class="cm-field">
+                                <label for="EditContentDescription">DESCRIPTION</label>
+                                <textarea id="EditContentDescription"
+                                          name="Description"
+                                          rows="5">@selectedItem.Description</textarea>
+                            </div>
+
+                            <div class="cm-field">
+                                <label for="EditContentStatus">STATUS</label>
+                                <select id="EditContentStatus" name="Status">
+                                    <option value="Draft"
+                                            selected="@(selectedItem.Status == ContentStatus.Draft)">
+                                        DRAFT
+                                    </option>
+                                    <option value="Published"
+                                            selected="@(selectedItem.Status == ContentStatus.Published)">
+                                        PUBLISHED
+                                    </option>
+                                    <option value="Archived"
+                                            selected="@(selectedItem.Status == ContentStatus.Archived)">
+                                        ARCHIVED
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="cm-field">
+                                <label for="EditContentDisplayOrder">DISPLAY ORDER</label>
+                                <input type="number"
+                                       id="EditContentDisplayOrder"
+                                       name="DisplayOrder"
+                                       value="@selectedItem.DisplayOrder"
+                                       min="0" />
+                            </div>
+
+                            <div class="cm-featured-field">
+                                <label>
+                                    <input type="checkbox"
+                                           name="IsFeatured"
+                                           value="true"
+                                           checked="@selectedItem.IsFeatured" />
+                                    <span>FEATURED CONTENT</span>
+                                </label>
+
+                                <input type="hidden"
+                                       name="IsFeatured"
+                                       value="false" />
+                            </div>
+
+                        </div>
+
+                    </form>
+                }
+
+
+
 
 
 
         
 
             
-        @if (selectedItem != null || createMode)
-        {
-            <!-- MEDIA -->
-            <section class="cm-media-footer">
+                @if (selectedItem != null || createMode)
+                {
+                <!-- MEDIA -->
+                <section class="cm-media-footer">
 
-                <div class="cm-media-footer-existing">
+                    <div class="cm-media-footer-existing">
 
-                    <div class="cm-media-footer-heading">
-                        MEDIA
-                    </div>
-
-                    @if (TempData["MediaError"] is string mediaError)
-                    {
-                        <div class="cm-validation-summary">
-                            @mediaError
+                        <div class="cm-media-footer-heading">
+                            MEDIA
                         </div>
-                    }
+
+                        @if (TempData["MediaCaptionMessage"] is string captionMessage)
+                        {
+                            <div class="cm-save-confirmation" role="status">
+                                <span class="cm-save-confirmation-icon">✓</span>
+                                @captionMessage
+                            </div>
+                        }
+
+                        @if (TempData["MediaError"] is string mediaError)
+                        {
+                            <div class="cm-validation-summary">
+                                @mediaError
+                            </div>
+                        }
 
                     <!-- EXISTING ATTACHMENTS -->
                     <div class="cm-media-subheading">
@@ -1729,6 +1925,39 @@
                                                  alt="@(media.MediaAsset.AltText ?? media.MediaAsset.OriginalFileName)"
                                                  class="cm-attached-image-preview" />
                                         }
+
+                                        
+                                                @if (media.MediaAsset?.MediaType == MediaType.Image)
+                                                {
+                                                    <form asp-controller="Content"
+                                                          asp-action="SaveMediaCaption"
+                                                          method="post"
+                                                          class="cm-media-caption-form">
+
+                                                        <input type="hidden"
+                                                               name="contentItemId"
+                                                               value="@selectedItem.Id" />
+
+                                                        <input type="hidden"
+                                                               name="mediaId"
+                                                               value="@media.Id" />
+
+                                                        <div class="cm-field">
+                                                            <label for="caption-@media.Id">PHOTO CAPTION</label>
+
+                                                            <textarea id="caption-@media.Id"
+                                                                      name="caption"
+                                                                      rows="2"
+                                                                      placeholder="Write an optional description for this photograph...">@media.Caption</textarea>
+                                                        </div>
+
+                                                        <button type="submit" class="cm-save-button">
+                                                            SAVE CAPTION
+                                                        </button>
+
+                                                    </form>
+                                                }
+
 
                                         <!-- MEDIA ACTIONS -->
                                         <div class="cm-media-actions">
