@@ -187,10 +187,15 @@ namespace StefansDrumCorner.Web.Controllers
             // Add new specifications and update existing ones.
             int displayOrder = 1;
 
-            foreach (var input in specifications)
+            foreach (var input in specifications ?? new List<EquipmentSpecificationInput>())
             {
-                string label = input.Label.Trim();
-                string value = input.Value.Trim();
+                if (input == null)
+                {
+                    continue;
+                }
+
+                string label = input.Label?.Trim() ?? string.Empty;
+                string value = input.Value?.Trim() ?? string.Empty;
 
                 // Ignore completely empty rows.
                 if (string.IsNullOrWhiteSpace(label) &&

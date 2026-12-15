@@ -9,16 +9,7 @@
     var contentItems = ViewBag.ContentItems as List<ContentItem>
         ?? new List<ContentItem>();
 
-    var galleryImages = contentItems
-        .SelectMany(item => item.ContentMedia)
-        .Where(media =>
-            media.Role == MediaRole.GalleryImage &&
-            media.MediaAsset != null &&
-            media.MediaAsset.MediaType == MediaType.Image &&
-            !string.IsNullOrWhiteSpace(media.MediaAsset.StorageKey))
-        .OrderBy(media => media.DisplayOrder)
-        .ToList();
-}
+    }
 
 <div class="gear-room-page">
 
@@ -175,6 +166,7 @@
 </section>
 
 
+    
     <!-- 02 / UP CLOSE -->
 
     <section class="drum-kit-gallery" id="drum-kit-gallery">
@@ -186,57 +178,94 @@
             </div>
 
             <span class="gear-room-section-index">
-                @galleryImages.Count IMAGES
+                @contentItems.Sum(item => item.ContentMedia.Count(media =>
+                    media.Role == MediaRole.GalleryImage &&
+                    media.MediaAsset != null &&
+                    media.MediaAsset.MediaType == MediaType.Image &&
+                    !string.IsNullOrWhiteSpace(media.MediaAsset.StorageKey)))
+                IMAGES
             </span>
         </div>
 
-        @if (galleryImages.Any())
-
+        @if (contentItems.Any())
         {
-            <div class="drum-kit-gallery-grid">
+            @foreach (var item in contentItems)
+            {
+                var itemImages = item.ContentMedia
+                    .Where(media =>
+                        media.Role == MediaRole.GalleryImage &&
+                        media.MediaAsset != null &&
+                        media.MediaAsset.MediaType == MediaType.Image &&
+                        !string.IsNullOrWhiteSpace(media.MediaAsset.StorageKey))
+                    .OrderBy(media => media.DisplayOrder)
+                    .ToList();
 
-                @*Gallery Loop*@
+                <div class="drum-kit-gallery-collection">
 
-                
-                @foreach (var media in galleryImages)
-                {
-                    var asset = media.MediaAsset;
-                    var imageUrl = Url.Content("~/" + asset.StorageKey.TrimStart('/'));
+                    <div class="drum-kit-gallery-collection-heading">
 
-                    <button type="button"
-                            class="drum-kit-gallery-item"
-                            data-image="@imageUrl"
-                            data-caption="@media.Caption"
-                            data-alt="@(asset.AltText ?? asset.OriginalFileName)"
-                            aria-label="View @(media.Caption ?? asset.OriginalFileName)">
+                        <h3>@item.Title</h3>
 
-                        <img src="@imageUrl"
-                             alt="@(asset.AltText ?? asset.OriginalFileName)"
-                             loading="lazy" />
-
-                        @if (!string.IsNullOrWhiteSpace(media.Caption))
+                        @if (!string.IsNullOrWhiteSpace(item.Description))
                         {
-                            <span class="drum-kit-gallery-caption">
-                                @media.Caption
-                            </span>
+                            <p>@item.Description</p>
                         }
 
-                        <span class="drum-kit-gallery-item-icon">+</span>
+                    </div>
 
-                    </button>
-                }
+                    @if (itemImages.Any())
+                    {
+                        <div class="drum-kit-gallery-grid">
 
+                            @foreach (var media in itemImages)
+                            {
+                                var asset = media.MediaAsset;
+                                var imageUrl = Url.Content("~/" + asset.StorageKey.TrimStart('/'));
 
-            </div>
+                                <button type="button"
+                                        class="drum-kit-gallery-item"
+                                        data-image="@imageUrl"
+                                        data-caption="@media.Caption"
+                                        data-alt="@(asset.AltText ?? asset.OriginalFileName)"
+                                        aria-label="View @(media.Caption ?? asset.OriginalFileName)">
+
+                                    <img src="@imageUrl"
+                                         alt="@(asset.AltText ?? asset.OriginalFileName)"
+                                         loading="lazy" />
+
+                                    @if (!string.IsNullOrWhiteSpace(media.Caption))
+                                    {
+                                        <span class="drum-kit-gallery-caption">
+                                            @media.Caption
+                                        </span>
+                                    }
+
+                                    <span class="drum-kit-gallery-item-icon">+</span>
+
+                                </button>
+                            }
+
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="drum-kit-gallery-empty">
+                            PHOTOGRAPHS WILL BE ADDED HERE.
+                        </p>
+                    }
+
+                </div>
+            }
         }
         else
         {
             <p class="drum-kit-gallery-empty">
-                PHOTOGRAPHS WILL BE ADDED HERE.
+                NO CONTENT COLLECTIONS HAVE BEEN PUBLISHED YET.
             </p>
         }
 
     </section>
+
 
     <!-- IMAGE MODAL -->
 
@@ -433,28 +462,7 @@
 </section>
 
 
-<!-- 05 / UP CLOSE -->
 
-<section class="drum-kit-gallery" id="gallery">
-
-    <div class="gear-room-section-heading">
-        <div>
-            <span class="gear-room-eyebrow">05 / THE PHOTOGRAPHS</span>
-            <h2>UP CLOSE</h2>
-        </div>
-    </div>
-
-    <p class="drum-kit-gallery-intro">
-        A closer look at the instrument, its finish, individual
-        drums and the details that make this kit my own.
-    </p>
-
-    <div class="drum-kit-gallery-placeholder">
-        <span>DRUM KIT PHOTOGRAPHIC GALLERY</span>
-        <span>IMAGES TO BE ADDED</span>
-    </div>
-
-</section>
 
 </div>
 

@@ -1320,6 +1320,67 @@ namespace StefansDrumCorner.Web.Controllers
             });
         }
 
+        // =====================================================
+        // UPDATE MEDIA ORDER
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateMediaOrder(
+            int contentItemId,
+            List<int> mediaIds)
+        {
+            var contentItem = await _context.ContentItems
+                .Include(c => c.ContentMedia)
+                .FirstOrDefaultAsync(c => c.Id == contentItemId);
+
+            if (contentItem == null)
+            {
+                return NotFound();
+            }
+
+            var attachments = contentItem.ContentMedia.ToList();
+
+            // Make sure the submitted list contains every attachment
+            // exactly once and does not contain unrelated media IDs.
+            if (mediaIds == null ||
+                mediaIds.Count != attachments.Count ||
+                mediaIds.Distinct().Count() != attachments.Count ||
+                mediaIds.Any(id => attachments.All(cm => cm.Id != id)))
+            {
+                return BadRequest("The submitted attachment order is invalid.");
+            }
+
+            // Keep a separate order sequence for each media role.
+            var nextOrderByRole = new Dictionary<MediaRole, int>();
+
+            foreach (var mediaId in mediaIds)
+            {
+                var attachment = attachments.First(cm => cm.Id == mediaId);
+
+                if (!nextOrderByRole.TryGetValue(
+                    attachment.Role,
+                    out int displayOrder))
+                {
+                    displayOrder = 0;
+                }
+
+                attachment.DisplayOrder = displayOrder;
+
+                nextOrderByRole[attachment.Role] = displayOrder + 1;
+            }
+
+            contentItem.UpdatedAtUtc = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["MediaOrderMessage"] = "PHOTO ORDER SAVED SUCCESSFULLY.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { selectedId = contentItemId });
+        }
+
 
         private string GenerateSlug(string title)
         {

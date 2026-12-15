@@ -1807,7 +1807,7 @@
                             </div>
 
                             <div class="cm-field">
-                                <label for="EditContentDisplayOrder">DISPLAY ORDER</label>
+                                <label for="EditContentDisplayOrder">COLLECTION ORDER</label>
                                 <input type="number"
                                        id="EditContentDisplayOrder"
                                        name="DisplayOrder"
@@ -1827,6 +1827,13 @@
                                 <input type="hidden"
                                        name="IsFeatured"
                                        value="false" />
+                            </div>
+
+                            <!-- SAVE CONTENT DETAILS -->
+                            <div class="cm-content-save-row">
+                                <button type="submit" class="cm-save-button">
+                                    SAVE CONTENT DETAILS
+                                </button>
                             </div>
 
                         </div>
@@ -1868,71 +1875,96 @@
                             </div>
                         }
 
-                    <!-- EXISTING ATTACHMENTS -->
-                    <div class="cm-media-subheading">
-                        ATTACHED FILES
-                    </div>
+                    
+                            <!-- EXISTING ATTACHMENTS -->
+                            <div class="cm-media-subheading">
+                                ATTACHED FILES
+                            </div>
 
-                    @if (selectedItem != null &&
-                         selectedItem.ContentMedia != null &&
-                         selectedItem.ContentMedia.Any())
-                    {
-                        <div class="cm-media-footer-list">
-
-                            @foreach (var media in selectedItem.ContentMedia)
+                            @if (selectedItem != null &&
+                                 selectedItem.ContentMedia != null &&
+                                 selectedItem.ContentMedia.Any())
                             {
-                                var replacementAccept = media.MediaAsset?.MediaType switch
-                                {
-                                    MediaType.Video => ".mp4,.webm,.mov",
-                                    MediaType.Image => ".jpg,.jpeg,.png,.webp",
-                                    MediaType.Document => ".pdf",
-                                    MediaType.Audio => ".mp3,.wav",
-                                    _ => ""
-                                };
+                                <div class="cm-media-footer-list" id="sortableMediaList">
 
-                                <details class="cm-media-accordion"
-                                         name="attachedMedia">
+                                    @{
+                                        var mediaPosition = 0;
+                                    }
 
-                                    <summary class="cm-media-accordion-summary">
+                                    @foreach (var media in selectedItem.ContentMedia
+                                        .OrderBy(m => m.Role)
+                                        .ThenBy(m => m.DisplayOrder))
+                                    {
+                                        mediaPosition++;
 
-                                        <span class="cm-media-role">
-                                            @media.Role
-                                        </span>
-
-                                        <span class="cm-media-filename">
-                                            @media.MediaAsset?.OriginalFileName
-                                        </span>
-
-                                        <span class="cm-media-details">
-                                            @media.MediaAsset?.MediaType
-
-                                            @if (media.MediaAsset != null)
-                                            {
-                                                <text> · @((media.MediaAsset.FileSizeBytes / 1024.0).ToString("N0")) KB</text>
-                                            }
-                                        </span>
-
-                                        <span class="cm-media-expand-icon"></span>
-
-                                    </summary>
-
-                                    <div class="cm-media-accordion-content">
-
-                                        @if (media.MediaAsset?.MediaType == MediaType.Image &&
-                                             !string.IsNullOrWhiteSpace(media.MediaAsset.StorageKey))
+                                        var replacementAccept = media.MediaAsset?.MediaType switch
                                         {
-                                            <img src="@Url.Content("~/" + media.MediaAsset.StorageKey)"
-                                                 alt="@(media.MediaAsset.AltText ?? media.MediaAsset.OriginalFileName)"
-                                                 class="cm-attached-image-preview" />
-                                        }
+                                            MediaType.Video => ".mp4,.webm,.mov",
+                                            MediaType.Image => ".jpg,.jpeg,.png,.webp",
+                                            MediaType.Document => ".pdf",
+                                            MediaType.Audio => ".mp3,.wav",
+                                            _ => ""
+                                        };
 
-                                        
+                                        <details class="cm-media-accordion"
+                                                 name="attachedMedia"
+                                                 data-media-id="@media.Id"
+                                                 data-media-role="@media.Role">
+
+                                            <summary class="cm-media-accordion-summary">
+
+                                                <span class="cm-media-drag-handle"
+                                                      draggable="true"
+                                                      title="Drag to change position"
+                                                      aria-label="Drag to change position">
+                                                    <span class="cm-media-drag-grip">⠿</span>
+                                                </span>
+
+                                                <span class="cm-media-position">
+                                                    @mediaPosition
+                                                </span>
+
+                                                <span class="cm-media-filename">
+                                                    @media.MediaAsset?.OriginalFileName
+                                                </span>
+
+                                                <span class="cm-media-details">
+                                                    @media.MediaAsset?.MediaType.ToString().ToUpperInvariant()
+
+                                                    @if (media.MediaAsset != null)
+                                                    {
+                                                        <text> · @((media.MediaAsset.FileSizeBytes / 1024.0).ToString("N0")) KB</text>
+                                                    }
+                                                </span>
+
+                                                <span class="cm-media-expand-icon"></span>
+
+                                            </summary>
+
+                                            
+                                            <div class="cm-media-accordion-content">
+
+                                                <div class="cm-media-edit-row">
+
+                                                <!-- PHOTO THUMBNAIL -->
+                                                @if (media.MediaAsset?.MediaType == MediaType.Image &&
+                                                     !string.IsNullOrWhiteSpace(media.MediaAsset.StorageKey))
+                                                {
+                                                    <div class="cm-media-image-preview">
+                                                        <img src="@Url.Content("~/" + media.MediaAsset.StorageKey.TrimStart('/'))"
+                                                             alt="@(media.MediaAsset.AltText ?? media.MediaAsset.OriginalFileName)"
+                                                             class="cm-attached-image-preview" />
+                                                    </div>
+                                                }
+
+                                                <!-- PHOTO CAPTION -->
                                                 @if (media.MediaAsset?.MediaType == MediaType.Image)
                                                 {
-                                                    <form asp-controller="Content"
-                                                          asp-action="SaveMediaCaption"
-                                                          method="post"
-                                                          class="cm-media-caption-form">
+                                                        <form asp-controller="Content"
+                                                              asp-action="SaveMediaCaption"
+                                                              method="post"
+                                                              id="captionForm-@media.Id"
+                                                              class="cm-media-caption-form">
 
                                                         <input type="hidden"
                                                                name="contentItemId"
@@ -1951,98 +1983,128 @@
                                                                       placeholder="Write an optional description for this photograph...">@media.Caption</textarea>
                                                         </div>
 
-                                                        <button type="submit" class="cm-save-button">
-                                                            SAVE CAPTION
-                                                        </button>
+                                                       
 
                                                     </form>
                                                 }
 
+                                                <!-- MEDIA ACTIONS -->
+                                                <div class="cm-media-actions">
 
-                                        <!-- MEDIA ACTIONS -->
-                                        <div class="cm-media-actions">
+                                                    @if (TempData.Peek("ReplacedMediaId")?.ToString() == media.Id.ToString() &&
+                                                         TempData["MediaSuccessMessage"] is string mediaSuccessMessage)
+                                                    {
+                                                        <span class="cm-media-replaced-message" role="status">
+                                                            ✓ @mediaSuccessMessage
+                                                        </span>
+                                                    }
 
-                                            <!-- REPLACEMENT CONFIRMATION -->
-                                            @if (TempData.Peek("ReplacedMediaId")?.ToString() == media.Id.ToString() &&
-                                                 TempData["MediaSuccessMessage"] is string mediaSuccessMessage)
-                                            {
-                                                <span class="cm-media-replaced-message" role="status">
-                                                    ✓ @mediaSuccessMessage
-                                                </span>
-                                            }
+                                                    <!-- REPLACE MEDIA -->
+                                                    <form asp-controller="Content"
+                                                          asp-action="ReplaceMedia"
+                                                          method="post"
+                                                          enctype="multipart/form-data"
+                                                          class="cm-replace-media-form">
 
-                                            <!-- REPLACE MEDIA -->
-                                            <form asp-controller="Content"
-                                                  asp-action="ReplaceMedia"
-                                                  method="post"
-                                                  enctype="multipart/form-data"
-                                                  class="cm-replace-media-form">
+                                                        <input type="hidden" name="contentItemId" value="@selectedItem.Id" />
+                                                        <input type="hidden" name="mediaId" value="@media.Id" />
 
-                                                <input type="hidden" name="contentItemId" value="@selectedItem.Id" />
-                                                <input type="hidden" name="mediaId" value="@media.Id" />
+                                                        <input type="file"
+                                                               name="replacementFile"
+                                                               accept="@replacementAccept"
+                                                               required
+                                                               style="display:none;"
+                                                               onchange="if (this.files.length) this.form.requestSubmit();" />
 
-                                                <input type="file"
-                                                       name="replacementFile"
-                                                       accept="@replacementAccept"
-                                                       required
-                                                       style="display:none;"
-                                                       onchange="if (this.files.length) this.form.requestSubmit();" />
+                                                        <button type="button"
+                                                                class="cm-save-button"
+                                                                onclick="this.form.querySelector('input[type=file]').click();">
+                                                            REPLACE
+                                                        </button>
+                                                    </form>
 
-                                                <button type="button"
-                                                        class="cm-save-button"
-                                                        onclick="this.form.querySelector('input[type=file]').click();">
-                                                    REPLACE
-                                                </button>
-                                            </form>
+                                                    <!-- REMOVE MEDIA -->
+                                                    <form asp-controller="Content"
+                                                          asp-action="RemoveMedia"
+                                                          method="post"
+                                                          class="cm-remove-media-form">
 
-                                            <!-- REMOVE MEDIA -->
-                                            <form asp-controller="Content"
-                                                  asp-action="RemoveMedia"
-                                                  method="post"
-                                                  class="cm-remove-media-form">
+                                                        <input type="hidden" name="contentItemId" value="@selectedItem.Id" />
+                                                        <input type="hidden" name="mediaId" value="@media.Id" />
 
-                                                <input type="hidden" name="contentItemId" value="@selectedItem.Id" />
-                                                <input type="hidden" name="mediaId" value="@media.Id" />
+                                                        <details class="cm-remove-confirm">
+                                                            <summary class="cm-remove-media-button">REMOVE</summary>
 
-                                                <details class="cm-remove-confirm">
-                                                    <summary class="cm-remove-media-button">REMOVE</summary>
+                                                            <div class="cm-remove-confirm-panel">
+                                                                <span>Remove this attachment?</span>
 
-                                                    <div class="cm-remove-confirm-panel">
-                                                        <span>Remove this attachment?</span>
+                                                                <div class="cm-remove-confirm-actions">
+                                                                    <button type="button"
+                                                                            class="cm-remove-cancel"
+                                                                            onclick="this.closest('details').open = false">
+                                                                        CANCEL
+                                                                    </button>
 
-                                                        <div class="cm-remove-confirm-actions">
-                                                            <button type="button"
-                                                                    class="cm-remove-cancel"
-                                                                    onclick="this.closest('details').open = false">
-                                                                CANCEL
+                                                                    <button type="submit" class="cm-remove-confirm-button">
+                                                                        CONFIRM REMOVE
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </details>
+                                                    </form>
+
+                                                
+
+
+                                                        <!-- SAVE CAPTION -->
+                                                        @if (media.MediaAsset?.MediaType == MediaType.Image)
+                                                        {
+                                                            <button type="submit"
+                                                                    form="captionForm-@media.Id"
+                                                                    class="cm-save-button cm-save-caption-button">
+                                                                SAVE CAPTION
                                                             </button>
+                                                        }
 
-                                                            <button type="submit" class="cm-remove-confirm-button">
-                                                                CONFIRM REMOVE
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </details>
-                                            </form>
+                                                    </div> <!-- cm-media-actions -->
 
-                                        </div>
+                                                </div> <!-- cm-media-edit-row -->
 
-                                    </div>
+                                            </div>
 
-                                </details>
+                                    </details>
+                                    }
+
+                                </div>
+
+
+                               
+
+                                <!-- SAVE PHOTO ORDER -->
+                                <form asp-controller="Content"
+                                      asp-action="UpdateMediaOrder"
+                                      method="post"
+                                      id="saveMediaOrderForm"
+                                      class="cm-save-media-order-form">
+
+                                    <input type="hidden"
+                                           name="contentItemId"
+                                           value="@selectedItem.Id" />
+
+                                    <div id="mediaOrderInputs"></div>
+
+                                    <button type="submit" class="cm-save-button">
+                                        SAVE PHOTO ORDER
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <div class="cm-no-media">
+                                    No media attached yet.
+                                </div>
                             }
 
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="cm-no-media">
-                            No media attached yet.
-                        </div>
-                    }
-
-                    
-                        
                         <!-- ADD MEDIA -->
                         <div class="cm-media-subheading">
                             ADD FILES
@@ -2120,11 +2182,14 @@
                                     </a>
                                 }
 
-                                <button type="submit"
-                                        form="@(createMode ? "createContentForm" : "editContentForm")"
-                                        class="cm-save-button">
-                                    @(createMode ? "CREATE CONTENT" : "SAVE CHANGES")
-                                </button>
+                                    @if (createMode)
+                                    {
+                                        <button type="submit"
+                                                form="createContentForm"
+                                                class="cm-save-button">
+                                            CREATE CONTENT
+                                        </button>
+                                    }
 
                             </div>
 
@@ -2878,6 +2943,137 @@
                                         });
 
                                     });
+                </script>
+
+                <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const list = document.getElementById("sortableMediaList");
+            const saveForm = document.getElementById("saveMediaOrderForm");
+            const orderInputs = document.getElementById("mediaOrderInputs");
+
+            if (!list || !saveForm || !orderInputs) {
+                return;
+            }
+
+            let draggedItem = null;
+
+            function updatePositions() {
+                const items = Array.from(
+                    list.querySelectorAll(".cm-media-accordion")
+                );
+
+                items.forEach(function (item, index) {
+                    const position = item.querySelector(".cm-media-position");
+
+                    if (position) {
+                        position.textContent = index + 1;
+                    }
+                });
+            }
+
+            function prepareOrderInputs() {
+                orderInputs.replaceChildren();
+
+                const items = Array.from(
+                    list.querySelectorAll(".cm-media-accordion")
+                );
+
+                items.forEach(function (item) {
+                    const input = document.createElement("input");
+
+                    input.type = "hidden";
+                    input.name = "mediaIds";
+                    input.value = item.dataset.mediaId;
+
+                    orderInputs.appendChild(input);
+                });
+            }
+
+            list.addEventListener("dragstart", function (event) {
+
+                const handle = event.target.closest(".cm-media-drag-handle");
+
+                if (!handle) {
+                    event.preventDefault();
+                    return;
+                }
+
+                draggedItem = handle.closest(".cm-media-accordion");
+
+                if (!draggedItem) {
+                    event.preventDefault();
+                    return;
+                }
+
+                draggedItem.classList.add("is-dragging");
+
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData(
+                    "text/plain",
+                    draggedItem.dataset.mediaId
+                );
+            });
+
+                        list.addEventListener("dragover", function (event) {
+                            if (!draggedItem) return;
+
+                            const target = event.target.closest(".cm-media-accordion");
+
+                            if (!target || target === draggedItem) return;
+
+                            if (target.dataset.mediaRole !== draggedItem.dataset.mediaRole) return;
+
+                            event.preventDefault();
+                            event.dataTransfer.dropEffect = "move";
+
+                            // Remove the previous destination highlight.
+                            list.querySelectorAll(".is-drop-target")
+                                .forEach(function (item) {
+                                    item.classList.remove("is-drop-target");
+                                });
+
+                            // Highlight the current destination.
+                            target.classList.add("is-drop-target");
+
+                            const rect = target.getBoundingClientRect();
+                            const insertAfter = event.clientY > rect.top + rect.height / 2;
+
+                            if (insertAfter) {
+                                target.after(draggedItem);
+                            } else {
+                                target.before(draggedItem);
+                            }
+
+                            updatePositions();
+                        });
+
+                        list.addEventListener("drop", function (event) {
+                            if (!draggedItem) return;
+
+                            event.preventDefault();
+
+                            list.querySelectorAll(".is-drop-target")
+                                .forEach(function (item) {
+                                    item.classList.remove("is-drop-target");
+                                });
+
+                            updatePositions();
+                        });
+
+                        list.addEventListener("dragend", function () {
+                            if (draggedItem) {
+                                draggedItem.classList.remove("is-dragging");
+                            }
+
+                            list.querySelectorAll(".is-drop-target")
+                                .forEach(function (item) {
+                                    item.classList.remove("is-drop-target");
+                                });
+
+                            draggedItem = null;
+                            updatePositions();
+                        });
                 </script>
 
 

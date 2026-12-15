@@ -13,9 +13,33 @@
 
 <div class="gear-room-page">
 
+    
     <!-- HERO -->
 
     <header class="gear-room-hero">
+
+        <!-- BACKGROUND PHOTOGRAPH -->
+
+        <div class="gear-room-hero-image">
+
+            @if (heroImage != null &&
+                 !string.IsNullOrWhiteSpace(heroImage.StorageKey))
+            {
+                <img src="@Url.Content("~/" + heroImage.StorageKey.TrimStart('/'))"
+                     alt=""
+                     onerror="this.style.display='none'" />
+            }
+            else
+            {
+                <div class="gear-room-image-placeholder">
+                    <span>THE EQUIPMENT</span>
+                    <span>IMAGE PLACEHOLDER</span>
+                </div>
+            }
+
+        </div>
+
+        <!-- EDITORIAL TEXT -->
 
         <div class="gear-room-hero-content">
 
@@ -56,30 +80,8 @@
 
         </div>
 
-        <div class="gear-room-hero-image">
-
-            @if (heroImage != null &&
-                 !string.IsNullOrWhiteSpace(heroImage.StorageKey))
-            {
-                <img src="@Url.Content("~/" + heroImage.StorageKey.TrimStart('/'))"
-                     alt="@heroImage.AltText"
-                     onerror="this.style.display='none'" />
-            }
-            else
-            {
-                <div class="gear-room-image-placeholder">
-                    <span>THE EQUIPMENT</span>
-                    <span>IMAGE PLACEHOLDER</span>
-                </div>
-            }
-
-            <div class="gear-room-image-caption">
-                THE EQUIPMENT / 01
-            </div>
-
-        </div>
-
     </header>
+
 
 
    

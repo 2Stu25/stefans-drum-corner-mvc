@@ -906,18 +906,55 @@ body:has(.gear-room-page) {
 }
 
 
-/* HERO */
+
+/* =====================================================
+   GEAR ROOM HERO
+   ===================================================== */
 
 .gear-room-hero {
-    display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    gap: 55px;
+    position: relative;
+    display: flex;
     align-items: center;
+    min-height: 520px;
     margin-bottom: 110px;
+    overflow: hidden;
+    isolation: isolate;
+    background: #18090e;
 }
 
+/* Background photograph */
+
+.gear-room-hero-image {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--gear-panel);
+}
+
+    .gear-room-hero-image::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient( 90deg, rgba(24, 7, 12, 0.48) 0%, rgba(35, 9, 17, 0.38) 32%, rgba(35, 9, 17, 0.18) 52%, rgba(35, 9, 17, 0.04) 75%, transparent 100% );
+    }
+
+    .gear-room-hero-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+/* Editorial text */
+
 .gear-room-hero-content {
-    padding: 35px 0;
+    position: relative;
+    z-index: 1;
+    width: min(620px, 58%);
+    padding: 65px clamp(30px, 5vw, 75px);
+    box-sizing: border-box;
 }
 
 .gear-room-kicker,
@@ -933,25 +970,30 @@ body:has(.gear-room-page) {
 
 .gear-room-hero h1 {
     margin: 22px 0 8px;
+    color: #ffffff;
     font-size: clamp(3rem, 6vw, 5.8rem);
     font-weight: 600;
     line-height: 0.98;
     letter-spacing: -0.045em;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
 }
 
 .gear-room-hero h2 {
     margin: 18px 0 25px;
-    color: var(--gear-muted);
+    color: #e4dadd;
     font-size: clamp(1.15rem, 2vw, 1.65rem);
     font-weight: 400;
 }
 
 .gear-room-hero-description {
-    max-width: 540px;
-    color: var(--gear-muted);
+    max-width: 480px;
+    color: #d6c6ca;
     font-size: 1.02rem;
     line-height: 1.85;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
 }
+
+/* Explore link */
 
 .gear-room-hero-link {
     display: inline-flex;
@@ -960,7 +1002,7 @@ body:has(.gear-room-page) {
     margin-top: 30px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--gear-accent);
-    color: var(--gear-text);
+    color: #ffffff;
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -968,41 +1010,16 @@ body:has(.gear-room-page) {
     transition: color 0.2s ease;
 }
 
-    .gear-room-hero-link:hover {
-        color: var(--gear-accent);
-    }
-
-    .gear-room-hero-link span {
-        color: var(--gear-accent);
-        font-size: 1.1rem;
-    }
-
-.gear-room-hero-image {
-    position: relative;
-    min-height: 400px;
-    aspect-ratio: 16 / 11;
-    overflow: hidden;
-    background: var(--gear-panel);
-    border: 1px solid var(--gear-border);
+.gear-room-hero-link:hover {
+    color: var(--gear-accent);
 }
 
-    .gear-room-hero-image img {
-        width: 100%;
-        height: 100%;
-        min-height: 400px;
-        object-fit: cover;
-        display: block;
-    }
-
-.gear-room-image-caption {
-    position: absolute;
-    right: 20px;
-    bottom: 18px;
-    color: white;
-    font-size: 0.68rem;
-    letter-spacing: 0.15em;
-    text-shadow: 0 1px 5px #000;
+.gear-room-hero-link span {
+    color: var(--gear-accent);
+    font-size: 1.1rem;
 }
+
+/* Image placeholder */
 
 .gear-room-image-placeholder {
     display: flex;
@@ -1010,12 +1027,46 @@ body:has(.gear-room-page) {
     justify-content: center;
     align-items: center;
     gap: 12px;
-    min-height: 400px;
+    width: 100%;
+    height: 100%;
     background: linear-gradient(135deg, #302329, #211519);
     color: var(--gear-muted);
     letter-spacing: 0.2em;
     font-size: 0.75rem;
 }
+
+/* Responsive hero */
+
+@media (max-width: 768px) {
+    .gear-room-hero {
+        min-height: 560px;
+        margin-bottom: 75px;
+    }
+
+    .gear-room-hero-image img {
+        object-position: 65% center;
+    }
+
+    .gear-room-hero-image::after {
+        background: linear-gradient( 180deg, rgba(24, 7, 12, 0.82) 0%, rgba(35, 9, 17, 0.62) 48%, rgba(35, 9, 17, 0.18) 100% );
+    }
+
+    .gear-room-hero-content {
+        width: 100%;
+        padding: 55px 28px;
+    }
+}
+
+@media (max-width: 480px) {
+    .gear-room-hero {
+        min-height: 520px;
+    }
+
+    .gear-room-hero-content {
+        padding: 40px 22px;
+    }
+}
+
 
 
 /* SECTION HEADINGS */
@@ -1444,22 +1495,10 @@ body:has(.gear-room-page) {
         line-height: 1.7;
     }
 
-/* DRUM KIT GALLERY CAPTIONS */
 
-.drum-kit-gallery-caption {
-    display: block;
-    padding: 12px 14px;
-    color: #d6d0d1;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.85rem;
-    line-height: 1.5;
-    text-align: left;
-}
-
-
-/* =========================================
+/* =====================================================
    DRUM KIT GALLERY
-   ========================================= */
+   ===================================================== */
 
 .drum-kit-gallery {
     margin-top: 70px;
@@ -1469,12 +1508,63 @@ body:has(.gear-room-page) {
     border-radius: 6px;
 }
 
+/* Collection panels */
+
+.drum-kit-gallery-collection {
+    counter-increment: gallery-collection;
+    margin-top: 30px;
+    padding: 26px;
+    background: #2b1d22;
+    border: 1px solid #49343a;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+/* Collection headings */
+
+.drum-kit-gallery-collection-heading {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #49343a;
+}
+
+.drum-kit-gallery-collection-heading::before {
+    display: block;
+    margin-bottom: 9px;
+    color: #d49a62;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    content: "COLLECTION " counter(gallery-collection, decimal-leading-zero);
+}
+
+.drum-kit-gallery-collection-heading h3 {
+    margin: 0;
+    color: #f0e8e9;
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    font-weight: 500;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+}
+
+.drum-kit-gallery-collection-heading p {
+    margin: 8px 0 0;
+    color: #bdb0b4;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Photograph grid */
+
 .drum-kit-gallery-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
-    margin-top: 28px;
+    gap: 18px;
 }
+
+/* Individual photographs */
 
 .drum-kit-gallery-item {
     display: flex;
@@ -1490,25 +1580,28 @@ body:has(.gear-room-page) {
     transition: border-color 0.25s ease, transform 0.25s ease;
 }
 
-    .drum-kit-gallery-item:hover {
-        border-color: #b87945;
-        transform: translateY(-3px);
-    }
+.drum-kit-gallery-item:hover {
+    border-color: #b87945;
+    transform: translateY(-3px);
+}
 
-    .drum-kit-gallery-item img {
-        display: block;
-        width: 100%;
-        height: auto;
-        max-height: 340px;
-        object-fit: contain;
-        background: #171114;
-    }
+.drum-kit-gallery-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center;
+    background: #171114;
+}
+
+/* Photograph captions */
 
 .drum-kit-gallery-caption {
     display: block;
     width: 100%;
     min-height: 58px;
     padding: 13px 15px;
+    box-sizing: border-box;
     color: #e4dadd;
     background: #302328;
     font-family: 'Inter', sans-serif;
@@ -1521,6 +1614,8 @@ body:has(.gear-room-page) {
     display: none;
 }
 
+/* Empty gallery messages */
+
 .drum-kit-gallery-empty {
     padding: 25px;
     color: #b9a9ae;
@@ -1530,9 +1625,34 @@ body:has(.gear-room-page) {
     letter-spacing: 0.08em;
 }
 
+/* Responsive gallery */
+
+@media (max-width: 900px) {
+    .drum-kit-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .drum-kit-gallery {
+        padding: 18px;
+    }
+
+    .drum-kit-gallery-collection {
+        margin-top: 20px;
+        padding: 16px;
+    }
+
+    .drum-kit-gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
 
 
-/* DRUM KIT IMAGE VIEWER */
+/* =====================================================
+   DRUM KIT IMAGE VIEWER
+   ===================================================== */
 
 .drum-kit-image-modal {
     display: none;
@@ -1546,9 +1666,9 @@ body:has(.gear-room-page) {
     backdrop-filter: blur(3px);
 }
 
-    .drum-kit-image-modal.is-open {
-        display: flex;
-    }
+.drum-kit-image-modal.is-open {
+    display: flex;
+}
 
 .drum-kit-modal-content {
     position: relative;
@@ -1562,24 +1682,25 @@ body:has(.gear-room-page) {
     border: 1px solid #62464f;
     border-radius: 6px;
     box-shadow: 0 20px 70px rgba(0, 0, 0, 0.65);
+    box-sizing: border-box;
 }
 
-    .drum-kit-modal-content img {
-        display: block;
-        max-width: 100%;
-        max-height: 68vh;
-        width: auto;
-        height: auto;
-        object-fit: contain;
-    }
+.drum-kit-modal-content img {
+    display: block;
+    max-width: 100%;
+    max-height: 68vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
 
-    .drum-kit-modal-content p {
-        margin: 18px 0 0;
-        color: #e4dadd;
-        font-size: 0.9rem;
-        line-height: 1.6;
-        text-align: center;
-    }
+.drum-kit-modal-content p {
+    margin: 18px 0 0;
+    color: #e4dadd;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    text-align: center;
+}
 
 .drum-kit-modal-close {
     position: absolute;
@@ -1593,9 +1714,9 @@ body:has(.gear-room-page) {
     cursor: pointer;
 }
 
-    .drum-kit-modal-close:hover {
-        color: #d49a62;
-    }
+.drum-kit-modal-close:hover {
+    color: #d49a62;
+}
 
 @media (max-width: 600px) {
     .drum-kit-image-modal {
@@ -1612,28 +1733,6 @@ body:has(.gear-room-page) {
         }
 }
 
-
-/* RESPONSIVE GALLERY */
-
-@media (max-width: 900px) {
-    .drum-kit-gallery-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 560px) {
-    .drum-kit-gallery {
-        padding: 18px;
-    }
-
-    .drum-kit-gallery-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .drum-kit-gallery-item img {
-        height: 220px;
-    }
-}
 
 
 
