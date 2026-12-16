@@ -56,6 +56,7 @@ namespace StefansDrumCorner.Web.Controllers
 
             var category = await _context.ContentCategories
                 .Include(c => c.Image)
+                .Include(c => c.HeroImage)
 
                 // Specifications belonging to the category itself
                 .Include(c => c.EquipmentSpecifications

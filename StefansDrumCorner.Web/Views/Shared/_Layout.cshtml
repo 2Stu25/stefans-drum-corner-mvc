@@ -1,11 +1,18 @@
-﻿
-@{
+﻿@{
     ViewData["Title"] ??= "Stefan's Drum Corner";
 
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 
     bool isManagementPage =
         currentController is "Content" or "Categories" or "Admin";
+
+    bool isHomePage =
+        currentController == "Home" && currentAction == "Index";
+
+    var nameplate = isHomePage
+        ? "nameplate_dark.png"
+        : "nameplate_light.png";
 }
 
 <!DOCTYPE html>
@@ -154,7 +161,7 @@
 
                 <span>&copy; 2026 -</span>
 
-                <img src="~/images/stefans-nameplate.png"
+                <img src="~/images/@nameplate"
                      alt="Stefan Eksteen"
                      class="footer-signature" />
 

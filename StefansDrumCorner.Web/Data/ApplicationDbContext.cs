@@ -49,6 +49,13 @@ namespace StefansDrumCorner.Web.Data
                 .HasForeignKey(c => c.ImageId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            // ContentCategory -> HeroImage
+            builder.Entity<ContentCategory>()
+                .HasOne(c => c.HeroImage)
+                .WithMany()
+                .HasForeignKey(c => c.HeroImageId)
+                .OnDelete(DeleteBehavior.NoAction);
+
             // ContentMedia -> ContentItem
             builder.Entity<ContentMedia>()
                 .HasOne(cm => cm.ContentItem)

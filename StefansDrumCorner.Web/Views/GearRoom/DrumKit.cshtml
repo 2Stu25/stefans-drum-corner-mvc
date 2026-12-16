@@ -4,22 +4,22 @@
 @{
     ViewData["Title"] = Model.Name;
 
-    var heroImage = Model.Image;
+    var heroImage = Model.HeroImage;
 
     var contentItems = ViewBag.ContentItems as List<ContentItem>
         ?? new List<ContentItem>();
-
-    }
+}
 
 <div class="gear-room-page">
 
+   
     <!-- HERO -->
 
-    <header class="gear-room-hero">
+    <header class="drum-kit-hero">
 
-        <div class="gear-room-hero-content">
+        <div class="drum-kit-hero-content">
 
-            <div class="gear-room-kicker">
+            <div class="drum-kit-kicker">
                 01 / THE FOUNDATION
             </div>
 
@@ -36,26 +36,24 @@
 
             @if (!string.IsNullOrWhiteSpace(Model.Description))
             {
-                <p class="gear-room-hero-description">
+                <p class="drum-kit-hero-description">
                     @Model.Description
                 </p>
             }
 
             <a href="#drum-kit-details" class="gear-room-hero-link">
-                EXPLORE THE DRUM KIT
-                <span>↓</span>
+                EXPLORE THE DRUM KIT <span>↓</span>
             </a>
 
         </div>
 
-        <div class="gear-room-hero-image">
+        <div class="drum-kit-hero-image">
 
-            @if (heroImage != null &&
-                 !string.IsNullOrWhiteSpace(heroImage.StorageKey))
+            @if (heroImage != null && !string.IsNullOrWhiteSpace(heroImage.StorageKey))
             {
                 <img src="@Url.Content("~/" + heroImage.StorageKey.TrimStart('/'))"
                      alt="@(heroImage.AltText ?? Model.Name)"
-                     onerror="this.style.display='none'" />
+                     asp-append-version="true" />
             }
             else
             {
@@ -65,105 +63,107 @@
                 </div>
             }
 
-            <div class="gear-room-image-caption">
-                THE FOUNDATION / 01
-            </div>
-
         </div>
 
     </header>
 
+
    
 
-<!-- 01 / A KIT WITH A STORY -->
 
-<section class="drum-kit-story" id="drum-kit-details">
+    
+    <!-- 01 / A KIT WITH A STORY -->
 
-    <div class="gear-room-section-heading">
-        <div>
-            <span class="gear-room-eyebrow">01 / THE HISTORY</span>
-            <h2>A KIT WITH A STORY</h2>
-        </div>
-    </div>
+    <section class="drum-kit-story" id="drum-kit-details">
 
-    <div class="drum-kit-story-layout">
-
-        <div class="drum-kit-story-content">
-
-            <p class="drum-kit-story-intro">
-                Some drum kits are simply instruments. Others come with a story.
-            </p>
-
-            <p>
-                My Tama kit was specially ordered by Tama's Swedish
-                wholesalers in Kungälv, just outside Gothenburg, for
-                the 2001 Sabian Drum Festival.
-            </p>
-
-            <p>
-                The festival brought together three very different
-                personalities and approaches to drumming: Dom Famularo,
-                Terry Bozzio and Mike Portnoy. It was quite something
-                to have them all gathered at the same event. I was
-                there in the audience myself, and it remains a
-                memorable experience.
-            </p>
-
-            <p>
-                At the end of the festival, the kit was announced for
-                sale at what was quite a high asking price. I eventually
-                bought it from a fellow drummer in Malmö who also
-                worked in the wholesale business.
-            </p>
-
-            <p>
-                What started out as a specially ordered festival kit
-                became my own instrument, and it has been part of my
-                drumming life for many years. The configuration has
-                evolved over time, but the kit still carries a little
-                piece of drumming history with it.
-            </p>
-
-            <p>
-                One interesting detail in the original order was the
-                bass drum size. Mike Portnoy's original specifications
-                called for 24" bass drums, whereas this kit was ordered
-                with 22" bass drums.
-            </p>
-
+        <div class="gear-room-section-heading">
+            <div>
+                <span class="gear-room-eyebrow">01 / THE HISTORY</span>
+                <h2>A KIT WITH A STORY</h2>
+            </div>
         </div>
 
-        <aside class="drum-kit-story-aside">
+        <div class="drum-kit-story-layout">
 
-            <span class="drum-kit-story-year">2001</span>
+            <div class="drum-kit-story-content">
 
-            <div class="drum-kit-story-aside-divider"></div>
+                <p class="drum-kit-story-intro">
+                    This Tama Starclassic Mike Portnoy Signature kit
+                    has an unusual background, originating from a
+                    special commission for a Sabian Drum Festival
+                    in Göteborg.
+                </p>
 
-            <span class="gear-room-eyebrow">THE EVENT</span>
+                <p>
+                    The kit was specially ordered by the Swedish
+                    importer for the event, which brought together
+                    three internationally recognised drummers:
+                    Dom Famularo, Mike Portnoy and Terry Bozzio.
+                </p>
 
-            <h3>SABIAN<br />DRUM FESTIVAL</h3>
+                <p>
+                    Mike Portnoy played this particular kit during
+                    the festival. At the conclusion of the event,
+                    the instrument was announced for sale, making
+                    it a distinctive piece of equipment with a
+                    direct connection to the festival.
+                </p>
 
-            <div class="drum-kit-story-aside-divider"></div>
+                <p>
+                    The original touring configuration of Mike Portnoy's Dream Theater kit 
+                    specified 24" bass drums, while this festival kit was supplied with two 22" bass drums.
 
-            <span class="gear-room-eyebrow">FESTIVAL LINEUP</span>
+                    At the festival, Mike performed alongside prerecorded backing tracks.
+                </p>
 
-            <ul>
-                <li>Dom Famularo</li>
-                <li>Terry Bozzio</li>
-                <li>Mike Portnoy</li>
-            </ul>
+                <p>
+                    The kit was later purchased from a drummer in
+                    Malmö who also worked in the wholesale business.
+                    It subsequently became part of a private
+                    collection and has remained in use ever since,
+                    evolving through changes in setup and configuration.
+                </p>
 
-            <div class="drum-kit-story-aside-divider"></div>
+                <p class="drum-kit-story-ending">
+                    Today, the instrument represents an interesting
+                    meeting point between a signature series,
+                    a special festival commission and the development
+                    of a personal drum setup.
+                </p>
 
-            <span class="gear-room-eyebrow">KIT BASS DRUMS</span>
-            <strong class="drum-kit-story-size">22"</strong>
+            </div>
 
-        </aside>
+            <aside class="drum-kit-story-aside">
 
-    </div>
+                <div class="drum-kit-story-aside-logo">
+                    <img src="~/images/sabian-logo.svg"
+                         alt="Sabian"
+                         asp-append-version="true" />
+                </div>
+
+                <div class="drum-kit-story-aside-divider"></div>
+
+                <span class="gear-room-eyebrow">THE EVENT</span>
+
+                <h3>SABIAN<br />DRUM FESTIVAL</h3>
+
+                <div class="drum-kit-story-aside-divider"></div>
+
+                <span class="gear-room-eyebrow">THE DRUMMERS</span>
+
+                <ul>
+                    <li>Dom Famularo</li>
+                    <li>Mike Portnoy</li>
+                    <li>Terry Bozzio</li>
+                </ul>
+
+            </aside>
+
+        </div>
+
+    </section>
 
 
-</section>
 
 
     
@@ -213,39 +213,103 @@
 
                     </div>
 
+                   
+                    
                     @if (itemImages.Any())
                     {
-                        <div class="drum-kit-gallery-grid">
+                        // Identify the two photographs from the previous owner.
+                        var previousOwnerPhotos = itemImages
+                            .Where(media =>
+                                media.MediaAsset.OriginalFileName == "Burgundy Tama Drum Kit Studio.png" ||
+                                media.MediaAsset.OriginalFileName == "Glossy Purple TAMA Drum Studio.png")
+                            .ToList();
 
-                            @foreach (var media in itemImages)
-                            {
-                                var asset = media.MediaAsset;
-                                var imageUrl = Url.Content("~/" + asset.StorageKey.TrimStart('/'));
+                        // All remaining photographs.
+                        var regularImages = itemImages
+                            .Where(media =>
+                                media.MediaAsset.OriginalFileName != "Burgundy Tama Drum Kit Studio.png" &&
+                                media.MediaAsset.OriginalFileName != "Glossy Purple TAMA Drum Studio.png")
+                            .ToList();
 
-                                <button type="button"
-                                        class="drum-kit-gallery-item"
-                                        data-image="@imageUrl"
-                                        data-caption="@media.Caption"
-                                        data-alt="@(asset.AltText ?? asset.OriginalFileName)"
-                                        aria-label="View @(media.Caption ?? asset.OriginalFileName)">
+                        <!-- REGULAR GALLERY PHOTOGRAPHS -->
+                        @if (regularImages.Any())
+                        {
+                            <div class="drum-kit-gallery-grid">
 
-                                    <img src="@imageUrl"
-                                         alt="@(asset.AltText ?? asset.OriginalFileName)"
-                                         loading="lazy" />
+                                @foreach (var media in regularImages)
+                                {
+                                    var asset = media.MediaAsset;
+                                    var imageUrl = Url.Content("~/" + asset.StorageKey.TrimStart('/'));
 
-                                    @if (!string.IsNullOrWhiteSpace(media.Caption))
+                                    <button type="button"
+                                            class="drum-kit-gallery-item"
+                                            data-image="@imageUrl"
+                                            data-caption="@media.Caption"
+                                            data-alt="@(asset.AltText ?? asset.OriginalFileName)"
+                                            aria-label="View @(media.Caption ?? asset.OriginalFileName)">
+
+                                        <img src="@imageUrl"
+                                             alt="@(asset.AltText ?? asset.OriginalFileName)"
+                                             loading="lazy" />
+
+                                        @if (!string.IsNullOrWhiteSpace(media.Caption))
+                                        {
+                                            <span class="drum-kit-gallery-caption">
+                                                @media.Caption
+                                            </span>
+                                        }
+
+                                        <span class="drum-kit-gallery-item-icon">+</span>
+
+                                    </button>
+                                }
+
+                            </div>
+                        }
+
+                        <!-- PREVIOUS OWNER PHOTOGRAPHS -->
+                        @if (previousOwnerPhotos.Any())
+                        {
+                            <div class="drum-kit-gallery-previous-owner">
+
+                                <h4 class="drum-kit-gallery-intro-heading">
+                                    BEFORE IT BECAME MINE
+                                </h4>
+
+                                <div class="drum-kit-gallery-grid">
+
+                                    @foreach (var media in previousOwnerPhotos)
                                     {
-                                        <span class="drum-kit-gallery-caption">
-                                            @media.Caption
-                                        </span>
+                                        var asset = media.MediaAsset;
+                                        var imageUrl = Url.Content("~/" + asset.StorageKey.TrimStart('/'));
+
+                                        <button type="button"
+                                                class="drum-kit-gallery-item"
+                                                data-image="@imageUrl"
+                                                data-caption="@media.Caption"
+                                                data-alt="@(asset.AltText ?? asset.OriginalFileName)"
+                                                aria-label="View @(media.Caption ?? asset.OriginalFileName)">
+
+                                            <img src="@imageUrl"
+                                                 alt="@(asset.AltText ?? asset.OriginalFileName)"
+                                                 loading="lazy" />
+
+                                            @if (!string.IsNullOrWhiteSpace(media.Caption))
+                                            {
+                                                <span class="drum-kit-gallery-caption">
+                                                    @media.Caption
+                                                </span>
+                                            }
+
+                                            <span class="drum-kit-gallery-item-icon">+</span>
+
+                                        </button>
                                     }
 
-                                    <span class="drum-kit-gallery-item-icon">+</span>
+                                </div>
 
-                                </button>
-                            }
-
-                        </div>
+                            </div>
+                        }
                     }
                     else
                     {
@@ -253,6 +317,8 @@
                             PHOTOGRAPHS WILL BE ADDED HERE.
                         </p>
                     }
+
+
 
                 </div>
             }
@@ -279,6 +345,12 @@
             &times;
         </button>
 
+        <button type="button"
+                class="drum-kit-modal-prev"
+                aria-label="Previous photograph">
+            &#10094;
+        </button>
+
         <div class="drum-kit-modal-content">
 
             <img id="drumKitModalImage" src="" alt="" />
@@ -287,21 +359,60 @@
 
         </div>
 
+        <button type="button"
+                class="drum-kit-modal-next"
+                aria-label="Next photograph">
+            &#10095;
+        </button>
+
     </div>
 
     
+    
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
 
             const modal = document.getElementById("drumKitImageModal");
             const modalImage = document.getElementById("drumKitModalImage");
             const modalCaption = document.getElementById("drumKitModalCaption");
-            const closeButton = modal.querySelector(".drum-kit-modal-close");
 
-            function openImage(button) {
+            const closeButton = modal.querySelector(".drum-kit-modal-close");
+            const prevButton = modal.querySelector(".drum-kit-modal-prev");
+            const nextButton = modal.querySelector(".drum-kit-modal-next");
+
+            let galleryButtons = [];
+            let currentIndex = 0;
+
+            function showImage(index) {
+
+                if (index < 0 || index >= galleryButtons.length) {
+                    return;
+                }
+
+                currentIndex = index;
+
+                const button = galleryButtons[currentIndex];
+
                 modalImage.src = button.dataset.image;
                 modalImage.alt = button.dataset.alt || "";
                 modalCaption.textContent = button.dataset.caption || "";
+            }
+
+            function openImage(button) {
+
+                const gallery = button.closest(".drum-kit-gallery-collection");
+
+                if (!gallery) return;
+
+                galleryButtons = Array.from(
+                    gallery.querySelectorAll(".drum-kit-gallery-item")
+                );
+
+                currentIndex = galleryButtons.indexOf(button);
+
+                if (currentIndex === -1) return;
+
+                showImage(currentIndex);
 
                 modal.classList.add("is-open");
                 modal.setAttribute("aria-hidden", "false");
@@ -309,6 +420,7 @@
             }
 
             function closeImage() {
+
                 modal.classList.remove("is-open");
                 modal.setAttribute("aria-hidden", "true");
                 document.body.style.overflow = "";
@@ -316,28 +428,71 @@
                 modalImage.src = "";
             }
 
+            function showNextImage() {
+
+                if (galleryButtons.length === 0) return;
+
+                const nextIndex = (currentIndex + 1) % galleryButtons.length;
+                showImage(nextIndex);
+            }
+
+            function showPreviousImage() {
+
+                if (galleryButtons.length === 0) return;
+
+                const previousIndex =
+                    (currentIndex - 1 + galleryButtons.length) % galleryButtons.length;
+
+                showImage(previousIndex);
+            }
+
+            // Attach click events to ALL gallery photographs.
             document.querySelectorAll(".drum-kit-gallery-item")
-                .forEach(function(button) {
-                    button.addEventListener("click", function() {
+                .forEach(function (button) {
+
+                    button.addEventListener("click", function () {
                         openImage(button);
                     });
+
                 });
 
             closeButton.addEventListener("click", closeImage);
 
-            modal.addEventListener("click", function(event) {
+            nextButton.addEventListener("click", showNextImage);
+
+            prevButton.addEventListener("click", showPreviousImage);
+
+            modal.addEventListener("click", function (event) {
+
                 if (event.target === modal) {
                     closeImage();
                 }
+
             });
 
-            document.addEventListener("keydown", function(event) {
-                if (event.key === "Escape" && modal.classList.contains("is-open")) {
+            document.addEventListener("keydown", function (event) {
+
+                if (!modal.classList.contains("is-open")) {
+                    return;
+                }
+
+                if (event.key === "Escape") {
                     closeImage();
                 }
+
+                if (event.key === "ArrowRight") {
+                    showNextImage();
+                }
+
+                if (event.key === "ArrowLeft") {
+                    showPreviousImage();
+                }
+
             });
+
         });
     </script>
+
 
 
 

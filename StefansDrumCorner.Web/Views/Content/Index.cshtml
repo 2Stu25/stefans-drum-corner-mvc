@@ -828,6 +828,8 @@
                     }
 
                 </div>
+
+                
             }
 
             
@@ -855,16 +857,24 @@
 
                     @if (!categoryFormMode)
                     {
-                        <a asp-controller="Content"
-                           asp-action="Index"
-                           asp-route-create="true"
-                           asp-route-categoryId="@selectedCategoryId"
-                           class="cm-new-button">
-                            + CREATE CONTENT
-                        </a>
+                        <div class="cm-content-actions">
+
+                            
+
+                            <a asp-controller="Content"
+                               asp-action="Index"
+                               asp-route-create="true"
+                               asp-route-categoryId="@selectedCategoryId"
+                               class="cm-new-button">
+                                + CREATE CONTENT
+                            </a>
+
+                        </div>
                     }
 
                 </div>
+
+                
 
 
                 <!-- FLAT CONTENT LIST -->
@@ -895,15 +905,18 @@
                                asp-route-selectedId="@item.Id"
                                asp-route-categoryId="@selectedCategoryId"
                                asp-route-status="@selectedStatus"
+                               draggable="false"
                                class="cm-content-item @(isSelected ? "cm-content-item-selected" : "")">
 
                                 <div class="cm-item-main">
+                                    <span class="cm-content-drag-handle"
+                                          draggable="true"
+                                          title="Drag to reorder"
+                                          aria-label="Drag to reorder">
+                                        ⠿
+                                    </span>
 
-                                    <div class="cm-item-main">
-                                        <!--  <div class="cm-item-category">@itemCategoryName</div> -->
-                                        <div class="cm-item-title">@item.Title</div>
-                                    </div>
-
+                                    <div class="cm-item-title">@item.Title</div>
                                 </div>
 
                                 <div class="cm-item-meta">
@@ -938,6 +951,57 @@
                     }
 
                 </div>
+
+                
+                <!-- SAVE CONTENT ORDER -->
+                <form asp-controller="Content"
+                      asp-action="UpdateContentOrder"
+                      method="post"
+                      id="saveContentOrderForm"
+                      class="cm-content-order-form">
+
+                    @Html.AntiForgeryToken()
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="categoryId"
+                           value="@selectedCategoryId" />
+
+                    <input type="hidden"
+                           name="status"
+                           value="@selectedStatus" />
+
+                    <div id="contentOrderInputs"></div>
+
+                    <details class="cm-remove-confirm"
+                             id="contentOrderConfirm"
+                             style="display: none;">
+
+                        <summary class="cm-remove-media-button">
+                            SAVE COLLECTION ORDER
+                        </summary>
+
+                        <div class="cm-remove-confirm-panel">
+                            <span>Save the new collection order?</span>
+
+                            <div class="cm-remove-confirm-actions">
+
+                                <button type="button"
+                                        class="cm-remove-cancel"
+                                        id="cancelContentOrder">
+                                    CANCEL
+                                </button>
+
+                                <button type="submit"
+                                        class="cm-remove-confirm-button">
+                                    CONFIRM ORDER
+                                </button>
+
+                            </div>
+                        </div>
+                    </details>
+                </form>
             }
 
 
@@ -1303,6 +1367,94 @@
                                 <input type="hidden" name="removeImage" value="false" />
 
                             </div>
+
+                            
+                        <!-- CATEGORY HERO IMAGE -->
+
+                        <div class="cm-property-section cm-category-image-section">
+
+                            <details class="cm-media-accordion" name="attachedMedia">
+
+                                <summary class="cm-media-accordion-summary">
+
+                                    <span class="cm-media-role">CATEGORY HERO IMAGE</span>
+
+                                    <span class="cm-media-filename">
+                                        @(editCategory.HeroImage?.OriginalFileName ?? "No hero image assigned")
+                                    </span>
+
+                                    <span class="cm-media-expand-icon"></span>
+
+                                </summary>
+
+                                <div class="cm-media-accordion-content">
+
+                                    @if (editCategory.HeroImage != null)
+                                    {
+                                        <img src="@Url.Content("~/" + editCategory.HeroImage.StorageKey)"
+                                             alt="@editCategory.Name hero image"
+                                             class="cm-category-image-preview" />
+                                    }
+
+                                    <div class="cm-category-image-actions">
+
+                                        <input type="file"
+                                               id="categoryHeroImageFile"
+                                               name="heroImageFile"
+                                               accept=".jpg,.jpeg,.png,.webp"
+                                               class="cm-category-image-file"
+                                               style="display: none;"
+                                               onchange="if (this.files.length) this.form.requestSubmit();" />
+
+                                        <button type="button"
+                                                class="cm-save-button"
+                                                onclick="this.closest('.cm-category-image-actions').querySelector('[type=file]').click();">
+                                            @(editCategory.HeroImage != null ? "REPLACE HERO IMAGE" : "CHOOSE HERO IMAGE")
+                                        </button>
+
+                                        @if (editCategory.HeroImage != null)
+                                        {
+                                            <details class="cm-remove-confirm">
+
+                                                <summary class="cm-remove-media-button">
+                                                    REMOVE
+                                                </summary>
+
+                                                <div class="cm-remove-confirm-panel">
+
+                                                    <span>Remove this category hero image?</span>
+
+                                                    <div class="cm-remove-confirm-actions">
+
+                                                        <button type="button"
+                                                                class="cm-remove-cancel"
+                                                                onclick="this.closest('details').open = false">
+                                                            CANCEL
+                                                        </button>
+
+                                                        <button type="button"
+                                                                class="cm-remove-confirm-button"
+                                                                onclick="this.closest('form').querySelector('[name=removeHeroImage]').value='true'; this.closest('form').requestSubmit()">
+                                                            CONFIRM REMOVE
+                                                        </button>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </details>
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                            </details>
+
+                            <input type="hidden" name="removeHeroImage" value="false" />
+
+                        </div>
+
 
 
                             <div class="cm-property-section">
@@ -2946,74 +3098,78 @@
                 </script>
 
                 <script>
-        document.addEventListener("DOMContentLoaded", function () {
+                    document.addEventListener("DOMContentLoaded", function () {
 
-            const list = document.getElementById("sortableMediaList");
-            const saveForm = document.getElementById("saveMediaOrderForm");
-            const orderInputs = document.getElementById("mediaOrderInputs");
+                        const list = document.getElementById("sortableMediaList");
+                        const saveForm = document.getElementById("saveMediaOrderForm");
+                        const orderInputs = document.getElementById("mediaOrderInputs");
 
-            if (!list || !saveForm || !orderInputs) {
-                return;
-            }
+                        if (!list || !saveForm || !orderInputs) {
+                            return;
+                        }
 
-            let draggedItem = null;
+                        let draggedItem = null;
 
-            function updatePositions() {
-                const items = Array.from(
-                    list.querySelectorAll(".cm-media-accordion")
-                );
+                        function updatePositions() {
+                            const items = Array.from(
+                                list.querySelectorAll(".cm-media-accordion")
+                            );
 
-                items.forEach(function (item, index) {
-                    const position = item.querySelector(".cm-media-position");
+                            items.forEach(function (item, index) {
+                                const position = item.querySelector(".cm-media-position");
 
-                    if (position) {
-                        position.textContent = index + 1;
-                    }
-                });
-            }
+                                if (position) {
+                                    position.textContent = index + 1;
+                                }
+                            });
+                        }
 
-            function prepareOrderInputs() {
-                orderInputs.replaceChildren();
+                        function prepareOrderInputs() {
+                            orderInputs.replaceChildren();
 
-                const items = Array.from(
-                    list.querySelectorAll(".cm-media-accordion")
-                );
+                            const items = Array.from(
+                                list.querySelectorAll(".cm-media-accordion")
+                            );
 
-                items.forEach(function (item) {
-                    const input = document.createElement("input");
+                            items.forEach(function (item) {
+                                const input = document.createElement("input");
 
-                    input.type = "hidden";
-                    input.name = "mediaIds";
-                    input.value = item.dataset.mediaId;
+                                input.type = "hidden";
+                                input.name = "mediaIds";
+                                input.value = item.dataset.mediaId;
 
-                    orderInputs.appendChild(input);
-                });
-            }
+                                orderInputs.appendChild(input);
+                            });
+                        }
 
-            list.addEventListener("dragstart", function (event) {
+                        saveForm.addEventListener("submit", function () {
+                            prepareOrderInputs();
+                        });
 
-                const handle = event.target.closest(".cm-media-drag-handle");
+                        list.addEventListener("dragstart", function (event) {
 
-                if (!handle) {
-                    event.preventDefault();
-                    return;
-                }
+                            const handle = event.target.closest(".cm-media-drag-handle");
 
-                draggedItem = handle.closest(".cm-media-accordion");
+                            if (!handle) {
+                                event.preventDefault();
+                                return;
+                            }
 
-                if (!draggedItem) {
-                    event.preventDefault();
-                    return;
-                }
+                            draggedItem = handle.closest(".cm-media-accordion");
 
-                draggedItem.classList.add("is-dragging");
+                            if (!draggedItem) {
+                                event.preventDefault();
+                                return;
+                            }
 
-                event.dataTransfer.effectAllowed = "move";
-                event.dataTransfer.setData(
-                    "text/plain",
-                    draggedItem.dataset.mediaId
-                );
-            });
+                            draggedItem.classList.add("is-dragging");
+
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData(
+                                "text/plain",
+                                draggedItem.dataset.mediaId
+                            );
+                        });
 
                         list.addEventListener("dragover", function (event) {
                             if (!draggedItem) return;
@@ -3074,7 +3230,171 @@
                             draggedItem = null;
                             updatePositions();
                         });
+
+                    });
                 </script>
+
+                
+                
+                <script>
+                    document.addEventListener("DOMContentLoaded", function () {
+
+                        const contentList = document.querySelector(".cm-content-list");
+                        const confirmPanel = document.getElementById("contentOrderConfirm");
+                        const saveForm = document.getElementById("saveContentOrderForm");
+                        const orderInputs = document.getElementById("contentOrderInputs");
+                        const cancelButton = document.getElementById("cancelContentOrder");
+
+                        if (!contentList || !confirmPanel || !saveForm ||
+                            !orderInputs || !cancelButton) {
+                            return;
+                        }
+
+                        let draggedItem = null;
+                        let originalItems = [];
+
+                        function getItems() {
+                            return Array.from(
+                                contentList.querySelectorAll(".cm-content-item")
+                            );
+                        }
+
+                        function getOrder() {
+                            return getItems().map(item =>
+                                item.getAttribute("href")
+                            );
+                        }
+
+                        function saveOriginalOrder() {
+                            originalItems = getItems();
+                        }
+
+                        function hasOrderChanged() {
+                            const currentOrder = getItems();
+
+                            return currentOrder.some(
+                                (item, index) => item !== originalItems[index]
+                            );
+                        }
+
+                        function updateConfirmation() {
+                            confirmPanel.style.display =
+                                hasOrderChanged() ? "" : "none";
+
+                            if (!hasOrderChanged()) {
+                                confirmPanel.open = false;
+                            }
+                        }
+
+                        function prepareOrderInputs() {
+                            orderInputs.replaceChildren();
+
+                            getItems().forEach(function (item) {
+
+                                const match = item.href.match(/[?&]selectedId=(\d+)/i);
+
+                                if (!match) return;
+
+                                const input = document.createElement("input");
+                                input.type = "hidden";
+                                input.name = "contentItemIds";
+                                input.value = match[1];
+
+                                orderInputs.appendChild(input);
+                            });
+                        }
+
+                        saveOriginalOrder();
+
+                        contentList.addEventListener("dragstart", function (event) {
+
+                            const handle = event.target.closest(".cm-content-drag-handle");
+
+                            if (!handle) {
+                                event.preventDefault();
+                                return;
+                            }
+
+                            draggedItem = handle.closest(".cm-content-item");
+
+                            if (!draggedItem) {
+                                event.preventDefault();
+                                return;
+                            }
+
+                            draggedItem.classList.add("is-dragging");
+
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData(
+                                "text/plain",
+                                draggedItem.dataset.contentId || "content-item"
+                            );
+
+                        });
+
+                        contentList.addEventListener("dragover", function (event) {
+
+                            if (!draggedItem) return;
+
+                            // Explicitly allow dropping anywhere in the content list.
+                            event.preventDefault();
+                            event.dataTransfer.dropEffect = "move";
+
+                            const target = event.target.closest(".cm-content-item");
+
+                            if (!target || target === draggedItem) return;
+
+                            const rect = target.getBoundingClientRect();
+                            const insertAfter =
+                                event.clientY > rect.top + rect.height / 2;
+
+                            if (insertAfter) {
+                                target.after(draggedItem);
+                            } else {
+                                target.before(draggedItem);
+                            }
+
+                        });
+
+                        contentList.addEventListener("drop", function (event) {
+
+                            if (!draggedItem) return;
+
+                            event.preventDefault();
+                            updateConfirmation();
+
+                        });
+
+                        contentList.addEventListener("dragend", function () {
+
+                            if (draggedItem) {
+                                draggedItem.classList.remove("is-dragging");
+                            }
+
+                            draggedItem = null;
+                            updateConfirmation();
+
+                        });
+
+                        cancelButton.addEventListener("click", function () {
+
+                            originalItems.forEach(function (item) {
+                                contentList.appendChild(item);
+                            });
+
+                            confirmPanel.open = false;
+                            confirmPanel.style.display = "none";
+
+                        });
+
+                        saveForm.addEventListener("submit", function () {
+                            prepareOrderInputs();
+                        });
+
+                    });
+                </script>
+
+
 
 
         

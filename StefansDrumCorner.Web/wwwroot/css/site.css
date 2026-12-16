@@ -932,20 +932,20 @@ body:has(.gear-room-page) {
     background: var(--gear-panel);
 }
 
-    .gear-room-hero-image::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient( 90deg, rgba(24, 7, 12, 0.48) 0%, rgba(35, 9, 17, 0.38) 32%, rgba(35, 9, 17, 0.18) 52%, rgba(35, 9, 17, 0.04) 75%, transparent 100% );
-    }
+.gear-room-hero-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient( 90deg, rgba(24, 7, 12, 0.48) 0%, rgba(35, 9, 17, 0.38) 32%, rgba(35, 9, 17, 0.18) 52%, rgba(35, 9, 17, 0.04) 75%, transparent 100% );
+}
 
-    .gear-room-hero-image img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-    }
+.gear-room-hero-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+}
 
 /* Editorial text */
 
@@ -1096,6 +1096,7 @@ body:has(.gear-room-page) {
 }
 
 
+
 /* DRUM KIT STORY */
 
 .drum-kit-story {
@@ -1103,10 +1104,32 @@ body:has(.gear-room-page) {
     scroll-margin-top: 35px;
 }
 
+/* Intro statement */
+
+.drum-kit-story-intro-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 30px;
+    padding: 18px 24px;
+    margin-bottom: 45px;
+    background: var(--gear-panel);
+    border-left: 3px solid var(--gear-accent);
+}
+
+    .drum-kit-story-intro-banner span {
+        color: var(--gear-text);
+        font-family: var(--font-label);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+    }
+
+/* Main layout */
+
 .drum-kit-story-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(220px, 0.6fr);
-    gap: 65px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(240px, 0.7fr);
+    gap: 55px;
     align-items: start;
 }
 
@@ -1116,76 +1139,135 @@ body:has(.gear-room-page) {
 
     .drum-kit-story-content p {
         color: var(--gear-muted);
-        font-size: 0.95rem;
-        line-height: 1.9;
-        margin-bottom: 22px;
+        font-size: 0.96rem;
+        line-height: 1.85;
+        margin: 0 0 23px;
     }
 
     .drum-kit-story-content .drum-kit-story-intro {
         color: var(--gear-text);
-        font-size: 1.35rem;
-        line-height: 1.6;
+        font-size: 1.4rem;
+        line-height: 1.55;
         margin-bottom: 30px;
     }
 
-.drum-kit-story-aside {
-    padding: 28px;
-    background: var(--gear-panel);
-    border: 1px solid var(--gear-border);
+.drum-kit-story-ending {
+    color: var(--gear-text) !important;
+    padding-top: 8px;
+    font-style: italic;
 }
 
-.drum-kit-story-year {
-    display: block;
-    color: var(--gear-accent);
-    font-size: 3.8rem;
-    font-weight: 600;
-    letter-spacing: -0.06em;
-    line-height: 1;
-    margin-bottom: 20px;
+
+
+/* Event information panel */
+
+.drum-kit-story-aside {
+    position: relative;
+    padding: 30px;
+    background: var(--gear-panel);
+    border: 1px solid var(--gear-border);
+    border-top: 3px solid var(--gear-accent);
 }
+
+    .drum-kit-story-aside h3 {
+        margin: 12px 0;
+        color: var(--gear-text);
+        font-size: clamp(1.5rem, 2.2vw, 2rem);
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+    }
 
 .drum-kit-story-aside-divider {
     height: 1px;
     background: var(--gear-border);
-    margin: 22px 0;
-}
-
-.drum-kit-story-aside h3 {
-    margin: 12px 0;
-    font-size: 1.4rem;
-    font-weight: 500;
+    margin: 24px 0;
 }
 
 .drum-kit-story-aside ul {
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: 12px 0 0;
 }
 
 .drum-kit-story-aside li {
-    padding: 9px 0;
+    padding: 10px 0;
     color: var(--gear-muted);
     border-bottom: 1px solid var(--gear-border);
-    font-size: 0.9rem;
+    font-size: 0.92rem;
 }
 
 .drum-kit-story-size {
     display: block;
     margin-top: 12px;
-    color: var(--gear-text);
-    font-size: 2rem;
-    font-weight: 500;
-}
-
-
-.drum-kit-story-aside h3 {
-    margin: 12px 0;
-    color: var(--gear-text);
-    font-size: clamp(1.5rem, 2.2vw, 2rem);
+    color: var(--gear-accent);
+    font-size: 2.3rem;
     font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.04em;
 }
+
+
+
+.drum-kit-story-aside-note {
+    display: block;
+    margin-top: 7px;
+    color: var(--gear-muted);
+    font-size: 0.78rem;
+    line-height: 1.6;
+}
+
+/* SABIAN LOGO */
+
+.drum-kit-story-aside-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 0 18px;
+}
+
+.drum-kit-story-aside-logo img {
+    display: block;
+    width: 150px;
+    max-width: 100%;
+    height: auto;
+    filter: brightness(0) invert(1);
+    opacity: 0.95;
+    }
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .drum-kit-story-layout {
+        grid-template-columns: minmax(0, 1fr) 240px;
+        gap: 30px;
+    }
+
+    .drum-kit-story-intro-banner {
+        gap: 12px 20px;
+    }
+}
+
+@media (max-width: 700px) {
+    .drum-kit-story {
+        margin-bottom: 80px;
+    }
+
+    .drum-kit-story-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .drum-kit-story-intro-banner {
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 30px;
+    }
+
+    .drum-kit-story-aside {
+        padding: 25px;
+    }
+}
+
 
 
 
@@ -1496,6 +1578,107 @@ body:has(.gear-room-page) {
     }
 
 
+/* DRUM KIT PAGE HERO */
+
+.drum-kit-hero {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: stretch;
+    position: relative;
+    min-height: 360px;
+    overflow: hidden;
+    margin-bottom: var(--space-xl);
+    background: #211519;
+    border-radius: 8px;
+}
+
+.drum-kit-hero-content {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    padding: 38px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.drum-kit-kicker {
+    color: var(--color-accent);
+    font-family: var(--font-label);
+    font-size: var(--font-size-small);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.drum-kit-hero h1 {
+    margin: 0 0 16px;
+    color: #fff;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    line-height: 1.1;
+}
+
+.drum-kit-hero h2 {
+    margin: 0 0 18px;
+    color: #e4dadd;
+    font-size: clamp(1.15rem, 2vw, 1.65rem);
+    font-weight: 400;
+}
+
+.drum-kit-hero-description {
+    max-width: 620px;
+    color: var(--color-secondary);
+    font-size: 1rem;
+    line-height: 1.75;
+    margin: 0 0 22px;
+}
+
+.drum-kit-hero-image {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    min-height: 360px;
+    overflow: hidden;
+    background: var(--color-surface);
+}
+
+    .drum-kit-hero-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 360px;
+        object-fit: cover;
+        object-position: center;
+    }
+
+/* DRUM KIT HERO RESPONSIVE */
+
+@media (max-width: 768px) {
+    .drum-kit-hero {
+        grid-template-columns: 1fr;
+    }
+
+    .drum-kit-hero-content {
+        padding: 32px;
+    }
+
+    .drum-kit-hero-image {
+        min-height: 280px;
+    }
+
+        .drum-kit-hero-image img {
+            min-height: 280px;
+        }
+}
+
+@media (max-width: 480px) {
+    .drum-kit-hero-content {
+        padding: 25px 22px;
+    }
+}
+
+
+
 /* =====================================================
    DRUM KIT GALLERY
    ===================================================== */
@@ -1597,6 +1780,7 @@ body:has(.gear-room-page) {
 /* Photograph captions */
 
 .drum-kit-gallery-caption {
+    white-space: pre-line;
     display: block;
     width: 100%;
     min-height: 58px;

@@ -35,5 +35,10 @@ namespace StefansDrumCorner.Web.Models.Content
         public int? ImageId { get; set; }
 
         public MediaAsset? Image { get; set; }
+
+        // Optional image used as the category page hero background.
+        public int? HeroImageId { get; set; }
+
+        public MediaAsset? HeroImage { get; set; }
     }
 }

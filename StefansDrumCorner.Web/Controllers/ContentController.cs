@@ -77,8 +77,9 @@ namespace StefansDrumCorner.Web.Controllers
             {
                 categoryToEdit = await _context.ContentCategories
                     .Include(c => c.Image)
+                    .Include(c => c.HeroImage)
                     .Include(c => c.EquipmentSpecifications
-                        .OrderBy(s => s.DisplayOrder))
+                    .OrderBy(s => s.DisplayOrder))
                     .FirstOrDefaultAsync(c => c.Id == categoryToEditId.Value);
 
                 if (categoryToEdit == null)
@@ -1019,6 +1020,93 @@ namespace StefansDrumCorner.Web.Controllers
                 nameof(Index),
                 new { showArchived = true });
         }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateContentOrder(
+            int? categoryId,
+            ContentStatus? status,
+            List<int> contentItemIds)
+        {
+            if (!categoryId.HasValue ||
+                contentItemIds == null ||
+                contentItemIds.Count == 0)
+            {
+                return BadRequest("Invalid collection order.");
+            }
+
+            // Find the selected category.
+            var category = await _context.ContentCategories
+                .FirstOrDefaultAsync(c => c.Id == categoryId.Value);
+
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            // Determine which categories are included in this view.
+            var allowedCategoryIds = new List<int> { category.Id };
+
+            // A main category also displays content from its
+            // immediate subcategories in the Content Manager.
+            if (category.ParentCategoryId == null)
+            {
+                var subCategoryIds = await _context.ContentCategories
+                    .Where(c => c.ParentCategoryId == category.Id)
+                    .Select(c => c.Id)
+                    .ToListAsync();
+
+                allowedCategoryIds.AddRange(subCategoryIds);
+            }
+
+            // Reject duplicate IDs.
+            if (contentItemIds.Distinct().Count() != contentItemIds.Count)
+            {
+                return BadRequest("Duplicate content items were submitted.");
+            }
+
+            // Load the submitted content items.
+            var items = await _context.ContentItems
+                .Where(item =>
+                contentItemIds.Contains(item.Id) &&
+                item.CategoryId.HasValue &&
+                allowedCategoryIds.Contains(item.CategoryId.Value))
+                .ToListAsync();
+            // Make sure every submitted item belongs to this view.
+            if (items.Count != contentItemIds.Count)
+            {
+                return BadRequest("The submitted collection order is invalid.");
+            }
+
+            // Respect the currently selected status filter.
+            if (status.HasValue &&
+                items.Any(item => item.Status != status.Value))
+            {
+                return BadRequest("The submitted content status is invalid.");
+            }
+
+            // Apply the new order.
+            for (int i = 0; i < contentItemIds.Count; i++)
+            {
+                var item = items.First(item => item.Id == contentItemIds[i]);
+
+                item.DisplayOrder = i + 1;
+                item.UpdatedAtUtc = DateTime.UtcNow;
+            }
+
+            await _context.SaveChangesAsync();
+
+            TempData["ContentOrderMessage"] =
+                "COLLECTION ORDER SAVED SUCCESSFULLY.";
+
+            return RedirectToAction(nameof(Index), new
+            {
+                categoryId = categoryId.Value,
+                status
+            });
+        }
+
 
         // =====================================================
         // CREATE CONTENT

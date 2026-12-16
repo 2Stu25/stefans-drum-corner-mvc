@@ -258,6 +258,7 @@ namespace StefansDrumCorner.Web.Controllers
         {
             var category = await _context.ContentCategories
                 .Include(c => c.Image)
+                .Include(c => c.HeroImage)
                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (category == null)
@@ -277,7 +278,9 @@ namespace StefansDrumCorner.Web.Controllers
             [Bind("Id,Name,Subtitle,Description,ExploreLinkText,IsActive")]
             ContentCategory updatedCategory,
             IFormFile? imageFile,
-            bool removeImage = false)
+                bool removeImage = false,
+                IFormFile? heroImageFile = null,
+                bool removeHeroImage = false)
         {
             TempData["CategoryMessage"] = "EDIT ACTION WAS REACHED";
             
@@ -288,6 +291,7 @@ namespace StefansDrumCorner.Web.Controllers
 
             var category = await _context.ContentCategories
                 .Include(c => c.Image)
+                .Include(c => c.HeroImage)
                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (category == null)
@@ -356,6 +360,9 @@ namespace StefansDrumCorner.Web.Controllers
             MediaAsset? previousImage = category.Image;
             MediaAsset? uploadedImage = null;
 
+            MediaAsset? previousHeroImage = category.HeroImage;
+            MediaAsset? uploadedHeroImage = null;
+
             try
             {
                 if (imageFile != null && imageFile.Length > 0)
@@ -372,6 +379,20 @@ namespace StefansDrumCorner.Web.Controllers
                     category.Image = null;
                 }
 
+                if (heroImageFile != null && heroImageFile.Length > 0)
+                {
+                    uploadedHeroImage = await _mediaStorage.SaveFileAsync(
+                        heroImageFile,
+                        MediaType.Image);
+
+                    _context.MediaAssets.Add(uploadedHeroImage);
+                    category.HeroImage = uploadedHeroImage;
+                }
+                else if (removeHeroImage)
+                {
+                    category.HeroImage = null;
+                }
+
                 await _context.SaveChangesAsync();
             }
             catch
@@ -382,6 +403,12 @@ namespace StefansDrumCorner.Web.Controllers
                         uploadedImage.StorageKey);
                 }
 
+                if (uploadedHeroImage != null)
+                {
+                    await _mediaStorage.DeleteFileAsync(
+                        uploadedHeroImage.StorageKey);
+                }
+
                 throw;
             }
 
@@ -389,6 +416,12 @@ namespace StefansDrumCorner.Web.Controllers
                 (uploadedImage != null || removeImage))
             {
                 await DeleteImageIfUnusedAsync(previousImage);
+            }
+
+            if (previousHeroImage != null &&
+                (uploadedHeroImage != null || removeHeroImage))
+            {
+                await DeleteImageIfUnusedAsync(previousHeroImage);
             }
 
             TempData["CategoryMessage"] = "CATEGORY UPDATED SUCCESSFULLY";
@@ -929,7 +962,10 @@ namespace StefansDrumCorner.Web.Controllers
             bool usedByCategory = await _context.ContentCategories
                 .AnyAsync(c => c.ImageId == image.Id);
 
-            if (usedByContent || usedByCategory)
+            bool usedAsHeroImage = await _context.ContentCategories
+                .AnyAsync(c => c.HeroImageId == image.Id);
+
+            if (usedByContent || usedByCategory || usedAsHeroImage)
             {
                 return;
             }
