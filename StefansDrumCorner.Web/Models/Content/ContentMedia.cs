@@ -18,6 +18,9 @@ namespace StefansDrumCorner.Web.Models.Content
         public int ContentItemId { get; set; }
 
         public ContentItem ContentItem { get; set; } = null!;
+        public int? GroupId { get; set; }
+
+        public ContentMediaGroup? Group { get; set; }
 
         public int MediaAssetId { get; set; }
 

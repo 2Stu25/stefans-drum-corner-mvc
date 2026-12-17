@@ -1157,6 +1157,8 @@
 
 
 
+
+
 /* Individual remove action */
 
 .cm-remove-media-form {
@@ -1232,6 +1234,165 @@
     font-size: 11px;
     z-index: 1000;
 }
+
+/* Photo group selector */
+
+.cm-media-group-picker {
+    position: relative;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.cm-media-group-confirm {
+    width: 100%;
+}
+
+.cm-media-group-confirm > summary {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* PHOTO GROUPS section */
+
+.cm-media-group-management {
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #2b202c;
+    border: 1px solid #594359;
+    border-radius: 5px;
+}
+
+/* Section heading */
+
+.cm-media-group-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+    .cm-media-group-heading h4 {
+        margin: 0;
+        color: #d7b8d1;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+    }
+
+    .cm-media-group-heading span {
+        color: #a99ba8;
+        font-size: 11px;
+        font-weight: 400;
+    }
+
+/* Create group form */
+
+.cm-media-group-create-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .cm-media-group-create-form input {
+        flex: 1;
+        min-width: 0;
+        background: #211a23;
+        border: 1px solid #594359;
+        color: #eee5e7;
+    }
+
+        .cm-media-group-create-form input::placeholder {
+            color: #918291;
+        }
+
+    .cm-media-group-create-form button {
+        background: #493747;
+        border: 1px solid #765b73;
+        color: #e0c9dc;
+    }
+
+        .cm-media-group-create-form button:hover {
+            background: #5b4359;
+            border-color: #a27b9d;
+        }
+
+/* Existing photo groups */
+
+.cm-media-group-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.cm-media-group-item {
+    padding: 5px 9px;
+    background: rgba(116, 77, 111, 0.25);
+    border: 1px solid #684b63;
+    border-radius: 3px;
+    color: #d7b8d1;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Photo group popup */
+
+.cm-media-group-panel {
+    background: #302431;
+    border-color: #684b63;
+    color: #e8dce6;
+}
+
+.cm-media-group-panel label {
+    display: block;
+    margin-bottom: 8px;
+    color: #c9adc5;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.cm-media-group-panel select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #211a23;
+    border: 1px solid #684b63;
+    color: #e0c9dc;
+}
+
+/* Photo group indicator */
+
+.cm-media-group-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 180px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cm-media-group-indicator.is-grouped {
+    background: rgba(116, 77, 111, 0.25);
+    border: 1px solid #684b63;
+    color: #d7b8d1;
+}
+
+.cm-media-group-indicator.is-ungrouped {
+    background: rgba(128, 128, 128, 0.08);
+    border: 1px solid #51474a;
+    color: #999094;
+}
+
+
+
+
 
 .cm-remove-confirm-panel > span {
     display: block;
@@ -2208,7 +2369,7 @@
 
 .cm-media-accordion-summary {
     display: grid;
-    grid-template-columns: 18px 24px minmax(0, 1fr) auto 18px;
+    grid-template-columns: 18px 24px minmax(0, 1fr) auto auto 18px;
     align-items: center;
     gap: 10px;
     min-height: 54px;
@@ -2219,17 +2380,17 @@
     box-sizing: border-box;
 }
 
-    .cm-media-accordion-summary::-webkit-details-marker {
-        display: none;
-    }
+.cm-media-accordion-summary::-webkit-details-marker {
+    display: none;
+}
 
-    .cm-media-accordion-summary::marker {
-        content: "";
-    }
+.cm-media-accordion-summary::marker {
+    content: "";
+}
 
-    .cm-media-accordion-summary:hover {
-        background: rgba(128, 128, 128, 0.07);
-    }
+.cm-media-accordion-summary:hover {
+    background: rgba(128, 128, 128, 0.07);
+}
 
 .cm-media-position {
     color: #d49a62;
@@ -2259,9 +2420,10 @@
 }
 
 .cm-media-details {
-    color: #aaa0a3;
+    color: #a49a9d;
     font-size: 10px;
     white-space: nowrap;
+    font-weight: 400;
 }
 
 /* Expand indicator */
@@ -2391,7 +2553,7 @@
 
 @media (max-width: 600px) {
     .cm-media-accordion-summary {
-        grid-template-columns: 24px 24px minmax(0, 1fr) 18px;
+        grid-template-columns: 24px 24px minmax(0, 1fr) auto 18px;
         gap: 7px;
     }
 

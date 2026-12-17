@@ -2027,6 +2027,77 @@
                             </div>
                         }
 
+                        
+                            
+
+                            
+                            @if (selectedItem.ContentMediaGroups.Any())
+                            {
+                                <div class="cm-media-group-list">
+
+                                    @foreach (var group in selectedItem.ContentMediaGroups
+                                        .OrderBy(g => g.DisplayOrder))
+                                    {
+                                        <div class="cm-media-group-item">
+                                            @group.Title
+                                        </div>
+                                    }
+
+                                </div>
+                            }
+
+                            <!-- PHOTO GROUP MANAGEMENT -->
+                            @if (selectedItem != null)
+                            {
+                                <div class="cm-media-group-management">
+
+                                    <div class="cm-media-group-heading">
+                                        <h4>PHOTO GROUPS</h4>
+                                        <span>Create groups to organise photographs within this collection.</span>
+                                    </div>
+
+                                    <form asp-controller="Content"
+                                          asp-action="CreateMediaGroup"
+                                          method="post"
+                                          class="cm-media-group-create-form">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="contentItemId"
+                                               value="@selectedItem.Id" />
+
+                                        <input type="text"
+                                               name="title"
+                                               placeholder="New photo group name..."
+                                               maxlength="100"
+                                               required />
+
+                                        <button type="submit" class="cm-save-button">
+                                            CREATE GROUP
+                                        </button>
+
+                                    </form>
+
+                                    @if (TempData["MediaGroupError"] != null)
+                                    {
+                                        <p class="cm-media-group-error">
+                                            @TempData["MediaGroupError"]
+                                        </p>
+                                    }
+
+                                    @if (TempData["MediaGroupMessage"] != null)
+                                    {
+                                        <p class="cm-media-group-message">
+                                            @TempData["MediaGroupMessage"]
+                                        </p>
+                                    }
+
+                                </div>
+                            }
+
+
+
                     
                             <!-- EXISTING ATTACHMENTS -->
                             <div class="cm-media-subheading">
@@ -2079,6 +2150,16 @@
                                                 <span class="cm-media-filename">
                                                     @media.MediaAsset?.OriginalFileName
                                                 </span>
+
+                                                @if (media.Role == MediaRole.GalleryImage)
+                                                {
+                                                    var assignedGroup = selectedItem.ContentMediaGroups
+                                                        .FirstOrDefault(g => g.Id == media.GroupId);
+
+                                                    <span class="cm-media-group-indicator @(assignedGroup == null ? "is-ungrouped" : "is-grouped")">
+                                                        @(assignedGroup?.Title ?? "UNGROUPED")
+                                                    </span>
+                                                }
 
                                                 <span class="cm-media-details">
                                                     @media.MediaAsset?.MediaType.ToString().ToUpperInvariant()
@@ -2140,6 +2221,9 @@
                                                     </form>
                                                 }
 
+                                                    
+                                                    
+
                                                 <!-- MEDIA ACTIONS -->
                                                 <div class="cm-media-actions">
 
@@ -2150,6 +2234,10 @@
                                                             ✓ @mediaSuccessMessage
                                                         </span>
                                                     }
+
+                                                    
+                                                        
+
 
                                                     <!-- REPLACE MEDIA -->
                                                     <form asp-controller="Content"
@@ -2218,9 +2306,89 @@
                                                             </button>
                                                         }
 
+                                                        <!-- PHOTO GROUP SELECTOR -->
+                                                        @if (media.Role == MediaRole.GalleryImage)
+                                                        {
+                                                            <div class="cm-media-group-picker">
+
+                                                                <details class="cm-remove-confirm">
+
+                                                                    <summary class="cm-remove-media-button">
+                                                                        PHOTO GROUP
+                                                                    </summary>
+
+                                                                    <div class="cm-remove-confirm-panel">
+
+                                                                        <form asp-controller="Content"
+                                                                              asp-action="AssignMediaToGroup"
+                                                                              method="post"
+                                                                              class="cm-media-group-select-form">
+
+                                                                            @Html.AntiForgeryToken()
+
+                                                                            <input type="hidden"
+                                                                                   name="contentItemId"
+                                                                                   value="@selectedItem.Id" />
+
+                                                                            <input type="hidden"
+                                                                                   name="mediaId"
+                                                                                   value="@media.Id" />
+
+                                                                            <label for="mediaGroup-@media.Id">
+                                                                                ASSIGN PHOTOGRAPH TO
+                                                                            </label>
+
+                                                                            <select id="mediaGroup-@media.Id"
+                                                                                    name="groupId">
+
+                                                                                <option value=""
+                                                                                        selected="@(media.GroupId == null)">
+                                                                                    UNGROUPED
+                                                                                </option>
+
+                                                                                @foreach (var group in selectedItem.ContentMediaGroups
+                                                                                    .OrderBy(g => g.DisplayOrder))
+                                                                                {
+                                                                                    <option value="@group.Id"
+                                                                                            selected="@(media.GroupId == group.Id)">
+                                                                                        @group.Title
+                                                                                    </option>
+                                                                                }
+
+                                                                            </select>
+
+                                                                            <div class="cm-remove-confirm-actions">
+
+                                                                                <button type="button"
+                                                                                        class="cm-remove-cancel"
+                                                                                        onclick="this.closest('details').removeAttribute('open')">
+                                                                                    CANCEL
+                                                                                </button>
+
+                                                                                <button type="submit"
+                                                                                        class="cm-remove-confirm-button">
+                                                                                    SAVE GROUP
+                                                                                </button>
+
+                                                                            </div>
+
+                                                                        </form>
+
+                                                                    </div>
+
+                                                                </details>
+
+                                                            </div>
+                                                        }
+
+                                                    
                                                     </div> <!-- cm-media-actions -->
+                                                    
 
                                                 </div> <!-- cm-media-edit-row -->
+
+
+                                                
 
                                             </div>
 

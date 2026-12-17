@@ -163,6 +163,8 @@ namespace StefansDrumCorner.Web.Controllers
                     selectedItem = await _context.ContentItems
                         .Include(c => c.Category)
                             .ThenInclude(c => c!.ParentCategory)
+                        .Include(c => c.ContentMediaGroups
+                            .OrderBy(g => g.DisplayOrder))
                         .Include(c => c.ContentMedia)
                             .ThenInclude(m => m.MediaAsset)
                         .FirstOrDefaultAsync(
@@ -764,6 +766,119 @@ namespace StefansDrumCorner.Web.Controllers
                 nameof(Index),
                 new { selectedId = contentItemId });
         }
+
+
+        // =====================================================
+        // CREATE MEDIA GROUP
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateMediaGroup(
+            int contentItemId,
+            string title)
+        {
+            var contentItem = await _context.ContentItems
+                .Include(c => c.ContentMediaGroups)
+                .FirstOrDefaultAsync(c => c.Id == contentItemId);
+
+            if (contentItem == null)
+            {
+                return NotFound();
+            }
+
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                TempData["MediaGroupError"] = "Please enter a group name.";
+
+                return RedirectToAction(
+                    nameof(Index),
+                    new { selectedId = contentItemId });
+            }
+
+            int nextDisplayOrder = contentItem.ContentMediaGroups
+                .Any()
+                    ? contentItem.ContentMediaGroups.Max(g => g.DisplayOrder) + 1
+                    : 0;
+
+            var group = new ContentMediaGroup
+            {
+                ContentItemId = contentItemId,
+                Title = title.Trim(),
+                DisplayOrder = nextDisplayOrder,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+
+            _context.ContentMediaGroups.Add(group);
+
+            contentItem.UpdatedAtUtc = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["MediaGroupMessage"] = "PHOTO GROUP CREATED SUCCESSFULLY.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { selectedId = contentItemId });
+        }
+
+
+        // =====================================================
+        // ASSIGN PHOTO TO GROUP
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AssignMediaToGroup(
+            int contentItemId,
+            int mediaId,
+            int? groupId)
+        {
+            var media = await _context.ContentMedia
+                .FirstOrDefaultAsync(m =>
+                    m.Id == mediaId &&
+                    m.ContentItemId == contentItemId);
+
+            if (media == null)
+            {
+                return NotFound();
+            }
+
+            // Only gallery photographs can belong to photo groups.
+            if (media.Role != MediaRole.GalleryImage)
+            {
+                return BadRequest("Only photographs can be assigned to groups.");
+            }
+
+            // Make sure the selected group belongs to this collection.
+            if (groupId.HasValue)
+            {
+                bool groupExists = await _context.ContentMediaGroups
+                    .AnyAsync(g =>
+                        g.Id == groupId.Value &&
+                        g.ContentItemId == contentItemId);
+
+                if (!groupExists)
+                {
+                    return BadRequest("The selected photo group is invalid.");
+                }
+            }
+
+            // A null GroupId means the photograph is ungrouped.
+            media.GroupId = groupId;
+
+            await _context.SaveChangesAsync();
+
+            TempData["MediaGroupMessage"] = groupId.HasValue
+                ? "PHOTOGRAPH ASSIGNED TO GROUP."
+                : "PHOTOGRAPH REMOVED FROM GROUP.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { selectedId = contentItemId });
+        }
+
+
 
 
 
