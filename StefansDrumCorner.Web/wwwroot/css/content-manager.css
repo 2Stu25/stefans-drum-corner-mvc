@@ -1336,6 +1336,20 @@
     font-weight: 600;
 }
 
+/* Photo group feedback messages */
+
+.cm-media-group-message {
+    margin-top: 10px;
+    color: #c9adc5;
+    font-size: 11px;
+}
+
+.cm-media-group-error {
+    margin-top: 10px;
+    color: #d49a8c;
+    font-size: 11px;
+}
+
 /* Photo group popup */
 
 .cm-media-group-panel {
@@ -1360,6 +1374,7 @@
     border: 1px solid #684b63;
     color: #e0c9dc;
 }
+
 
 /* Photo group indicator */
 
@@ -1452,7 +1467,7 @@
     }
 
 
-        /* ---------------------------------------------------------
+   /* ---------------------------------------------------------
    9. ADD MEDIA
    --------------------------------------------------------- */
 
@@ -1534,7 +1549,7 @@
                 .cm-add-media-content input[type="file"]::file-selector-button:hover {
                     border-color: var(--cm-blue);
                 }
-        /* ---------------------------------------------------------
+   /* ---------------------------------------------------------
    10. FORM ACTIONS
    --------------------------------------------------------- */
 
@@ -2728,11 +2743,11 @@
             transition: color 0.2s ease, border-color 0.2s ease;
         }
 
-            .cm-delete-button:hover {
-                background: transparent;
-                color: #fff;
-                border-color: #d49a72;
-            }
+        .cm-delete-button:hover {
+            background: transparent;
+            color: #fff;
+            border-color: #d49a72;
+        }
 
 
         @media (max-width: 600px) {

@@ -1,0 +1,2682 @@
+﻿
+/* =========================================================
+   STEFAN'S DRUM CORNER
+   CONTENT MANAGER REDESIGN
+
+   Version: 1.0
+   Purpose: New visual foundation and organised CSS structure
+   ========================================================= */
+
+
+/* =========================================================
+
+TABLE OF CONTENTS
+
+01. DESIGN FOUNDATION
+    01.1 Colour Palette
+    01.2 Workspace Base
+
+02. APPLICATION HEADER
+    02.1 Top Bar
+    02.2 Brand and Navigation
+
+03. MAIN WORKSPACE LAYOUT
+    03.1 Three Panel Grid
+    03.2 Panel Placement
+
+04. WORKSPACE SIDEBAR
+    04.1 Sidebar Foundation
+    04.2 Category Tree
+    04.3 Hierarchy Editing
+    04.4 Category Levels
+    04.5 Selected Category
+    04.6 Publication Filters
+    04.7 Personal Emblem
+
+05. CONTENT LIBRARY
+    05.1 Panel Heading
+    05.2 Create Button
+    05.3 Content List
+    05.4 Collection Rows
+    05.5 Publication Status
+    05.6 Empty Content State
+
+06. EDIT CONTENT PANEL
+    06.1 Panel Heading
+    06.2 Properties Form
+    06.3 Form Fields
+    06.4 Description Editor
+    06.5 Equipment Specifications
+    06.6 Publication Controls
+    06.7 Empty Properties State
+
+07. CATEGORY MANAGEMENT
+    07.1 Category Creation and Editing
+    07.2 Category Image
+    07.3 Delete Category Modal
+
+08. MEDIA MANAGEMENT
+    08.1 Attached Files
+    08.2 Photo Groups
+    08.3 Add Media
+    08.4 Media Ordering
+    08.5 Full Width Media Footer
+
+09. BUTTONS AND ACTIONS
+    09.1 Shared Button Styles
+    09.2 Form Actions
+
+10. DRAG AND DROP
+    10.1 Category Hierarchy
+    10.2 Collection Ordering
+    10.3 Photo Ordering
+    10.4 Visual Drag States
+
+11. CONFIRMATION PANELS AND MODALS
+    11.1 Remove Confirmation
+    11.2 Media Group Confirmation
+    11.3 Hierarchy Move Confirmation
+    11.4 General Modals
+
+12. STATUS AND FEEDBACK
+    12.1 Success Messages
+    12.2 Error Messages
+    12.3 Status Indicators
+    12.4 Bottom Status Bar
+
+13. RESPONSIVE DESIGN
+    13.1 Desktop
+    13.2 Medium Screens
+    13.3 Tablet
+    13.4 Mobile
+    13.5 Small Mobile
+
+14. ACCESSIBILITY AND INTERACTION
+    14.1 Focus States
+    14.2 Hover States
+    14.3 Disabled States
+
+
+   ========================================================= */
+
+
+/* =========================================================
+   01. DESIGN FOUNDATION
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   01.1 COLOUR VARIABLES
+   --------------------------------------------------------- */
+
+.cm-workspace {
+    /* Core surfaces */
+
+    --cm-bg: #292629;
+    --cm-panel: #343034;
+    --cm-panel-light: #3d383d;
+    --cm-sidebar: #302c30;
+    --cm-border: #504950;
+    /* Text */
+
+    --cm-text: #e9e1d2;
+    --cm-muted: #aaa39f;
+    /* SDC palette */
+
+    --cm-ruby: #690d25;
+    --cm-purple: #51236f;
+    --cm-emerald: #07543b;
+    --cm-gold: #b77b38;
+    --cm-midnight: #182447;
+    /* Lighter accents for text and icons */
+
+    --cm-ruby-light: #b76a7a;
+    --cm-purple-light: #a58ab5;
+    --cm-emerald-light: #75b99a;
+    --cm-gold-light: #d7ad72;
+    --cm-midnight-light: #8793b5;
+    /* Temporary compatibility with existing CSS */
+
+    --cm-blue: var(--cm-midnight-light);
+    --cm-green: var(--cm-emerald-light);
+    --cm-orange: var(--cm-gold-light);
+    --cm-red: var(--cm-ruby-light);
+    /* Workspace foundation */
+
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background: var(--cm-bg);
+    color: var(--cm-text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+}
+
+
+/* ---------------------------------------------------------
+   01.2 TYPOGRAPHY
+   --------------------------------------------------------- */
+
+/* Clean typography will be defined per component.
+   Inter remains the primary Content Manager font. */
+
+
+/* ---------------------------------------------------------
+   01.3 SHARED SURFACES AND BORDERS
+   --------------------------------------------------------- */
+
+/* Shared surface styles will be established as components
+   are transferred into the new stylesheet. */
+
+
+/* ---------------------------------------------------------
+   01.4 SHARED SPACING
+   --------------------------------------------------------- */
+
+/* Shared spacing rules will be introduced during
+   component consolidation. */
+
+
+/* =========================================================
+   02. APPLICATION HEADER
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   02.1 HEADER LAYOUT
+   --------------------------------------------------------- */
+
+.cm-topbar {
+    display: flex;
+    flex-direction: column;
+    background: var(--cm-panel);
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.cm-topbar-main {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    min-height: 59px;
+    padding: 0 24px;
+}
+
+
+/* ---------------------------------------------------------
+   02.2 SDC BRANDING
+   --------------------------------------------------------- */
+
+.cm-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--cm-text);
+    white-space: nowrap;
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.cm-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    border: 1px solid var(--cm-gold);
+    border-radius: 4px;
+    color: var(--cm-gold-light);
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+
+/* ---------------------------------------------------------
+   02.3 APPLICATION TITLE
+   --------------------------------------------------------- */
+
+.cm-app-title {
+    color: var(--cm-muted);
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    white-space: nowrap;
+}
+
+
+/* ---------------------------------------------------------
+   02.4 ADMIN LABEL
+   --------------------------------------------------------- */
+
+.cm-admin-label {
+    margin-left: auto;
+    padding: 6px 10px;
+    border: 1px solid var(--cm-border);
+    border-radius: 3px;
+    color: var(--cm-muted);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+
+/* ---------------------------------------------------------
+   02.5 TOP NAVIGATION
+   --------------------------------------------------------- */
+
+.cm-top-menu {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    min-height: 35px;
+    padding: 0 24px;
+    border-top: 1px solid var(--cm-border);
+}
+
+.cm-top-menu a {
+    color: var(--cm-muted);
+    font-size: 11px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.cm-top-menu a:hover {
+    color: var(--cm-text);
+}
+
+.cm-top-menu .cm-top-menu-active {
+    color: var(--cm-gold-light);
+}
+
+
+/* =========================================================
+   03. MAIN WORKSPACE LAYOUT
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   03.1 THREE PANEL GRID
+   --------------------------------------------------------- */
+
+.cm-main {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.75fr) minmax(270px, 1.15fr) minmax(360px, 1.5fr);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-height: 650px;
+    align-items: stretch;
+}
+
+
+/* ---------------------------------------------------------
+   03.2 LEFT WORKSPACE PANEL
+   --------------------------------------------------------- */
+
+.cm-sidebar {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+
+/* ---------------------------------------------------------
+   03.3 MIDDLE CONTENT LIBRARY PANEL
+   --------------------------------------------------------- */
+
+.cm-content-panel {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+    background: var(--cm-panel);
+}
+
+
+/* ---------------------------------------------------------
+   03.4 RIGHT EDIT CONTENT COLUMN
+   --------------------------------------------------------- */
+
+.cm-right-column {
+    grid-column: 3;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--cm-panel-light);
+}
+
+
+/* ---------------------------------------------------------
+   03.5 CATEGORY MANAGER
+   --------------------------------------------------------- */
+
+.cm-properties-panel {
+    min-width: 0;
+}
+
+
+/* ---------------------------------------------------------
+   03.6 MEDIA FOOTER
+   --------------------------------------------------------- */
+
+.cm-media-footer {
+    width: 100%;
+    min-width: 0;
+    margin-top: 0;
+}
+
+
+
+/* =====================================================
+   04. WORKSPACE SIDEBAR
+   ===================================================== */
+
+
+/* SIDEBAR FOUNDATION */
+
+.cm-sidebar-heading,
+.cm-filter-heading,
+.cm-category-heading {
+    padding: 0 9px;
+    color: var(--cm-muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+}
+
+.cm-category-heading {
+    margin-top: 29px;
+    color: var(--cm-gold-light);
+}
+
+.cm-category-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 9px 15px;
+}
+
+.cm-category-create,
+.cm-category-action {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 0;
+    background: transparent;
+    border: 0;
+    color: var(--cm-emerald-light) !important;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.cm-category-create:hover,
+.cm-category-action:hover {
+    color: var(--cm-text) !important;
+}
+
+
+/* CATEGORY TREE */
+
+.cm-category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Main category groups */
+
+.cm-category-group {
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.cm-category-summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 7px 9px;
+    color: var(--cm-text);
+    font-size: 15px;
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.2s ease;
+}
+
+.cm-category-summary::-webkit-details-marker {
+    display: none;
+}
+
+.cm-category-summary:hover {
+    background: var(--cm-panel-light);
+}
+
+
+/* Expand and collapse indicator */
+
+.cm-category-chevron {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-right: 1.5px solid var(--cm-muted);
+    border-bottom: 1.5px solid var(--cm-muted);
+    transform: rotate(-45deg);
+    transition: transform 0.2s ease;
+}
+
+.cm-category-group[open] > .cm-category-summary .cm-category-chevron {
+    transform: rotate(45deg);
+}
+
+
+/* Category names */
+
+.cm-category-name,
+.cm-subcategory-link {
+    text-decoration: none;
+}
+
+.cm-category-summary > .cm-category-name {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    padding: 5px 9px;
+    overflow: hidden;
+    color: var(--cm-text) !important;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 4px;
+}
+
+.cm-category-name:hover {
+    color: #ffffff !important;
+}
+
+
+/* Child category links */
+
+.cm-subcategory-link {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    gap: 9px;
+    padding: 6px 9px;
+    color: var(--cm-text) !important;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: 4px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cm-subcategory-link:hover {
+    background: var(--cm-panel-light);
+    color: #ffffff !important;
+}
+
+.cm-category-link-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* Hierarchy indentation */
+
+.cm-category-subcategories {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 5px 9px 18px;
+}
+
+
+/* HIERARCHY EDITING */
+
+.cm-drag-handle {
+    display: none;
+    flex-shrink: 0;
+    width: 20px;
+    color: var(--cm-muted);
+    font-size: 19px;
+    line-height: 1;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+}
+
+.cm-drag-handle:active {
+    cursor: grabbing;
+}
+
+/* Show handles only during hierarchy editing */
+
+.cm-hierarchy-edit-mode .cm-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    cursor: grab;
+}
+
+.cm-hierarchy-edit-mode .cm-drag-handle:active {
+    cursor: grabbing;
+}
+
+/* Prevent category navigation while editing */
+
+.cm-hierarchy-edit-mode .cm-category-name,
+.cm-hierarchy-edit-mode .cm-subcategory-link {
+    cursor: default;
+}
+
+
+/* HIERARCHY DRAG AND DROP FEEDBACK */
+
+.cm-dragging {
+    opacity: 0.4;
+}
+
+.cm-drop-before {
+    box-shadow: inset 0 2px 0 var(--cm-gold);
+}
+
+.cm-drop-after {
+    box-shadow: inset 0 -2px 0 var(--cm-gold);
+}
+
+.cm-drop-into {
+    outline: 2px solid var(--cm-gold);
+    outline-offset: -2px;
+    background: var(--cm-panel-light);
+}
+
+
+/* Main category child group */
+
+.cm-category-group:not(.cm-category-level-sub):not(.cm-category-level-section) > .cm-category-subcategories {
+    margin: 5px 4px 10px 9px;
+    padding: 5px 5px 7px 9px;
+    border: none;
+    border-left: 2px solid var(--cm-border);
+    border-radius: 0;
+    background: transparent;
+}
+
+
+/* SUBCATEGORY LEVEL */
+
+.cm-category-level-sub {
+    margin: 4px 0;
+    padding: 2px 5px;
+    border: 1px solid var(--cm-border);
+    border-radius: 5px;
+    background: var(--cm-bg);
+}
+
+.cm-category-level-sub > .cm-category-summary {
+    min-height: 44px;
+    padding-left: 7px;
+}
+
+
+/* Sections belonging to a SUBcategory */
+
+.cm-category-level-sub > .cm-category-subcategories {
+    margin: 3px 0 6px 12px;
+    padding: 5px 5px 7px 10px;
+    border: 1px solid var(--cm-purple);
+    border-left: 3px solid var(--cm-purple-light);
+    border-radius: 4px;
+    background: rgba(81, 35, 111, 0.12);
+}
+
+
+/* SECTION LEVEL */
+
+.cm-category-level-section {
+    margin: 2px 0;
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.cm-category-level-section > .cm-category-summary {
+    min-height: 42px;
+    padding-left: 5px;
+}
+
+/* Section links without children */
+
+.cm-subcategory-link.cm-category-level-section {
+    min-height: 42px;
+}
+
+
+/* Group of subsections belonging to a section */
+
+.cm-category-level-section > .cm-category-subcategories {
+    margin: 3px 0 7px 5px;
+    padding: 5px 5px 7px 13px;
+    border: 1px solid var(--cm-border);
+    border-left: 3px solid var(--cm-purple-light);
+    border-radius: 5px;
+    background: var(--cm-bg);
+}
+
+
+/* SUBSECTION LEVEL */
+
+.cm-subcategory-link.cm-category-level-subsection {
+    min-height: 39px;
+    padding-left: 12px;
+    color: var(--cm-muted) !important;
+    font-size: 14px;
+}
+
+
+/* CATEGORY LEVEL LABELS */
+
+.cm-category-type {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 66px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+}
+
+/* MAIN: Ruby Red */
+
+.cm-category-type-main {
+    border-color: var(--cm-ruby);
+    background: rgba(105, 13, 37, 0.3);
+    color: var(--cm-ruby-light);
+}
+
+/* SUB: Champagne Gold */
+
+.cm-category-type-sub {
+    border-color: var(--cm-gold);
+    background: rgba(183, 123, 56, 0.12);
+    color: var(--cm-gold-light);
+}
+
+/* SECTION: Royal Purple */
+
+.cm-category-type-section {
+    border-color: var(--cm-purple);
+    background: rgba(81, 35, 111, 0.22);
+    color: var(--cm-purple-light);
+}
+
+/* SUBSECTION: Emerald Green */
+
+.cm-category-type-subsection {
+    border-color: var(--cm-emerald);
+    background: rgba(7, 84, 59, 0.2);
+    color: var(--cm-emerald-light);
+}
+
+/* ALL label */
+
+.cm-category-type-all {
+    border-color: var(--cm-border);
+    background: var(--cm-panel);
+    color: var(--cm-text);
+}
+
+
+/* CATEGORY COUNTS */
+
+.cm-category-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 23px;
+    height: 23px;
+    padding: 0 5px;
+    border-radius: 12px;
+    background: var(--cm-panel);
+    color: var(--cm-muted);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* SELECTED CATEGORY */
+
+.cm-category-selected {
+    background: rgba(24, 36, 71, 0.35);
+    color: #ffffff !important;
+    border: 1px solid var(--cm-midnight-light);
+    box-shadow: inset 0 0 0 1px rgba(135, 147, 181, 0.12);
+}
+
+/* Preserve selected appearance on hover */
+
+.cm-category-name.cm-category-selected:hover,
+.cm-subcategory-link.cm-category-selected:hover {
+    background: rgba(24, 36, 71, 0.45);
+    color: #ffffff !important;
+}
+
+
+/* PUBLICATION FILTERS */
+
+.cm-filter-heading {
+    margin-top: 0;
+    color: var(--cm-gold-light);
+}
+
+.cm-filter-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 12px;
+}
+
+.cm-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 8px 11px;
+    border-left: 2px solid transparent;
+    color: var(--cm-muted) !important;
+    font-size: 11px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cm-nav-item:hover {
+    background: var(--cm-panel-light);
+    color: var(--cm-text) !important;
+}
+
+.cm-nav-item.cm-filter-active {
+    background: rgba(105, 13, 37, 0.2);
+    border-left-color: var(--cm-ruby-light);
+    color: var(--cm-text) !important;
+}
+
+.cm-filter-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.cm-filter-dot-draft {
+    background: var(--cm-gold-light);
+}
+
+.cm-filter-dot-published {
+    background: var(--cm-emerald-light);
+}
+
+
+/* =====================================================
+   05. CONTENT LIBRARY
+   ===================================================== */
+
+.cm-content-panel {
+    min-width: 0;
+    background: var(--cm-panel);
+    border-right: 1px solid var(--cm-border);
+}
+
+
+/* PANEL HEADING */
+
+.cm-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 25px 21px 20px;
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.cm-panel-heading-main {
+    min-width: 0;
+}
+
+.cm-panel-section-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--cm-ruby-light);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+}
+
+.cm-panel-title {
+    margin: 0;
+    overflow: hidden;
+    color: var(--cm-text);
+    font-family: 'Oswald', sans-serif;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cm-panel-description {
+    margin-top: 6px;
+    color: var(--cm-muted);
+    font-size: 10px;
+}
+
+
+/* CREATE BUTTON */
+
+.cm-new-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid var(--cm-emerald);
+    border-radius: 3px;
+    color: var(--cm-emerald-light) !important;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.cm-new-button:hover {
+    background: rgba(7, 84, 59, 0.18);
+    border-color: var(--cm-emerald-light);
+    color: var(--cm-text) !important;
+}
+
+/* Active category creation mode */
+
+.cm-new-button.cm-new-button-active {
+    background: var(--cm-emerald);
+    color: #ffffff !important;
+    border-color: var(--cm-emerald);
+}
+
+.cm-new-button.cm-new-button-active:hover {
+    background: #096b4a;
+    color: #ffffff !important;
+    border-color: #096b4a;
+}
+
+
+/* CONTENT LIST */
+
+.cm-content-list {
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* CONTENT COLLECTION ROW */
+
+.cm-content-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 73px;
+    padding: 13px 19px;
+    border-bottom: 1px solid var(--cm-border);
+    border-left: 2px solid transparent;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cm-content-item:hover {
+    background: var(--cm-panel-light);
+}
+
+.cm-content-item.cm-content-item-selected {
+    background: rgba(24, 36, 71, 0.38);
+    border-left-color: var(--cm-midnight-light);
+}
+
+
+/* COLLECTION TITLE AND CATEGORY */
+
+.cm-item-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 7px;
+}
+
+.cm-item-title {
+    overflow: hidden;
+    color: var(--cm-text);
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cm-item-category {
+    overflow: hidden;
+    color: var(--cm-muted);
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* COLLECTION METADATA */
+
+.cm-item-meta {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 10px;
+}
+
+
+/* PUBLICATION STATUS */
+
+.cm-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.cm-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cm-muted);
+}
+
+.cm-status-published {
+    color: var(--cm-emerald-light);
+}
+
+.cm-status-published .cm-status-dot {
+    background: var(--cm-emerald-light);
+}
+
+.cm-status-draft {
+    color: var(--cm-gold-light);
+}
+
+.cm-status-draft .cm-status-dot {
+    background: var(--cm-gold-light);
+}
+
+.cm-status-archived {
+    color: var(--cm-muted);
+}
+
+
+/* ROW CHEVRON */
+
+.cm-item-chevron {
+    color: var(--cm-muted);
+    font-size: 19px;
+}
+
+
+/* EMPTY CONTENT STATE */
+
+.cm-empty {
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.cm-empty-title {
+    color: var(--cm-text);
+    font-family: 'Oswald', sans-serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.cm-empty p {
+    margin: 10px 0 20px;
+    color: var(--cm-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   06. EDIT CONTENT PANEL
+   ===================================================== */
+
+.cm-properties-panel {
+    min-width: 0;
+    padding: 18px;
+    background: var(--cm-panel-light);
+}
+
+/* 06.1 PANEL HEADING CARD */
+
+.cm-properties-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 21px;
+    background: var(--cm-panel);
+    border: 1px solid var(--cm-border);
+    border-radius: 6px;
+}
+
+.cm-properties-title {
+    margin: 0;
+    color: var(--cm-text);
+    font-family: 'Oswald', sans-serif;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.cm-item-number {
+    color: var(--cm-muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* -----------------------------------------------------
+   NEW CATEGORY HEADER LAYOUT
+   ----------------------------------------------------- */
+
+#newCategoryForm .cm-properties-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+}
+
+#newCategoryForm .cm-properties-header h2.cm-properties-title {
+    white-space: nowrap;
+    width: auto;
+    margin: 0;
+}
+
+#newCategoryForm .cm-properties-header #newCategoryDescription {
+    display: block;
+    width: 100%;
+    margin: 0;
+    color: var(--cm-muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+#newCategoryForm .cm-properties-header #newCategoryDescription strong {
+    color: var(--cm-text);
+    font-weight: 600;
+}
+
+
+/* 06.2 PROPERTIES FORM AND SECTION CARDS */
+
+.cm-properties-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 14px;
+}
+
+/* PROPERTY SECTION CARDS */
+
+.cm-property-section {
+    padding: 21px;
+    background: var(--cm-panel);
+    border: 1px solid var(--cm-border);
+    border-radius: 6px;
+}
+
+.cm-property-section-heading {
+    margin-bottom: 19px;
+    color: var(--cm-gold-light);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+}
+
+
+/* CATEGORY CREATION MODE */
+
+.cm-category-creation-active {
+    background: rgba(7, 84, 59, 0.10);
+    border: 1px solid rgba(117, 185, 154, 0.4);
+    border-radius: 6px;
+}
+
+.cm-properties-header.cm-category-creation-active {
+    padding: 20px 21px;
+    background: rgba(7, 84, 59, 0.16);
+    border: 1px solid rgba(117, 185, 154, 0.5);
+}
+
+
+/* CATEGORY EDIT MODE */
+
+.cm-category-edit-active {
+    background: rgba(7, 84, 59, 0.12);
+    border-color: rgba(117, 185, 154, 0.35);
+}
+
+
+/* CATEGORY HIERARCHY EDIT MODE BACKGROUNDS */
+
+/* MAIN: Ruby Red */
+
+.cm-category-edit-main {
+    background: rgba(105, 13, 37, 0.13);
+}
+
+/* SUB: Champagne Gold */
+
+.cm-category-edit-sub {
+    background: rgba(183, 123, 56, 0.10);
+}
+
+/* SECTION: Royal Purple */
+
+.cm-category-edit-section {
+    background: rgba(81, 35, 111, 0.14);
+}
+
+/* SUBSECTION: Emerald Green */
+
+.cm-category-edit-subsection {
+    background: rgba(7, 84, 59, 0.12);
+}
+
+
+/* -----------------------------------------------------
+   06.3 FORM FIELDS
+   ----------------------------------------------------- */
+
+.cm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 17px;
+}
+
+.cm-field:last-child {
+    margin-bottom: 0;
+}
+
+.cm-field label,
+.cm-featured-field label {
+    color: var(--cm-muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.cm-field input:not([type="file"]),
+.cm-field select,
+.cm-field textarea {
+    width: 100%;
+    min-height: 38px;
+    padding: 9px 11px;
+    border: 1px solid var(--cm-border);
+    border-radius: 4px;
+    outline: none;
+    background: var(--cm-bg);
+    color: var(--cm-text);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    box-shadow: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.cm-field textarea {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.cm-field input:focus,
+.cm-field select:focus,
+.cm-field textarea:focus {
+    border-color: var(--cm-midnight-light);
+}
+
+.cm-field select {
+    cursor: pointer;
+}
+
+.cm-field select option {
+    background: var(--cm-bg);
+    color: var(--cm-text);
+}
+
+
+/* -----------------------------------------------------
+   06.5 EQUIPMENT SPECIFICATIONS
+   ----------------------------------------------------- */
+
+.cm-specification-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--cm-border);
+    border-radius: 5px;
+    background: rgba(81, 35, 111, 0.12);
+}
+
+.cm-specification-row .cm-field {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+
+
+/* =====================================================
+   07. PUBLICATION CONTROLS
+   ===================================================== */
+
+.cm-publication-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 25px;
+}
+
+.cm-status-field {
+    flex: 1;
+    max-width: 220px;
+}
+
+.cm-featured-field {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+}
+
+.cm-featured-field label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+}
+
+.cm-featured-field input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--cm-emerald-light);
+    cursor: pointer;
+}
+
+/* =====================================================
+   08. CATEGORY MANAGEMENT
+   ===================================================== */
+
+
+/* -----------------------------------------------------
+   CATEGORY DELETE CONFIRMATION
+   ----------------------------------------------------- */
+
+.cm-delete-modal {
+    width: min(440px, calc(100% - 32px));
+    padding: 0;
+    border: 1px solid var(--cm-border);
+    border-radius: 6px;
+    background: var(--cm-panel-light);
+    color: var(--cm-text);
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+.cm-delete-modal::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+}
+
+.cm-delete-modal-content {
+    padding: 26px;
+}
+
+.cm-delete-modal-content h3 {
+    margin: 0 0 20px;
+    color: var(--cm-text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+}
+
+.cm-delete-modal-content p {
+    margin: 0 0 14px;
+    color: var(--cm-muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.cm-delete-modal-content strong {
+    color: var(--cm-text);
+    font-weight: 600;
+}
+
+.cm-delete-modal-content .cm-delete-warning {
+    margin-top: 20px;
+    padding: 12px 14px;
+    border-left: 2px solid var(--cm-ruby-light);
+    background: var(--cm-panel);
+    color: var(--cm-muted);
+    font-size: 10px;
+}
+
+.cm-delete-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+/* Cancel */
+
+.cm-delete-modal .cm-cancel-button {
+    color: var(--cm-muted) !important;
+    border-color: var(--cm-border);
+}
+
+.cm-delete-modal .cm-cancel-button:hover {
+    background: var(--cm-panel);
+    color: var(--cm-text) !important;
+    border-color: var(--cm-muted);
+}
+
+/* Permanent delete */
+
+.cm-delete-confirm-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 35px;
+    padding: 0 15px;
+    border: 1px solid rgba(183, 106, 122, 0.5);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cm-ruby-light);
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.cm-delete-confirm-button:hover {
+    background: rgba(105, 13, 37, 0.18);
+    color: var(--cm-text);
+    border-color: var(--cm-ruby-light);
+}
+
+
+
+/* -----------------------------------------------------
+   SIDEBAR PERSONAL EMBLEM
+   ----------------------------------------------------- */
+
+.cm-sidebar-emblem {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    flex: 1;
+    min-height: 100px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px 12px 12px;
+    margin-top: auto;
+    pointer-events: none;
+}
+
+.cm-sidebar-emblem img {
+    display: block;
+    width: 110px;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    opacity: 0.28;
+}
+
+@media (max-width: 600px) {
+    .cm-sidebar-emblem {
+        min-height: 0;
+        padding: 12px 0 0;
+    }
+
+    .cm-sidebar-emblem img {
+        width: 65px;
+    }
+}
+
+
+
+
+
+/* =====================================================
+   09. MEDIA MANAGEMENT
+   ===================================================== */
+
+
+/* -----------------------------------------------------
+   09.1 ATTACHED FILES
+   ----------------------------------------------------- */
+
+.cm-attached-media {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.cm-attached-media .cm-property-section-heading {
+    margin-bottom: 9px;
+}
+
+.cm-media-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.cm-media-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 29px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.cm-media-row:last-child {
+    border-bottom: 0;
+}
+
+.cm-media-info {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+}
+
+.cm-media-role {
+    flex-shrink: 0;
+    color: var(--cm-gold-light);
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.cm-media-filename {
+    overflow: hidden;
+    color: var(--cm-text);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cm-replace-media-form,
+.cm-remove-media-form {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+
+.cm-media-details {
+    color: var(--cm-muted);
+    font-size: 9px;
+    white-space: nowrap;
+    text-align: right;
+}
+
+/* =====================================================
+   FULL WIDTH MEDIA FOOTER
+   ===================================================== */
+
+.cm-media-footer {
+    display: block;
+    background: var(--cm-panel);
+    border-top: 1px solid var(--cm-border);
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.cm-media-footer-existing {
+    min-width: 0;
+    padding: 18px 22px;
+}
+
+.cm-media-footer-heading {
+    margin-bottom: 16px;
+    color: var(--cm-gold-light);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+}
+
+.cm-media-subheading {
+    margin: 14px 0 10px;
+    color: var(--cm-muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.cm-media-footer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cm-media-footer-row {
+    display: grid;
+    grid-template-columns: auto minmax(100px, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.cm-media-footer-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.cm-media-footer-row .cm-media-filename {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--cm-text);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+.cm-media-footer-row .cm-media-details {
+    color: var(--cm-muted);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+/* Attached file accordion */
+
+.cm-media-accordion {
+    border: 1px solid var(--cm-border);
+    border-radius: 5px;
+    background: var(--cm-panel-light);
+    overflow: hidden;
+}
+
+.cm-no-media {
+    padding: 10px 0;
+    color: var(--cm-muted);
+    font-size: 10px;
+}
+
+/* Add files */
+
+.cm-add-media-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+}
+
+.cm-media-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+}
+
+.cm-media-footer-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.cm-media-file-types {
+    display: block;
+    margin-top: 9px;
+    color: var(--cm-muted);
+    font-size: 9px;
+}
+
+/* Status and footer actions */
+
+.cm-media-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.cm-save-confirmation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cm-emerald-light);
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+}
+
+.cm-save-confirmation-icon {
+    font-size: 12px;
+}
+
+
+
+/* -----------------------------------------------------
+   09.2 PHOTO GROUPS
+   ----------------------------------------------------- */
+
+/* Group management card */
+
+.cm-media-group-management {
+    padding: 16px;
+    margin-bottom: 16px;
+    background: rgba(81, 35, 111, 0.13);
+    border: 1px solid rgba(165, 138, 181, 0.35);
+    border-radius: 6px;
+}
+
+/* Section heading */
+
+.cm-media-group-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.cm-media-group-heading h4 {
+    margin: 0;
+    color: var(--cm-purple-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.cm-media-group-heading span {
+    color: var(--cm-muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+/* Create group form */
+
+.cm-media-group-create-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cm-media-group-create-form input {
+    flex: 1;
+    min-width: 0;
+    background: var(--cm-bg);
+    border: 1px solid rgba(165, 138, 181, 0.4);
+    color: var(--cm-text);
+}
+
+.cm-media-group-create-form input::placeholder {
+    color: var(--cm-muted);
+}
+
+.cm-media-group-create-form button {
+    background: rgba(81, 35, 111, 0.55);
+    border: 1px solid var(--cm-purple-light);
+    color: var(--cm-text);
+}
+
+.cm-media-group-create-form button:hover {
+    background: var(--cm-purple);
+    border-color: var(--cm-purple-light);
+}
+
+/* Existing photo groups */
+
+.cm-media-group-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.cm-media-group-item {
+    padding: 5px 9px;
+    background: rgba(81, 35, 111, 0.35);
+    border: 1px solid rgba(165, 138, 181, 0.5);
+    border-radius: 4px;
+    color: var(--cm-purple-light);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Group feedback messages */
+
+.cm-media-group-message {
+    margin-top: 10px;
+    color: var(--cm-emerald-light);
+    font-size: 11px;
+}
+
+.cm-media-group-error {
+    margin-top: 10px;
+    color: var(--cm-ruby-light);
+    font-size: 11px;
+}
+
+/* Photo group selector */
+
+.cm-media-group-picker {
+    position: relative;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.cm-media-group-confirm {
+    width: 100%;
+}
+
+.cm-media-group-confirm > summary {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Photo group popup */
+
+.cm-media-group-panel {
+    background: var(--cm-panel);
+    border-color: var(--cm-purple-light);
+    color: var(--cm-text);
+}
+
+.cm-media-group-panel label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--cm-purple-light);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.cm-media-group-panel select {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--cm-bg);
+    border: 1px solid rgba(165, 138, 181, 0.5);
+    color: var(--cm-text);
+}
+
+/* Photo group indicator */
+
+.cm-media-group-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 180px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cm-media-group-indicator.is-grouped {
+    background: rgba(81, 35, 111, 0.35);
+    border: 1px solid rgba(165, 138, 181, 0.5);
+    color: var(--cm-purple-light);
+}
+
+.cm-media-group-indicator.is-ungrouped {
+    background: rgba(128, 128, 128, 0.08);
+    border: 1px solid var(--cm-border);
+    color: var(--cm-muted);
+}
+
+
+/* -----------------------------------------------------
+   09.3 ADD MEDIA
+   ----------------------------------------------------- */
+
+.cm-add-media {
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+.cm-add-media-details {
+    width: 100%;
+}
+
+.cm-add-media-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    cursor: pointer;
+    list-style: none;
+}
+
+.cm-add-media-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.cm-add-media-title {
+    color: var(--cm-emerald-light);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.cm-add-media-hint {
+    color: var(--cm-muted);
+    font-size: 10px;
+}
+
+.cm-add-media-toggle:hover .cm-add-media-title {
+    color: var(--cm-text);
+}
+
+.cm-add-media-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 18px;
+}
+
+.cm-upload-description {
+    margin: 8px 0 0;
+    color: var(--cm-muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+}
+
+.cm-add-media-content input[type="file"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--cm-border);
+    border-radius: 4px;
+    background: var(--cm-bg);
+    color: var(--cm-muted);
+    font-size: 10px;
+}
+
+.cm-add-media-content input[type="file"]::file-selector-button {
+    padding: 6px 10px;
+    margin-right: 10px;
+    border: 1px solid var(--cm-border);
+    border-radius: 4px;
+    background: var(--cm-panel);
+    color: var(--cm-text);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.cm-add-media-content input[type="file"]::file-selector-button:hover {
+    border-color: var(--cm-emerald-light);
+}
+
+
+/* -----------------------------------------------------
+   SHARED FORM ACTIONS
+   ----------------------------------------------------- */
+
+.cm-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 17px 25px;
+    margin-top: auto;
+    background: var(--cm-panel);
+    border-top: 1px solid var(--cm-border);
+}
+
+.cm-cancel-button,
+.cm-save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 35px;
+    padding: 0 15px;
+    border: 1px solid var(--cm-border);
+    border-radius: 4px;
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.cm-cancel-button {
+    color: var(--cm-muted) !important;
+}
+
+.cm-cancel-button:hover {
+    border-color: var(--cm-muted);
+    color: var(--cm-text) !important;
+}
+
+.cm-save-button {
+    border-color: rgba(117, 185, 154, 0.45);
+    color: var(--cm-emerald-light);
+}
+
+.cm-save-button:hover {
+    background: rgba(7, 84, 59, 0.18);
+    border-color: var(--cm-emerald-light);
+    color: var(--cm-text);
+}
+
+.cm-content-save-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+
+/* -----------------------------------------------------
+   09.4 MEDIA ORDERING
+   ----------------------------------------------------- */
+
+
+
+/* Drag handle */
+
+.cm-media-drag-handle {
+    color: var(--cm-gold-light);
+    cursor: grab;
+    transition: color 150ms ease;
+}
+
+.cm-media-drag-handle:active {
+    cursor: grabbing;
+}
+
+.cm-media-drag-grip {
+    font-size: 19px;
+    line-height: 1;
+}
+
+/* Position number */
+
+.cm-media-position {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 38px;
+    color: var(--cm-gold-light);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    border: 0;
+}
+
+/* Dragging attachment */
+
+.cm-media-accordion.is-dragging {
+    opacity: 0.45;
+    border: 1px solid var(--cm-gold);
+    background: rgba(183, 123, 56, 0.12);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+    transform: scale(0.985);
+}
+
+/* Drop target */
+
+.cm-media-accordion.is-drop-target {
+    border-color: var(--cm-gold);
+    background: rgba(183, 123, 56, 0.10);
+    box-shadow: inset 0 0 0 1px rgba(183, 123, 56, 0.3);
+}
+
+.cm-media-accordion.is-drop-target .cm-media-position {
+    color: var(--cm-gold-light);
+}
+
+/* Save photo order */
+
+.cm-save-media-order-form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+}
+
+/* -----------------------------------------------------
+   09.5 CONFIRMATION PANELS
+   ----------------------------------------------------- */
+
+/* Individual remove action */
+
+.cm-remove-media-form {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.cm-remove-confirm {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+}
+
+.cm-remove-confirm summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.cm-remove-confirm summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Confirmation trigger */
+
+.cm-workspace .cm-remove-media-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 35px;
+    padding: 0 15px;
+    border: 1px solid var(--cm-border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cm-gold-light);
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.cm-remove-media-button:hover {
+    background: transparent;
+    color: var(--cm-text);
+    border-color: var(--cm-gold);
+}
+
+/* Confirmation popup */
+
+.cm-remove-confirm-panel {
+    position: absolute !important;
+    bottom: calc(100% + 8px);
+    top: auto;
+    right: 0;
+    left: auto;
+    width: 210px;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 0;
+    background: var(--cm-panel-light);
+    border: 1px solid var(--cm-border);
+    border-radius: 5px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    color: var(--cm-text);
+    font-size: 11px;
+    z-index: 1000;
+}
+
+.cm-remove-confirm-panel > span {
+    display: block;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.cm-remove-confirm-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.cm-remove-confirm-actions button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border: 1px solid var(--cm-border);
+    border-radius: 4px;
+    background: transparent;
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.cm-remove-cancel {
+    color: var(--cm-muted);
+}
+
+.cm-remove-confirm-button {
+    color: var(--cm-emerald-light);
+    border-color: rgba(117, 185, 154, 0.4);
+}
+
+.cm-remove-cancel:hover,
+.cm-remove-confirm-button:hover {
+    background: var(--cm-panel);
+}
+
+/* Collection order confirmation */
+
+.cm-content-order-form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.cm-content-order-form .cm-remove-confirm {
+    width: auto;
+}
+
+.cm-content-order-form .cm-remove-confirm-panel {
+    right: 0;
+    bottom: calc(100% + 8px);
+}
+
+
+
+
+/* =====================================================
+   11. EMPTY PROPERTIES PANEL
+   ===================================================== */
+
+.cm-no-selection {
+    padding: 55px 25px;
+    text-align: center;
+}
+
+.cm-no-selection-title {
+    color: var(--cm-text);
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.cm-no-selection p {
+    color: var(--cm-muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* =====================================================
+   11.3 HIERARCHY MOVE CONFIRMATION
+   ===================================================== */
+
+.cm-hierarchy-confirm {
+    position: fixed;
+    z-index: 10000;
+    width: 310px;
+    max-width: calc(100vw - 24px);
+    padding: 16px;
+    border: 1px solid var(--cm-ruby-light);
+    border-radius: 6px;
+    background: var(--cm-panel);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.cm-hierarchy-confirm[hidden] {
+    display: none;
+}
+
+.cm-hierarchy-confirm-title {
+    margin-bottom: 14px;
+    color: var(--cm-text);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.cm-hierarchy-confirm-details {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 16px;
+    font-size: 12px;
+}
+
+.cm-hierarchy-confirm-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cm-hierarchy-confirm-details span {
+    color: var(--cm-muted);
+}
+
+.cm-hierarchy-confirm-details strong {
+    color: var(--cm-text);
+    font-weight: 600;
+}
+
+.cm-hierarchy-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cm-hierarchy-confirm-error {
+    margin-bottom: 12px;
+    color: var(--cm-ruby-light);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+   12. BOTTOM STATUS BAR
+   ===================================================== */
+
+.cm-statusbar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 35px;
+    padding: 0 20px;
+    background: var(--cm-bg);
+    border-top: 1px solid var(--cm-border);
+    color: var(--cm-muted);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.cm-statusbar-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.cm-ready-indicator {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cm-emerald-light);
+}
+
+.cm-statusbar-right {
+    margin-left: auto;
+}
+
+
+/* =====================================================
+   13. INTERACTION AND FOCUS
+   ===================================================== */
+
+.cm-workspace a:focus-visible,
+.cm-workspace button:focus-visible,
+.cm-workspace summary:focus-visible,
+.cm-workspace input:focus-visible,
+.cm-workspace select:focus-visible,
+.cm-workspace textarea:focus-visible {
+    outline: 2px solid var(--cm-midnight-light);
+    outline-offset: 2px;
+}
+
+.cm-workspace button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   14. RESPONSIVE DESIGN
+   ===================================================== */
+
+
+/* -----------------------------------------------------
+   14.1 TABLET
+   ----------------------------------------------------- */
+
+@media (max-width: 1100px) {
+
+    .cm-topbar-main {
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 13px 18px;
+    }
+
+    .cm-top-menu {
+        gap: 20px;
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+
+    .cm-main {
+        grid-template-columns: minmax(165px, 0.75fr) minmax(230px, 1fr) minmax(320px, 1.3fr);
+    }
+
+    .cm-sidebar {
+        padding: 20px 10px;
+    }
+
+    .cm-properties-header,
+    .cm-property-section {
+        padding-right: 19px;
+        padding-left: 19px;
+    }
+
+    .cm-form-actions {
+        padding-right: 19px;
+        padding-left: 19px;
+    }
+}
+
+
+/* -----------------------------------------------------
+   14.2 SMALLER TABLETS
+   ----------------------------------------------------- */
+
+@media (max-width: 850px) {
+
+    .cm-main {
+        grid-template-columns: minmax(155px, 0.65fr) minmax(0, 1fr);
+    }
+
+    /* Move the complete right column below the first two panels */
+    .cm-right-column {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .cm-properties-panel {
+        min-width: 0;
+        border-top: 1px solid var(--cm-border);
+    }
+
+    .cm-sidebar {
+        grid-row: 1;
+    }
+
+    .cm-content-panel {
+        grid-row: 1;
+    }
+
+    .cm-properties-form {
+        min-height: auto;
+    }
+
+    .cm-form-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+    }
+}
+
+
+/* -----------------------------------------------------
+   14.3 MOBILE
+   ----------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+    .cm-workspace {
+        min-height: calc(100vh - 60px);
+    }
+
+    .cm-topbar-main {
+        gap: 10px;
+        padding: 13px;
+    }
+
+    .cm-brand {
+        font-size: 13px;
+    }
+
+    .cm-brand-mark {
+        width: 24px;
+        height: 24px;
+    }
+
+    .cm-app-title {
+        font-size: 9px;
+    }
+
+    .cm-admin-label {
+        margin-left: auto;
+        padding: 5px 7px;
+    }
+
+    .cm-top-menu {
+        gap: 19px;
+        overflow-x: auto;
+        padding: 0 13px;
+    }
+
+    .cm-top-menu a {
+        flex-shrink: 0;
+        font-size: 10px;
+    }
+
+    .cm-main {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .cm-sidebar {
+        padding: 16px 13px;
+        border-right: 0;
+        border-bottom: 1px solid var(--cm-border);
+    }
+
+    .cm-category-heading {
+        margin-top: 20px;
+    }
+
+    .cm-category-actions {
+        padding-bottom: 10px;
+    }
+
+    .cm-category-list {
+        max-height: 330px;
+        overflow-y: auto;
+    }
+
+    .cm-filter-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .cm-nav-item {
+        padding: 8px 10px;
+    }
+
+    .cm-panel-heading {
+        padding: 19px 15px;
+    }
+
+    .cm-panel-title {
+        font-size: 19px;
+    }
+
+    .cm-content-item {
+        min-height: 66px;
+        padding: 12px 14px;
+    }
+
+    .cm-properties-header {
+        padding: 19px 16px;
+    }
+
+    .cm-property-section {
+        padding: 18px 16px;
+    }
+
+    .cm-publication-controls {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .cm-status-field {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .cm-featured-field {
+        min-height: 30px;
+    }
+
+    .cm-media-info {
+        gap: 4px;
+    }
+
+    .cm-media-filename {
+        max-width: 180px;
+    }
+
+    .cm-media-group-create-form {
+        flex-wrap: wrap;
+    }
+
+    .cm-form-actions {
+        position: sticky;
+        bottom: 0;
+        padding: 13px 16px;
+    }
+
+    .cm-statusbar {
+        padding: 0 13px;
+        font-size: 8px;
+    }
+}
+
+
+/* -----------------------------------------------------
+   14.4 VERY SMALL SCREENS
+   ----------------------------------------------------- */
+
+@media (max-width: 380px) {
+
+    .cm-brand {
+        font-size: 11px;
+    }
+
+    .cm-app-title {
+        font-size: 8px;
+    }
+
+    .cm-admin-label {
+        font-size: 8px;
+    }
+
+    .cm-panel-heading {
+        gap: 8px;
+    }
+
+    .cm-new-button {
+        padding: 0 8px;
+        font-size: 9px;
+    }
+
+    .cm-item-meta {
+        gap: 5px;
+    }
+
+    .cm-status {
+        font-size: 8px;
+    }
+
+    .cm-properties-title {
+        font-size: 19px;
+    }
+
+    .cm-media-filename {
+        max-width: 130px;
+    }
+}
+
+
+/* Media footer: tablet */
+
+@media (max-width: 850px) {
+    .cm-media-footer-existing {
+        border-right: 0;
+        border-bottom: 1px solid var(--cm-border);
+    }
+}
+
+/* Media editing: smaller screens */
+
+@media (max-width: 700px) {
+    .cm-media-edit-row {
+        grid-template-columns: minmax(0, 1fr) 90px;
+    }
+
+    .cm-media-image-preview {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Sidebar emblem: mobile */
+
+@media (max-width: 600px) {
+    .cm-sidebar-emblem img {
+        width: 90px;
+        min-width: 90px;
+        height: 90px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
