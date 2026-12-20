@@ -109,54 +109,40 @@
 
 <div class="cm-workspace">
 
-    <!-- TOP BAR -->
-    <header class="cm-topbar">
+    <!-- APPLICATION HEADER -->
+    <header class="cm-header-test">
 
-        <div class="cm-topbar-main">
-
-            <div class="cm-brand">
-                <span class="cm-brand-mark">SDC</span>
-                <span class="cm-brand-name">STEFAN'S DRUM CORNER</span>
-            </div>
-
-            <div class="cm-app-title">
-                / CONTENT MANAGER
-            </div>
-
-            <div class="cm-admin-label">
-                ADMIN
-            </div>
-
+        <div class="cm-brand-test">
+            <span>SDC</span>
+            <span>STEFAN'S DRUM CORNER</span>
+            <span>/</span>
+            <span>CONTENT MANAGER</span>
         </div>
 
-       
-        <nav class="cm-top-menu">
-
-           
+        <nav class="cm-navigation-test">
             <a asp-controller="Content"
                asp-action="Index"
-               class="@(!categoriesView ? "cm-top-menu-active" : "")">
-                Content
-            </a>
+               class="@(!categoriesView ? "active" : "")">Content</a>
 
             <a asp-controller="Content"
                asp-action="Index"
                asp-route-categoriesView="true"
-               class="@(categoriesView ? "cm-top-menu-active" : "")">
-                Categories
-            </a>
+               class="@(categoriesView ? "active" : "")">Categories</a>
 
-            <a asp-controller="Home"
-                asp-action="Index"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="cm-view-website">
-                <span>View Website</span>
-                <span aria-hidden="true">↗</span>
-            </a>
+            <span class="cm-navigation-test-divider" aria-hidden="true">|</span>
 
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="cm-navigation-test-website">
+                    View Website
+                    <img src="~/images/icons/external-link-svgrepo-com.svg"
+                         class="cm-external-icon"
+                         alt=""
+                         aria-hidden="true" />
+                </a>
         </nav>
-
 
     </header>
 
@@ -883,10 +869,10 @@
 
                     @if (Model != null && Model.Any())
                     {
+                        
                         @foreach (var item in Model)
                         {
-                            var isSelected = !createMode &&
-                                selectedItem?.Id == item.Id;
+                            var isSelected = !createMode && selectedItem?.Id == item.Id;
 
                             var itemCategory = categories.FirstOrDefault(
                                 c => c.Id == item.CategoryId);
@@ -900,6 +886,22 @@
                                         ? "Main category content"
                                         : itemCategory.Name;
 
+                            // Prefer a dedicated thumbnail, otherwise use
+                            // the first gallery image.
+                            var thumbnailMedia = item.ContentMedia?
+                                .Where(m =>
+                                    m.Role == MediaRole.Thumbnail &&
+                                    m.MediaAsset?.MediaType == MediaType.Image)
+                                .OrderBy(m => m.DisplayOrder)
+                                .FirstOrDefault();
+
+                            thumbnailMedia ??= item.ContentMedia?
+                                .Where(m =>
+                                    m.Role == MediaRole.GalleryImage &&
+                                    m.MediaAsset?.MediaType == MediaType.Image)
+                                .OrderBy(m => m.DisplayOrder)
+                                .FirstOrDefault();
+
                             <a asp-controller="Content"
                                asp-action="Index"
                                asp-route-selectedId="@item.Id"
@@ -908,32 +910,71 @@
                                draggable="false"
                                class="cm-content-item @(isSelected ? "cm-content-item-selected" : "")">
 
-                                <div class="cm-item-main">
-                                    <span class="cm-content-drag-handle"
-                                          draggable="true"
-                                          title="Drag to reorder"
-                                          aria-label="Drag to reorder">
-                                        ⠿
-                                    </span>
+                                @* THUMBNAIL *@
+                                <div class="cm-content-thumbnail">
 
-                                    <div class="cm-item-title">@item.Title</div>
+                                    @if (thumbnailMedia?.MediaAsset != null &&
+                                         !string.IsNullOrWhiteSpace(thumbnailMedia.MediaAsset.StorageKey))
+                                    {
+                                        <img src="@Url.Content("~/" + thumbnailMedia.MediaAsset.StorageKey.TrimStart('/'))"
+                                             alt="@(thumbnailMedia.MediaAsset.AltText ?? thumbnailMedia.MediaAsset.OriginalFileName)"
+                                             loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="cm-content-thumbnail-placeholder"
+                                              aria-label="No thumbnail available">
+                                            <icon name="image" />
+                                        </span>
+                                    }
+
                                 </div>
 
+                                @* CONTENT INFORMATION *@
+                                <div class="cm-item-main">
+
+                                    @if (!string.IsNullOrWhiteSpace(Convert.ToString(selectedCategoryId))
+                                        && string.IsNullOrEmpty(selectedStatus))
+                                    {
+                                        <span class="cm-content-drag-handle"
+                                              draggable="true"
+                                              title="Drag to reorder"
+                                              aria-label="Drag to reorder">
+                                            ⠿
+                                        </span>
+                                    }
+
+                                    <div class="cm-item-information">
+
+                                        <div class="cm-item-title">
+                                            @item.Title
+                                        </div>
+
+                                        <div class="cm-item-meta">
+
+                                            <span class="cm-status cm-status-@item.Status.ToString().ToLowerInvariant()">
+                                                <span class="cm-status-dot"></span>
+                                                @item.Status
+                                            </span>
+
+                                            <span class="cm-item-category">
+                                                @itemCategoryName
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                @* OPEN INDICATOR *@
                                 <div class="cm-item-meta">
-
-                                    <span class="cm-status cm-status-@item.Status.ToString().ToLowerInvariant()">
-                                        <span class="cm-status-dot"></span>
-                                        @item.Status
-                                    </span>
-
-                                    <span class="cm-item-chevron">
-                                        ›
-                                    </span>
-
+                                    <span class="cm-item-chevron">›</span>
                                 </div>
 
                             </a>
                         }
+
                     }
                     else
                     {
@@ -954,6 +995,9 @@
 
                 
                 <!-- SAVE CONTENT ORDER -->
+                @if (!string.IsNullOrWhiteSpace(Convert.ToString(selectedCategoryId))
+                    && string.IsNullOrEmpty(selectedStatus))
+                {
                 <form asp-controller="Content"
                       asp-action="UpdateContentOrder"
                       method="post"
@@ -962,7 +1006,7 @@
 
                     @Html.AntiForgeryToken()
 
-                    @Html.AntiForgeryToken()
+                    
 
                     <input type="hidden"
                            name="categoryId"
@@ -1002,6 +1046,7 @@
                         </div>
                     </details>
                 </form>
+                }
             }
 
 
@@ -1178,15 +1223,24 @@
 
                 </div>
 
+                        
                         <!-- CATEGORY IMAGE -->
 
                         <div class="cm-property-section cm-category-image-section">
 
                             <details class="cm-media-accordion" name="attachedMedia">
 
-                                <summary class="cm-media-accordion-summary">
+                                <summary class="cm-media-accordion-summary cm-category-image-summary">
 
-                                    <span class="cm-media-role">CATEGORY IMAGE</span>
+                                    <span class="cm-media-role">
+                                        CATEGORY IMAGE
+                                    </span>
+
+                                    <span class="cm-category-summary-thumbnail">
+                                        <span class="cm-category-thumbnail-empty">
+                                            NO IMAGE
+                                        </span>
+                                    </span>
 
                                     <span class="cm-media-filename">
                                         No image selected
@@ -1221,6 +1275,7 @@
                             </details>
 
                         </div>
+
 
 
                 <!-- CATEGORY STATUS -->
@@ -1278,6 +1333,33 @@
                             <input type="hidden" name="Id" value="@editCategory.Id" />
                             <input type="hidden" name="Name" value="@editCategory.Name" />
 
+                            
+                            <div class="cm-properties-header">
+
+                                <div class="cm-panel-section-label">
+                                    CATEGORY MANAGER
+                                </div>
+
+                                <h2 class="cm-properties-title">
+                                    @editCategory.Name
+                                </h2>
+
+                                <div class="cm-panel-description">
+
+                                    EDIT
+                                    @(GetViewCategoryDepth(editCategory) switch
+                                    {
+                                        1 => "MAIN CATEGORY",
+                                        2 => "SUBCATEGORY",
+                                        3 => "SECTION",
+                                        4 => "SUBSECTION",
+                                        _ => "CATEGORY"
+                                    })
+
+                                </div>
+
+                            </div>
+
                             <div asp-validation-summary="All"
                                  class="cm-validation-summary">
                             </div>
@@ -1288,17 +1370,34 @@
 
                                 <details class="cm-media-accordion" name="attachedMedia">
 
-                                    <summary class="cm-media-accordion-summary">
+                                <summary class="cm-media-accordion-summary cm-category-image-summary">
 
-                                        <span class="cm-media-role">CATEGORY IMAGE</span>
+                                    <span class="cm-media-role">CATEGORY IMAGE</span>
+
+                                    <span class="cm-category-image-info">
+
+                                        <span class="cm-category-summary-thumbnail">
+                                            @if (editCategory.Image != null &&
+                                                 !string.IsNullOrWhiteSpace(editCategory.Image.StorageKey))
+                                            {
+                                                <img src="@Url.Content("~/" + editCategory.Image.StorageKey.TrimStart('/'))"
+                                                     alt="@editCategory.Name category image" />
+                                            }
+                                            else
+                                            {
+                                                <span class="cm-category-thumbnail-empty">NO IMAGE</span>
+                                            }
+                                        </span>
 
                                         <span class="cm-media-filename">
                                             @(editCategory.Image?.OriginalFileName ?? "No image assigned")
                                         </span>
 
-                                        <span class="cm-media-expand-icon"></span>
+                                    </span>
 
-                                    </summary>
+                                    <span class="cm-media-expand-icon"></span>
+
+                                </summary>
 
                                     <div class="cm-media-accordion-content">
 
@@ -1369,18 +1468,38 @@
                             </div>
 
                             
+                        
                         <!-- CATEGORY HERO IMAGE -->
 
                         <div class="cm-property-section cm-category-image-section">
 
                             <details class="cm-media-accordion" name="attachedMedia">
 
-                                <summary class="cm-media-accordion-summary">
+                                <summary class="cm-media-accordion-summary cm-category-image-summary">
 
-                                    <span class="cm-media-role">CATEGORY HERO IMAGE</span>
+                                    <span class="cm-media-role">
+                                        CATEGORY HERO IMAGE
+                                    </span>
 
-                                    <span class="cm-media-filename">
-                                        @(editCategory.HeroImage?.OriginalFileName ?? "No hero image assigned")
+                                    <span class="cm-category-image-info">
+
+                                        <span class="cm-category-summary-thumbnail">
+                                            @if (editCategory.HeroImage != null &&
+                                                 !string.IsNullOrWhiteSpace(editCategory.HeroImage.StorageKey))
+                                            {
+                                                <img src="@Url.Content("~/" + editCategory.HeroImage.StorageKey.TrimStart('/'))"
+                                                     alt="@editCategory.Name hero image" />
+                                            }
+                                            else
+                                            {
+                                                <span class="cm-category-thumbnail-empty">NO IMAGE</span>
+                                            }
+                                        </span>
+
+                                        <span class="cm-media-filename">
+                                            @(editCategory.HeroImage?.OriginalFileName ?? "No hero image assigned")
+                                        </span>
+
                                     </span>
 
                                     <span class="cm-media-expand-icon"></span>
@@ -1388,13 +1507,6 @@
                                 </summary>
 
                                 <div class="cm-media-accordion-content">
-
-                                    @if (editCategory.HeroImage != null)
-                                    {
-                                        <img src="@Url.Content("~/" + editCategory.HeroImage.StorageKey)"
-                                             alt="@editCategory.Name hero image"
-                                             class="cm-category-image-preview" />
-                                    }
 
                                     <div class="cm-category-image-actions">
 
@@ -1454,6 +1566,7 @@
                             <input type="hidden" name="removeHeroImage" value="false" />
 
                         </div>
+
 
 
 
@@ -1565,7 +1678,7 @@
 
                             @if (TempData["CategoryValidationErrors"] != null)
                             {
-                                <div>
+                                <div class="cm-validation-summary">
                                     VALIDATION ERRORS:
                                     @TempData["CategoryValidationErrors"]
                                 </div>

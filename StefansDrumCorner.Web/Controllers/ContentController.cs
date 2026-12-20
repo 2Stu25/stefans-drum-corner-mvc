@@ -95,9 +95,11 @@ namespace StefansDrumCorner.Web.Controllers
 
 
 
-            // Load content items.
+            // Load content items and their attached media.
             var query = _context.ContentItems
                 .Include(c => c.Category)
+                .Include(c => c.ContentMedia)
+                    .ThenInclude(m => m.MediaAsset)
                 .AsQueryable();
 
             // Filter by selected category.

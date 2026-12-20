@@ -33,8 +33,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=block" rel="stylesheet">
 
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/content-manager.css" asp-append-version="true" />
+
     <link rel="stylesheet" href="~/StefansDrumCorner.Web.styles.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="~/css/content-manager-redesign.css" asp-append-version="true" />
+
 </head>
 
 <body class="@(isManagementPage ? "management-layout" : "public-layout")">
@@ -144,9 +147,9 @@
 
     @if (isManagementPage)
     {
-        <main role="main" class="management-main">
+        <div class="management-main">
             @RenderBody()
-        </main>
+        </div>
     }
     else
     {
