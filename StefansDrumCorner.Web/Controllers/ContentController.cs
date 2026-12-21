@@ -99,8 +99,10 @@ namespace StefansDrumCorner.Web.Controllers
             var query = _context.ContentItems
                 .Include(c => c.Category)
                 .Include(c => c.ContentMedia)
-                    .ThenInclude(m => m.MediaAsset)
+                .ThenInclude(m => m.MediaAsset)
                 .AsQueryable();
+            // Archived content is loaded separately for the Archive view.
+            query = query.Where(c => c.Status != ContentStatus.Archived);
 
             // Filter by selected category.
             // Selecting a main category includes its own content
@@ -535,6 +537,35 @@ namespace StefansDrumCorner.Web.Controllers
 
                 throw;
             }
+        }
+
+        // =====================================================
+        // ARCHIVE CONTENT
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ArchiveContent(int id)
+        {
+            var contentItem = await _context.ContentItems
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (contentItem == null)
+            {
+                return NotFound();
+            }
+
+            contentItem.Status = ContentStatus.Archived;
+            contentItem.UpdatedAtUtc = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Content moved to Archive successfully.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { categoryId = contentItem.CategoryId });
         }
 
         // =====================================================

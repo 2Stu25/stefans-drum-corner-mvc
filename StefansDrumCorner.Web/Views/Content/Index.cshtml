@@ -863,13 +863,13 @@
                 
 
 
+               
                 <!-- FLAT CONTENT LIST -->
 
                 <div class="cm-content-list">
 
                     @if (Model != null && Model.Any())
                     {
-                        
                         @foreach (var item in Model)
                         {
                             var isSelected = !createMode && selectedItem?.Id == item.Id;
@@ -877,14 +877,34 @@
                             var itemCategory = categories.FirstOrDefault(
                                 c => c.Id == item.CategoryId);
 
-                            var itemCategoryName = itemCategory == null
-                                ? "Uncategorised"
-                                : itemCategory.ParentCategoryId.HasValue
-                                    ? itemCategory.Name
-                                    : selectedCategory != null &&
-                                      selectedCategory.ParentCategoryId == null
-                                        ? "Main category content"
-                                        : itemCategory.Name;
+                            // Determine the category depth.
+                            var categoryDepth = 0;
+                            var currentCategory = itemCategory;
+
+                            while (currentCategory != null)
+                            {
+                                categoryDepth++;
+
+                                if (!currentCategory.ParentCategoryId.HasValue)
+                                {
+                                    break;
+                                }
+
+                                currentCategory = categories.FirstOrDefault(
+                                    c => c.Id == currentCategory.ParentCategoryId.Value);
+                            }
+
+                            // Assign the badge colour based on category depth.
+                            var categoryBadgeClass = categoryDepth switch
+                            {
+                                1 => "cm-category-badge-main",
+                                2 => "cm-category-badge-sub",
+                                3 => "cm-category-badge-section",
+                                4 => "cm-category-badge-subsection",
+                                _ => "cm-category-badge-neutral"
+                            };
+
+                            var itemCategoryName = itemCategory?.Name ?? "Uncategorised";
 
                             // Prefer a dedicated thumbnail, otherwise use
                             // the first gallery image.
@@ -902,62 +922,77 @@
                                 .OrderBy(m => m.DisplayOrder)
                                 .FirstOrDefault();
 
-                            <a asp-controller="Content"
-                               asp-action="Index"
-                               asp-route-selectedId="@item.Id"
-                               asp-route-categoryId="@selectedCategoryId"
-                               asp-route-status="@selectedStatus"
-                               draggable="false"
-                               class="cm-content-item @(isSelected ? "cm-content-item-selected" : "")">
+                            <div class="cm-content-item @(isSelected ? "cm-content-item-selected" : "")"
+                                 data-content-id="@item.Id">
 
-                                @* THUMBNAIL *@
-                                <div class="cm-content-thumbnail">
+                                @* DRAG HANDLE *@
 
-                                    @if (thumbnailMedia?.MediaAsset != null &&
-                                         !string.IsNullOrWhiteSpace(thumbnailMedia.MediaAsset.StorageKey))
-                                    {
-                                        <img src="@Url.Content("~/" + thumbnailMedia.MediaAsset.StorageKey.TrimStart('/'))"
-                                             alt="@(thumbnailMedia.MediaAsset.AltText ?? thumbnailMedia.MediaAsset.OriginalFileName)"
-                                             loading="lazy" />
-                                    }
-                                    else
-                                    {
-                                        <span class="cm-content-thumbnail-placeholder"
-                                              aria-label="No thumbnail available">
-                                            <icon name="image" />
-                                        </span>
-                                    }
+                                @if (!string.IsNullOrWhiteSpace(Convert.ToString(selectedCategoryId))
+                                    && string.IsNullOrEmpty(selectedStatus))
+                                {
+                                    <span class="cm-content-drag-handle"
+                                          draggable="true"
+                                          title="Drag to reorder"
+                                          aria-label="Drag to reorder">
+                                        ⠿
+                                    </span>
+                                }
 
-                                </div>
+                                @* CLICKABLE CONTENT AREA *@
 
-                                @* CONTENT INFORMATION *@
-                                <div class="cm-item-main">
+                                <a asp-controller="Content"
+                                   asp-action="Index"
+                                   asp-route-selectedId="@item.Id"
+                                   asp-route-categoryId="@selectedCategoryId"
+                                   asp-route-status="@selectedStatus"
+                                   class="cm-content-item-link"
+                                   draggable="false">
 
-                                    @if (!string.IsNullOrWhiteSpace(Convert.ToString(selectedCategoryId))
-                                        && string.IsNullOrEmpty(selectedStatus))
-                                    {
-                                        <span class="cm-content-drag-handle"
-                                              draggable="true"
-                                              title="Drag to reorder"
-                                              aria-label="Drag to reorder">
-                                            ⠿
-                                        </span>
-                                    }
+                                    @* THUMBNAIL *@
 
-                                    <div class="cm-item-information">
+                                    <div class="cm-content-thumbnail">
 
-                                        <div class="cm-item-title">
-                                            @item.Title
-                                        </div>
-
-                                        <div class="cm-item-meta">
-
-                                            <span class="cm-status cm-status-@item.Status.ToString().ToLowerInvariant()">
-                                                <span class="cm-status-dot"></span>
-                                                @item.Status
+                                        @if (thumbnailMedia?.MediaAsset != null &&
+                                             !string.IsNullOrWhiteSpace(thumbnailMedia.MediaAsset.StorageKey))
+                                        {
+                                            <img src="@Url.Content("~/" + thumbnailMedia.MediaAsset.StorageKey.TrimStart('/'))"
+                                                 alt="@(thumbnailMedia.MediaAsset.AltText ?? thumbnailMedia.MediaAsset.OriginalFileName)"
+                                                 loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <span class="cm-content-thumbnail-placeholder"
+                                                  aria-label="No thumbnail available">
+                                                <icon name="image" />
                                             </span>
+                                        }
 
-                                            <span class="cm-item-category">
+                                    </div>
+
+                                    @* CONTENT INFORMATION *@
+
+                                    <div class="cm-item-main">
+
+                                        <div class="cm-item-information">
+
+                                            <div class="cm-item-title">
+                                                @item.Title
+                                            </div>
+
+                                            <div class="cm-item-meta">
+
+                                                <span class="cm-status cm-status-@item.Status.ToString().ToLowerInvariant()">
+                                                    <span class="cm-status-dot"></span>
+                                                    @item.Status
+                                                </span>
+
+                                                <span class="cm-item-date">
+                                                    @item.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")
+                                                </span>
+
+                                            </div>
+
+                                            <span class="cm-category-badge @categoryBadgeClass">
                                                 @itemCategoryName
                                             </span>
 
@@ -965,16 +1000,118 @@
 
                                     </div>
 
+                                </a>
+
+                                
+                                @* ROW ACTIONS *@
+
+                                <div class="cm-content-item-actions">
+
+                                    @* EDIT *@
+
+                                    <a asp-controller="Content"
+                                       asp-action="Index"
+                                       asp-route-selectedId="@item.Id"
+                                       asp-route-categoryId="@selectedCategoryId"
+                                       asp-route-status="@selectedStatus"
+                                       class="cm-item-action cm-item-edit"
+                                       title="Edit content"
+                                       aria-label="Edit content">
+
+                                        <img src="~/images/icons/pencil.svg"
+                                             alt=""
+                                             aria-hidden="true" />
+
+                                        <span>EDIT</span>
+
+                                    </a>
+
+
+                                    @* ARCHIVE WITH CONFIRMATION *@
+
+                                    <details class="cm-archive-confirm">
+
+                                        <summary class="cm-item-action cm-item-archive"
+                                                 title="Archive content"
+                                                 aria-label="Archive content">
+
+                                            <img src="~/images/icons/trash.svg"
+                                                 alt=""
+                                                 aria-hidden="true" />
+
+                                        </summary>
+
+                                        <div class="cm-archive-confirm-panel">
+
+                                            <p>
+                                                Archive <strong>@item.Title</strong>?
+                                            </p>
+
+                                            <div class="cm-archive-confirm-actions">
+
+                                                <form asp-controller="Content"
+                                                      asp-action="ArchiveContent"
+                                                      asp-route-id="@item.Id"
+                                                      method="post">
+
+                                                    <button type="submit"
+                                                            class="cm-item-archive-confirm">
+                                                        ARCHIVE
+                                                    </button>
+
+                                                </form>
+
+                                                <button type="button"
+                                                        class="cm-item-archive-cancel"
+                                                        onclick="this.closest('details').open = false">
+                                                    CANCEL
+                                                </button>
+
+                                            </div>
+
+                                        </div>
+
+                                    </details>
+
+
+                                    @* EXPAND DESCRIPTION *@
+
+                                    <details class="cm-content-expand">
+
+                                        <summary class="cm-item-action cm-item-expand"
+                                                 title="Show description"
+                                                 aria-label="Show description">
+
+                                            <img src="~/images/icons/chevron-down.svg"
+                                                 alt=""
+                                                 aria-hidden="true" />
+
+                                        </summary>
+
+                                        <div class="cm-content-description">
+
+                                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                                            {
+                                                @item.Description
+                                            }
+                                            else
+                                            {
+                                                <span>No description available.</span>
+                                            }
+
+                                        </div>
+
+                                    </details>
+
                                 </div>
 
-                                @* OPEN INDICATOR *@
-                                <div class="cm-item-meta">
-                                    <span class="cm-item-chevron">›</span>
+
+                                   
+
                                 </div>
 
-                            </a>
+                           
                         }
-
                     }
                     else
                     {
@@ -992,6 +1129,7 @@
                     }
 
                 </div>
+
 
                 
                 <!-- SAVE CONTENT ORDER -->
@@ -3542,7 +3680,7 @@
 
                         function getOrder() {
                             return getItems().map(item =>
-                                item.getAttribute("href")
+                                item.dataset.contentId
                             );
                         }
 
@@ -3572,14 +3710,14 @@
 
                             getItems().forEach(function (item) {
 
-                                const match = item.href.match(/[?&]selectedId=(\d+)/i);
+                                const contentId = item.dataset.contentId;
 
-                                if (!match) return;
+                                if (!contentId) return;
 
                                 const input = document.createElement("input");
                                 input.type = "hidden";
                                 input.name = "contentItemIds";
-                                input.value = match[1];
+                                input.value = contentId;
 
                                 orderInputs.appendChild(input);
                             });
