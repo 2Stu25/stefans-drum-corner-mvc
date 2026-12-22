@@ -107,6 +107,7 @@ namespace StefansDrumCorner.Web.Controllers
             // Filter by selected category.
             // Selecting a main category includes its own content
             // and content assigned to all its subcategories.
+            // Filter content by the selected category and all its descendants.
             if (effectiveCategoryId.HasValue)
             {
                 var selectedCategory = categories.FirstOrDefault(
@@ -117,23 +118,41 @@ namespace StefansDrumCorner.Web.Controllers
                     return NotFound();
                 }
 
-                if (selectedCategory.ParentCategoryId == null)
+                // Start with the selected category.
+                var categoryIds = new HashSet<int>
+    {
+        selectedCategory.Id
+    };
+
+                // Keep adding child categories until all descendants are included.
+                bool foundNewCategories;
+
+                do
                 {
-                    var subcategoryIds = categories
-                        .Where(c => c.ParentCategoryId == selectedCategory.Id)
+                    foundNewCategories = false;
+
+                    var childIds = categories
+                        .Where(c =>
+                            c.ParentCategoryId.HasValue &&
+                            categoryIds.Contains(c.ParentCategoryId.Value))
                         .Select(c => c.Id)
                         .ToList();
 
-                    query = query.Where(c =>
-                        c.CategoryId == selectedCategory.Id ||
-                        (c.CategoryId.HasValue &&
-                         subcategoryIds.Contains(c.CategoryId.Value)));
-                }
-                else
-                {
-                    query = query.Where(
-                        c => c.CategoryId == selectedCategory.Id);
-                }
+                    foreach (var childId in childIds)
+                    {
+                        if (categoryIds.Add(childId))
+                        {
+                            foundNewCategories = true;
+                        }
+                    }
+
+                } while (foundNewCategories);
+
+                // Include content assigned to the selected category
+                // and every category beneath it.
+                query = query.Where(c =>
+                    c.CategoryId.HasValue &&
+                    categoryIds.Contains(c.CategoryId.Value));
             }
 
             if (status.HasValue)

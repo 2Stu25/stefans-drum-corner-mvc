@@ -590,18 +590,19 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-top: auto;
-    padding: 20px 10px;
+    margin-top: 50px;
+    padding: 12px 10px;
 }
 
-    .cm-sidebar-emblem img {
-        display: block;
-        width: 110px;
-        height: auto;
-        max-width: 100%;
-        object-fit: contain;
-        opacity: .65;
-    }
+.cm-sidebar-emblem img {
+    display: block;
+    width: 220px;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    opacity: 0.35;
+}
 
 
 /* =====================================================
@@ -756,7 +757,10 @@
     font-size: var(--cm-font-md);
     font-weight: 600;
     line-height: 1.35;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
 }
 
 .cm-item-meta {
@@ -2696,6 +2700,43 @@ body.cm-hierarchy-edit-mode .cm-drag-handle {
     .cm-header-v2-brand {
         flex-wrap: wrap;
     }
+
+    .cm-content-item {
+        gap: 8px;
+        padding: 8px;
+    }
+
+    .cm-content-item-link {
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .cm-content-thumbnail {
+        flex: 0 0 65px;
+        width: 65px;
+    }
+
+    .cm-item-main {
+        min-width: 0;
+    }
+
+    .cm-content-item-actions {
+        gap: 4px;
+    }
+
+    .cm-item-action {
+        width: 38px;
+        height: 38px;
+    }
+
+    .cm-item-edit {
+        width: 38px;
+        padding: 0;
+    }
+
+        .cm-item-edit span {
+            display: none;
+        }
 
     
 }
