@@ -71,14 +71,15 @@ namespace StefansDrumCorner.Web.Controllers
             // Load the selected category for editing.
             ContentCategory? categoryToEdit = null;
 
-            int? categoryToEditId = editCategoryId ?? categoryId;
+            int? categoryToEditId = editCategoryId;
 
             if (categoryToEditId.HasValue)
             {
                 categoryToEdit = await _context.ContentCategories
                     .Include(c => c.Image)
+                    .Include(c => c.HeroImage)
                     .Include(c => c.EquipmentSpecifications
-                        .OrderBy(s => s.DisplayOrder))
+                    .OrderBy(s => s.DisplayOrder))
                     .FirstOrDefaultAsync(c => c.Id == categoryToEditId.Value);
 
                 if (categoryToEdit == null)
@@ -94,14 +95,19 @@ namespace StefansDrumCorner.Web.Controllers
 
 
 
-            // Load content items.
+            // Load content items and their attached media.
             var query = _context.ContentItems
                 .Include(c => c.Category)
+                .Include(c => c.ContentMedia)
+                .ThenInclude(m => m.MediaAsset)
                 .AsQueryable();
+            // Archived content is loaded separately for the Archive view.
+            query = query.Where(c => c.Status != ContentStatus.Archived);
 
             // Filter by selected category.
             // Selecting a main category includes its own content
             // and content assigned to all its subcategories.
+            // Filter content by the selected category and all its descendants.
             if (effectiveCategoryId.HasValue)
             {
                 var selectedCategory = categories.FirstOrDefault(
@@ -112,23 +118,41 @@ namespace StefansDrumCorner.Web.Controllers
                     return NotFound();
                 }
 
-                if (selectedCategory.ParentCategoryId == null)
+                // Start with the selected category.
+                var categoryIds = new HashSet<int>
+    {
+        selectedCategory.Id
+    };
+
+                // Keep adding child categories until all descendants are included.
+                bool foundNewCategories;
+
+                do
                 {
-                    var subcategoryIds = categories
-                        .Where(c => c.ParentCategoryId == selectedCategory.Id)
+                    foundNewCategories = false;
+
+                    var childIds = categories
+                        .Where(c =>
+                            c.ParentCategoryId.HasValue &&
+                            categoryIds.Contains(c.ParentCategoryId.Value))
                         .Select(c => c.Id)
                         .ToList();
 
-                    query = query.Where(c =>
-                        c.CategoryId == selectedCategory.Id ||
-                        (c.CategoryId.HasValue &&
-                         subcategoryIds.Contains(c.CategoryId.Value)));
-                }
-                else
-                {
-                    query = query.Where(
-                        c => c.CategoryId == selectedCategory.Id);
-                }
+                    foreach (var childId in childIds)
+                    {
+                        if (categoryIds.Add(childId))
+                        {
+                            foundNewCategories = true;
+                        }
+                    }
+
+                } while (foundNewCategories);
+
+                // Include content assigned to the selected category
+                // and every category beneath it.
+                query = query.Where(c =>
+                    c.CategoryId.HasValue &&
+                    categoryIds.Contains(c.CategoryId.Value));
             }
 
             if (status.HasValue)
@@ -162,6 +186,8 @@ namespace StefansDrumCorner.Web.Controllers
                     selectedItem = await _context.ContentItems
                         .Include(c => c.Category)
                             .ThenInclude(c => c!.ParentCategory)
+                        .Include(c => c.ContentMediaGroups
+                            .OrderBy(g => g.DisplayOrder))
                         .Include(c => c.ContentMedia)
                             .ThenInclude(m => m.MediaAsset)
                         .FirstOrDefaultAsync(
@@ -533,6 +559,35 @@ namespace StefansDrumCorner.Web.Controllers
         }
 
         // =====================================================
+        // ARCHIVE CONTENT
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ArchiveContent(int id)
+        {
+            var contentItem = await _context.ContentItems
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (contentItem == null)
+            {
+                return NotFound();
+            }
+
+            contentItem.Status = ContentStatus.Archived;
+            contentItem.UpdatedAtUtc = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Content moved to Archive successfully.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { categoryId = contentItem.CategoryId });
+        }
+
+        // =====================================================
         // ADD MEDIA
         // =====================================================
 
@@ -726,6 +781,157 @@ namespace StefansDrumCorner.Web.Controllers
                 nameof(Index),
                 new { selectedId = contentItemId });
         }
+
+
+        // =====================================================
+        // SAVE MEDIA CAPTION
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveMediaCaption(
+            int contentItemId,
+            int mediaId,
+            string? caption)
+        {
+            // Find the attachment and verify that it belongs to this content item.
+            var attachment = await _context.ContentMedia
+                .FirstOrDefaultAsync(cm =>
+                    cm.Id == mediaId &&
+                    cm.ContentItemId == contentItemId);
+
+            if (attachment == null)
+            {
+                return NotFound();
+            }
+
+            // Save the optional caption.
+            attachment.Caption = string.IsNullOrWhiteSpace(caption)
+                ? null
+                : caption.Trim();
+
+            await _context.SaveChangesAsync();
+
+            TempData["MediaCaptionMessage"] = "Caption saved successfully.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { selectedId = contentItemId });
+        }
+
+
+        // =====================================================
+        // CREATE MEDIA GROUP
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateMediaGroup(
+            int contentItemId,
+            string title)
+        {
+            var contentItem = await _context.ContentItems
+                .Include(c => c.ContentMediaGroups)
+                .FirstOrDefaultAsync(c => c.Id == contentItemId);
+
+            if (contentItem == null)
+            {
+                return NotFound();
+            }
+
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                TempData["MediaGroupError"] = "Please enter a group name.";
+
+                return RedirectToAction(
+                    nameof(Index),
+                    new { selectedId = contentItemId });
+            }
+
+            int nextDisplayOrder = contentItem.ContentMediaGroups
+                .Any()
+                    ? contentItem.ContentMediaGroups.Max(g => g.DisplayOrder) + 1
+                    : 0;
+
+            var group = new ContentMediaGroup
+            {
+                ContentItemId = contentItemId,
+                Title = title.Trim(),
+                DisplayOrder = nextDisplayOrder,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+
+            _context.ContentMediaGroups.Add(group);
+
+            contentItem.UpdatedAtUtc = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["MediaGroupMessage"] = "PHOTO GROUP CREATED SUCCESSFULLY.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { selectedId = contentItemId });
+        }
+
+
+        // =====================================================
+        // ASSIGN PHOTO TO GROUP
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AssignMediaToGroup(
+            int contentItemId,
+            int mediaId,
+            int? groupId)
+        {
+            var media = await _context.ContentMedia
+                .FirstOrDefaultAsync(m =>
+                    m.Id == mediaId &&
+                    m.ContentItemId == contentItemId);
+
+            if (media == null)
+            {
+                return NotFound();
+            }
+
+            // Only gallery photographs can belong to photo groups.
+            if (media.Role != MediaRole.GalleryImage)
+            {
+                return BadRequest("Only photographs can be assigned to groups.");
+            }
+
+            // Make sure the selected group belongs to this collection.
+            if (groupId.HasValue)
+            {
+                bool groupExists = await _context.ContentMediaGroups
+                    .AnyAsync(g =>
+                        g.Id == groupId.Value &&
+                        g.ContentItemId == contentItemId);
+
+                if (!groupExists)
+                {
+                    return BadRequest("The selected photo group is invalid.");
+                }
+            }
+
+            // A null GroupId means the photograph is ungrouped.
+            media.GroupId = groupId;
+
+            await _context.SaveChangesAsync();
+
+            TempData["MediaGroupMessage"] = groupId.HasValue
+                ? "PHOTOGRAPH ASSIGNED TO GROUP."
+                : "PHOTOGRAPH REMOVED FROM GROUP.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { selectedId = contentItemId });
+        }
+
+
+
 
 
         // =====================================================
@@ -982,6 +1188,93 @@ namespace StefansDrumCorner.Web.Controllers
                 new { showArchived = true });
         }
 
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateContentOrder(
+            int? categoryId,
+            ContentStatus? status,
+            List<int> contentItemIds)
+        {
+            if (!categoryId.HasValue ||
+                contentItemIds == null ||
+                contentItemIds.Count == 0)
+            {
+                return BadRequest("Invalid collection order.");
+            }
+
+            // Find the selected category.
+            var category = await _context.ContentCategories
+                .FirstOrDefaultAsync(c => c.Id == categoryId.Value);
+
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            // Determine which categories are included in this view.
+            var allowedCategoryIds = new List<int> { category.Id };
+
+            // A main category also displays content from its
+            // immediate subcategories in the Content Manager.
+            if (category.ParentCategoryId == null)
+            {
+                var subCategoryIds = await _context.ContentCategories
+                    .Where(c => c.ParentCategoryId == category.Id)
+                    .Select(c => c.Id)
+                    .ToListAsync();
+
+                allowedCategoryIds.AddRange(subCategoryIds);
+            }
+
+            // Reject duplicate IDs.
+            if (contentItemIds.Distinct().Count() != contentItemIds.Count)
+            {
+                return BadRequest("Duplicate content items were submitted.");
+            }
+
+            // Load the submitted content items.
+            var items = await _context.ContentItems
+                .Where(item =>
+                contentItemIds.Contains(item.Id) &&
+                item.CategoryId.HasValue &&
+                allowedCategoryIds.Contains(item.CategoryId.Value))
+                .ToListAsync();
+            // Make sure every submitted item belongs to this view.
+            if (items.Count != contentItemIds.Count)
+            {
+                return BadRequest("The submitted collection order is invalid.");
+            }
+
+            // Respect the currently selected status filter.
+            if (status.HasValue &&
+                items.Any(item => item.Status != status.Value))
+            {
+                return BadRequest("The submitted content status is invalid.");
+            }
+
+            // Apply the new order.
+            for (int i = 0; i < contentItemIds.Count; i++)
+            {
+                var item = items.First(item => item.Id == contentItemIds[i]);
+
+                item.DisplayOrder = i + 1;
+                item.UpdatedAtUtc = DateTime.UtcNow;
+            }
+
+            await _context.SaveChangesAsync();
+
+            TempData["ContentOrderMessage"] =
+                "COLLECTION ORDER SAVED SUCCESSFULLY.";
+
+            return RedirectToAction(nameof(Index), new
+            {
+                categoryId = categoryId.Value,
+                status
+            });
+        }
+
+
         // =====================================================
         // CREATE CONTENT
         // =====================================================
@@ -1011,7 +1304,7 @@ namespace StefansDrumCorner.Web.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Title,Description,CategoryId,ContentType,Status,DisplayOrder,IsFeatured")]
+            [Bind("Title,Description,CategoryId,Status,DisplayOrder,IsFeatured")]
             ContentItem contentItem,
             List<IFormFile>? mediaFiles)
         {
@@ -1280,6 +1573,67 @@ namespace StefansDrumCorner.Web.Controllers
                 Role = role,
                 DisplayOrder = displayOrder
             });
+        }
+
+        // =====================================================
+        // UPDATE MEDIA ORDER
+        // =====================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateMediaOrder(
+            int contentItemId,
+            List<int> mediaIds)
+        {
+            var contentItem = await _context.ContentItems
+                .Include(c => c.ContentMedia)
+                .FirstOrDefaultAsync(c => c.Id == contentItemId);
+
+            if (contentItem == null)
+            {
+                return NotFound();
+            }
+
+            var attachments = contentItem.ContentMedia.ToList();
+
+            // Make sure the submitted list contains every attachment
+            // exactly once and does not contain unrelated media IDs.
+            if (mediaIds == null ||
+                mediaIds.Count != attachments.Count ||
+                mediaIds.Distinct().Count() != attachments.Count ||
+                mediaIds.Any(id => attachments.All(cm => cm.Id != id)))
+            {
+                return BadRequest("The submitted attachment order is invalid.");
+            }
+
+            // Keep a separate order sequence for each media role.
+            var nextOrderByRole = new Dictionary<MediaRole, int>();
+
+            foreach (var mediaId in mediaIds)
+            {
+                var attachment = attachments.First(cm => cm.Id == mediaId);
+
+                if (!nextOrderByRole.TryGetValue(
+                    attachment.Role,
+                    out int displayOrder))
+                {
+                    displayOrder = 0;
+                }
+
+                attachment.DisplayOrder = displayOrder;
+
+                nextOrderByRole[attachment.Role] = displayOrder + 1;
+            }
+
+            contentItem.UpdatedAtUtc = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["MediaOrderMessage"] = "PHOTO ORDER SAVED SUCCESSFULLY.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { selectedId = contentItemId });
         }
 
 

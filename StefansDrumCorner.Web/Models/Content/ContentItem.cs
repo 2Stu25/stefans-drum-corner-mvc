@@ -24,6 +24,8 @@ namespace StefansDrumCorner.Web.Models.Content
 
         public ICollection<ContentMedia> ContentMedia { get; set; }
             = new List<ContentMedia>();
+        public ICollection<ContentMediaGroup> ContentMediaGroups { get; set; }
+            = new List<ContentMediaGroup>();
 
         public ContentStatus Status { get; set; } = ContentStatus.Draft;
 

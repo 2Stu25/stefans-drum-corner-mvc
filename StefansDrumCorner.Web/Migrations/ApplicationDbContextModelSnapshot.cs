@@ -17,7 +17,7 @@ namespace StefansDrumCorner.Web.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -237,6 +237,9 @@ namespace StefansDrumCorner.Web.Migrations
                     b.Property<string>("ExploreLinkText")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("HeroImageId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ImageId")
                         .HasColumnType("int");
 
@@ -258,6 +261,8 @@ namespace StefansDrumCorner.Web.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("HeroImageId");
 
                     b.HasIndex("ImageId");
 
@@ -337,6 +342,9 @@ namespace StefansDrumCorner.Web.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("int");
 
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("int");
+
                     b.Property<int>("MediaAssetId")
                         .HasColumnType("int");
 
@@ -347,9 +355,42 @@ namespace StefansDrumCorner.Web.Migrations
 
                     b.HasIndex("ContentItemId");
 
+                    b.HasIndex("GroupId");
+
                     b.HasIndex("MediaAssetId");
 
                     b.ToTable("ContentMedia");
+                });
+
+            modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.ContentMediaGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ContentItemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContentItemId");
+
+                    b.ToTable("ContentMediaGroups");
                 });
 
             modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.EquipmentSpecification", b =>
@@ -522,6 +563,11 @@ namespace StefansDrumCorner.Web.Migrations
 
             modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.ContentCategory", b =>
                 {
+                    b.HasOne("StefansDrumCorner.Web.Models.Content.MediaAsset", "HeroImage")
+                        .WithMany()
+                        .HasForeignKey("HeroImageId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("StefansDrumCorner.Web.Models.Content.MediaAsset", "Image")
                         .WithMany()
                         .HasForeignKey("ImageId")
@@ -531,6 +577,8 @@ namespace StefansDrumCorner.Web.Migrations
                         .WithMany("SubCategories")
                         .HasForeignKey("ParentCategoryId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("HeroImage");
 
                     b.Navigation("Image");
 
@@ -555,6 +603,11 @@ namespace StefansDrumCorner.Web.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("StefansDrumCorner.Web.Models.Content.ContentMediaGroup", "Group")
+                        .WithMany("ContentMedia")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("StefansDrumCorner.Web.Models.Content.MediaAsset", "MediaAsset")
                         .WithMany()
                         .HasForeignKey("MediaAssetId")
@@ -563,7 +616,20 @@ namespace StefansDrumCorner.Web.Migrations
 
                     b.Navigation("ContentItem");
 
+                    b.Navigation("Group");
+
                     b.Navigation("MediaAsset");
+                });
+
+            modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.ContentMediaGroup", b =>
+                {
+                    b.HasOne("StefansDrumCorner.Web.Models.Content.ContentItem", "ContentItem")
+                        .WithMany("ContentMediaGroups")
+                        .HasForeignKey("ContentItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ContentItem");
                 });
 
             modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.EquipmentSpecification", b =>
@@ -605,6 +671,13 @@ namespace StefansDrumCorner.Web.Migrations
                 });
 
             modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.ContentItem", b =>
+                {
+                    b.Navigation("ContentMedia");
+
+                    b.Navigation("ContentMediaGroups");
+                });
+
+            modelBuilder.Entity("StefansDrumCorner.Web.Models.Content.ContentMediaGroup", b =>
                 {
                     b.Navigation("ContentMedia");
                 });

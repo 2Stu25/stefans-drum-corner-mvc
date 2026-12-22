@@ -866,6 +866,8 @@
 
 
 
+
+
 /* ---------------------------------------------------------
    6. RIGHT PANEL: PROPERTIES
    --------------------------------------------------------- */
@@ -1157,6 +1159,8 @@
 
 
 
+
+
 /* Individual remove action */
 
 .cm-remove-media-form {
@@ -1209,54 +1213,222 @@
 
 /* ATTACHMENT REMOVE CONFIRMATION */
 
-.cm-remove-confirm-panel {
-    position: static !important;
-    inset: auto !important;
-    width: 100%;
-    max-width: 360px;
-    box-sizing: border-box;
-    margin-top: 8px;
+.cm-remove-confirm {
+    position: relative;
 }
 
-.cm-remove-confirm-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-    .cm-remove-confirm-actions button {
-        flex: 1 1 auto;
-        min-width: 0;
-        white-space: normal;
-    }
-
-
-/* Inline removal confirmation */
-
 .cm-remove-confirm-panel {
-    position: absolute;
-    top: calc(100% + 6px);
+    position: absolute !important;
+    bottom: calc(100% + 8px);
+    top: auto;
     right: 0;
-    z-index: 20;
-    width: 230px;
+    left: auto;
+    width: 210px;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
     padding: 12px;
+    margin: 0;
     background: #383838;
     border: 1px solid #626262;
     border-radius: 5px;
-    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     color: #e8e6e1;
     font-size: 11px;
+    z-index: 1000;
+}
+
+/* Photo group selector */
+
+.cm-media-group-picker {
+    position: relative;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.cm-media-group-confirm {
+    width: 100%;
+}
+
+.cm-media-group-confirm > summary {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* PHOTO GROUPS section */
+
+.cm-media-group-management {
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #2b202c;
+    border: 1px solid #594359;
+    border-radius: 5px;
+}
+
+/* Section heading */
+
+.cm-media-group-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+    .cm-media-group-heading h4 {
+        margin: 0;
+        color: #d7b8d1;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+    }
+
+    .cm-media-group-heading span {
+        color: #a99ba8;
+        font-size: 11px;
+        font-weight: 400;
+    }
+
+/* Create group form */
+
+.cm-media-group-create-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .cm-media-group-create-form input {
+        flex: 1;
+        min-width: 0;
+        background: #211a23;
+        border: 1px solid #594359;
+        color: #eee5e7;
+    }
+
+        .cm-media-group-create-form input::placeholder {
+            color: #918291;
+        }
+
+    .cm-media-group-create-form button {
+        background: #493747;
+        border: 1px solid #765b73;
+        color: #e0c9dc;
+    }
+
+        .cm-media-group-create-form button:hover {
+            background: #5b4359;
+            border-color: #a27b9d;
+        }
+
+/* Existing photo groups */
+
+.cm-media-group-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.cm-media-group-item {
+    padding: 5px 9px;
+    background: rgba(116, 77, 111, 0.25);
+    border: 1px solid #684b63;
+    border-radius: 3px;
+    color: #d7b8d1;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Photo group feedback messages */
+
+.cm-media-group-message {
+    margin-top: 10px;
+    color: #c9adc5;
+    font-size: 11px;
+}
+
+.cm-media-group-error {
+    margin-top: 10px;
+    color: #d49a8c;
+    font-size: 11px;
+}
+
+/* Photo group popup */
+
+.cm-media-group-panel {
+    background: #302431;
+    border-color: #684b63;
+    color: #e8dce6;
+}
+
+.cm-media-group-panel label {
+    display: block;
+    margin-bottom: 8px;
+    color: #c9adc5;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.cm-media-group-panel select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #211a23;
+    border: 1px solid #684b63;
+    color: #e0c9dc;
+}
+
+
+/* Photo group indicator */
+
+.cm-media-group-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 180px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cm-media-group-indicator.is-grouped {
+    background: rgba(116, 77, 111, 0.25);
+    border: 1px solid #684b63;
+    color: #d7b8d1;
+}
+
+.cm-media-group-indicator.is-ungrouped {
+    background: rgba(128, 128, 128, 0.08);
+    border: 1px solid #51474a;
+    color: #999094;
+}
+
+
+
+
+
+.cm-remove-confirm-panel > span {
+    display: block;
+    margin-bottom: 12px;
+    text-align: center;
 }
 
 .cm-remove-confirm-actions {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: center;
     gap: 8px;
     margin-top: 12px;
 }
 
-.cm-remove-cancel,
-.cm-remove-confirm-button {
+.cm-remove-confirm-actions button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
     padding: 5px 8px;
     border: 1px solid #555;
     border-radius: 3px;
@@ -1278,7 +1450,26 @@
 .cm-remove-confirm-button:hover {
     background: #484848;
 }
-        /* ---------------------------------------------------------
+
+/* CONTENT COLLECTION ORDER CONFIRMATION */
+
+.cm-content-order-form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+    .cm-content-order-form .cm-remove-confirm {
+        width: auto;
+    }
+
+    .cm-content-order-form .cm-remove-confirm-panel {
+        right: 0;
+        bottom: calc(100% + 8px);
+    }
+
+
+   /* ---------------------------------------------------------
    9. ADD MEDIA
    --------------------------------------------------------- */
 
@@ -1360,57 +1551,151 @@
                 .cm-add-media-content input[type="file"]::file-selector-button:hover {
                     border-color: var(--cm-blue);
                 }
-        /* ---------------------------------------------------------
+   /* ---------------------------------------------------------
    10. FORM ACTIONS
    --------------------------------------------------------- */
 
-        .cm-form-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 12px;
-            padding: 17px 25px;
-            margin-top: auto;
-            background: #303030;
-            border-top: 1px solid #484848;
-        }
+.cm-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 17px 25px;
+    margin-top: auto;
+    background: #303030;
+    border-top: 1px solid #484848;
+}
 
-        .cm-cancel-button,
-        .cm-save-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 35px;
-            padding: 0 15px;
-            border: 1px solid #666;
-            border-radius: 3px;
-            background: transparent;
-            font-family: 'Inter', sans-serif;
-            font-size: 9px;
-            font-weight: 600;
-            letter-spacing: 1px;
-            cursor: pointer;
-            transition: color 0.2s ease, border-color 0.2s ease;
-        }
+.cm-cancel-button,
+.cm-save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 35px;
+    padding: 0 15px;
+    border: 1px solid #666;
+    border-radius: 3px;
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
 
-        .cm-cancel-button {
-            color: #bbb !important;
-        }
+.cm-cancel-button {
+    color: #bbb !important;
+}
 
-        .cm-cancel-button:hover {
-            border-color: #999;
-            color: #fff !important;
-        }
+.cm-cancel-button:hover {
+    border-color: #999;
+    color: #fff !important;
+}
 
-        .cm-save-button {
-            border-color: #666;
-            color: var(--cm-green);
-        }
+.cm-save-button {
+    border-color: #666;
+    color: var(--cm-green);
+}
 
-        .cm-save-button:hover {
-            border-color: var(--cm-green);
-            color: #b0e0b8;
-        }
+.cm-save-button:hover {
+    border-color: var(--cm-green);
+    color: #b0e0b8;
+}
+
+.cm-content-save-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+/* ATTACHMENT DRAG AND DROP */
+
+.cm-media-accordion {
+    position: relative;
+}
+
+.cm-media-drag-handle {
+    color: #aaa;
+    cursor: grab;
+}
+
+    .cm-media-drag-handle:active {
+        cursor: grabbing;
+    }
+
+.cm-media-drag-grip {
+    font-size: 19px;
+    line-height: 1;
+}
+
+.cm-media-position {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 38px;
+    color: #d49a62;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    border: 0;
+}
+
+.cm-media-accordion.is-dragging {
+    opacity: 0.4;
+}
+
+.cm-media-accordion.is-drop-target {
+    border-top: 2px solid var(--cm-green);
+}
+
+.cm-save-media-order-form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+}
+
+/* =====================================================
+   MEDIA DRAG AND DROP FEEDBACK
+   ===================================================== */
+
+/* Smooth movement when an attachment changes position */
+.cm-media-accordion {
+    transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+    /* The attachment currently being dragged */
+    .cm-media-accordion.is-dragging {
+        opacity: 0.45;
+        border: 1px solid #d49a62;
+        background: #392b2e;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+        transform: scale(0.985);
+    }
+
+    /* The row currently targeted as the drop position */
+    .cm-media-accordion.is-drop-target {
+        border-color: #d49a62;
+        background: #3b2b30;
+        box-shadow: inset 0 0 0 1px rgba(212, 154, 98, 0.35);
+    }
+
+/* Make the grip handle visibly interactive */
+.cm-media-drag-handle {
+    cursor: grab;
+    color: #d49a62;
+    transition: color 150ms ease;
+}
+
+    .cm-media-drag-handle:active {
+        cursor: grabbing;
+    }
+
+/* Highlight the order number while dragging */
+.cm-media-accordion.is-drop-target .cm-media-position {
+    color: #f0bd83;
+}
+
 
 
 
@@ -1896,7 +2181,7 @@
 .cm-media-footer-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
 }
 
 .cm-media-footer-row {
@@ -1916,16 +2201,27 @@
 
     .cm-media-footer-row .cm-media-filename {
         min-width: 0;
+        overflow-wrap: anywhere;
+        color: #eee5e7;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: normal;
+        line-height: 1.4;
     }
 
     .cm-media-footer-row .cm-media-details {
+        color: #aaa0a3;
+        font-size: 10px;
         white-space: nowrap;
     }
 
 /* ATTACHED FILES */
 
 .cm-media-accordion {
-    min-width: 0;
+    border: 1px solid #514449;
+    border-radius: 4px;
+    background: #292124;
+    overflow: hidden;
 }
 
 .cm-no-media {
@@ -1979,12 +2275,7 @@
     border: 0;
 }
 
-.cm-media-footer-buttons {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-}
+
 
 .cm-save-confirmation {
     display: flex;
@@ -2013,39 +2304,15 @@
                 border-bottom: 1px solid var(--cm-border);
             }
         }
-        /* Mobile */
+       
 
-        @media (max-width: 600px) {
-            .cm-media-footer-existing,
-            .cm-media-footer-add {
-                padding: 15px;
+        @media (max-width: 700px) {
+            .cm-media-edit-row {
+                grid-template-columns: minmax(0, 1fr) 90px;
             }
 
-            .cm-media-footer-row {
-                grid-template-columns: 1fr auto;
-                gap: 5px 10px;
-            }
-
-                .cm-media-footer-row .cm-media-role {
-                    grid-column: 1;
-                }
-
-                .cm-media-footer-row .cm-media-filename {
-                    grid-column: 1;
-                }
-
-                .cm-media-footer-row .cm-media-details {
-                    grid-column: 1;
-                    text-align: left;
-                }
-
-                .cm-media-footer-row .cm-remove-media {
-                    grid-column: 2;
-                    grid-row: 1 / span 3;
-                }
-
-            .cm-media-footer-actions {
-                padding: 12px 15px;
+            .cm-media-image-preview {
+                grid-column: 1 / -1;
             }
         }
         /* SIDEBAR PERSONAL EMBLEM */
@@ -2082,20 +2349,17 @@
                 height: 90px;
             }
         }
-/* ---------------------------------------------------------
-   COMPACT EXPANDABLE ATTACHED MEDIA
-   --------------------------------------------------------- */
 
-.cm-media-footer,
-.cm-media-footer-existing,
-.cm-media-footer-add {
-    min-width: 0;
-    box-sizing: border-box;
-}
+/* =========================================================
+   ATTACHED MEDIA
+   ========================================================= */
+
+/* Attachment list */
 
 .cm-media-footer-list {
     display: flex;
     flex-direction: column;
+    gap: 8px;
     width: 100%;
     min-width: 0;
 }
@@ -2105,53 +2369,81 @@
 .cm-media-accordion {
     width: 100%;
     min-width: 0;
-    border-bottom: 1px solid var(--cm-border);
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid #514449;
+    border-radius: 4px;
+    background: #292124;
+    box-sizing: border-box;
 }
 
-/* Compact clickable line */
+    .cm-media-accordion[open] {
+        border-color: #68505a;
+        background: #292124;
+    }
+
+/* Attachment heading */
 
 .cm-media-accordion-summary {
     display: grid;
-    grid-template-columns: minmax(85px, auto) minmax(0, 1fr) auto 16px;
+    grid-template-columns: 18px 24px minmax(0, 1fr) auto auto 18px;
     align-items: center;
     gap: 10px;
-    min-width: 0;
-    padding: 11px 8px;
+    min-height: 54px;
+    padding: 8px 12px;
+    background: #30272a;
+    color: #eee5e7;
     cursor: pointer;
-    list-style: none;
+    box-sizing: border-box;
 }
 
-    .cm-media-accordion-summary::-webkit-details-marker {
-        display: none;
+.cm-media-accordion-summary::-webkit-details-marker {
+    display: none;
+}
+
+.cm-media-accordion-summary::marker {
+    content: "";
+}
+
+.cm-media-accordion-summary:hover {
+    background: rgba(128, 128, 128, 0.07);
+}
+
+.cm-media-position {
+    color: #d49a62;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+.cm-media-drag-handle {
+    color: #aaa;
+    cursor: grab;
+}
+
+    .cm-media-drag-handle:active {
+        cursor: grabbing;
     }
 
-    .cm-media-accordion-summary::marker {
-        content: "";
-    }
+.cm-media-filename {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #eee5e7;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: normal;
+    line-height: 1.4;
+}
 
-    .cm-media-accordion-summary:hover {
-        background: rgba(128, 128, 128, 0.07);
-    }
+.cm-media-details {
+    color: #a49a9d;
+    font-size: 10px;
+    white-space: nowrap;
+    font-weight: 400;
+}
 
-    .cm-media-accordion-summary .cm-media-role {
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .cm-media-accordion-summary .cm-media-filename {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .cm-media-accordion-summary .cm-media-details {
-        font-size: 0.8rem;
-        color: var(--cm-muted);
-        white-space: nowrap;
-    }
-
-/* Expand / collapse indicator */
+/* Expand indicator */
 
 .cm-media-expand-icon {
     width: 8px;
@@ -2166,57 +2458,125 @@
     transform: rotate(225deg);
 }
 
-/* Expanded attachment: image left, actions right */
+/* Expanded content */
 
 .cm-media-accordion-content {
-    display: flex;
-    align-items: flex-start;
-    gap: 18px;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    border-top: 1px solid #514449;
+    background: rgba(128, 128, 128, 0.06);
+    box-sizing: border-box;
 }
 
-/* Attached image */
+/* Three-column editing layout */
+
+.cm-media-edit-row {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.8fr) minmax(0, 2fr) 110px;
+    align-items: start;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Image thumbnail */
+
+.cm-media-image-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 150px;
+    max-width: 100%;
+    padding: 10px;
+    margin: 0;
+    overflow: hidden;
+    background: #211519;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
 
 .cm-attached-image-preview {
     display: block;
-    flex: 0 0 auto;
-    width: auto;
-    max-width: 240px;
-    max-height: 160px;
+    width: 100%;
+    max-width: 100%;
+    max-height: 180px;
     height: auto;
     object-fit: contain;
-    object-position: left center;
-    margin: 0;
-    border: 1px solid var(--cm-border);
-    border-radius: 4px;
+    border-radius: 3px;
+    box-sizing: border-box;
 }
 
-/* Replace and Remove actions */
+/* Caption editor */
+
+.cm-media-caption-form {
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.cm-media-caption-form textarea {
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+
+
+/* Replace and Remove buttons */
 
 .cm-media-actions {
     display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: stretch;
     gap: 8px;
-    flex: 1 1 auto;
-    margin-left: auto;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
 }
 
-    .cm-media-actions .cm-replace-media-form,
-    .cm-media-actions .cm-remove-media-form {
-        display: flex;
-        align-items: center;
-        flex: 0 0 auto;
-        margin: 0;
+.cm-save-caption-button {
+    margin-top: 8px;
+}
+
+.cm-media-actions form {
+    width: 100%;
+    margin: 0;
+}
+
+.cm-media-actions button,
+.cm-media-actions .cm-remove-confirm > summary {
+    width: 100%;
+    text-align: center;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+    .cm-media-edit-row {
+        grid-template-columns: minmax(0, 1fr) 90px;
     }
 
-/* Remove confirmation */
-
-.cm-remove-confirm {
-    position: relative;
+    .cm-media-image-preview {
+        grid-column: 1 / -1;
+    }
 }
 
-.cm-remove-confirm-panel {
-    margin-top: 10px;
+@media (max-width: 600px) {
+    .cm-media-accordion-summary {
+        grid-template-columns: 24px 24px minmax(0, 1fr) auto 18px;
+        gap: 7px;
+    }
+
+        .cm-media-accordion-summary .cm-media-details {
+            display: none;
+        }
 }
 
 
@@ -2270,9 +2630,8 @@
         @media (max-width: 600px) {
 
             .cm-media-accordion-summary {
-                grid-template-columns: minmax(70px, auto) minmax(0, 1fr) 16px;
+                grid-template-columns: 30px 24px minmax(0, 1fr) 18px;
                 gap: 7px;
-                padding: 10px 5px;
             }
 
                 .cm-media-accordion-summary .cm-media-details {
@@ -2321,12 +2680,7 @@
             background: rgba(128, 128, 128, 0.06);
         }
 
-        .cm-category-image-file {
-            display: block;
-            width: 100%;
-            color: #ccc;
-            font-size: 11px;
-        }
+        
 
         .cm-category-bottom-row {
             display: flex;
@@ -2391,11 +2745,11 @@
             transition: color 0.2s ease, border-color 0.2s ease;
         }
 
-            .cm-delete-button:hover {
-                background: transparent;
-                color: #fff;
-                border-color: #d49a72;
-            }
+        .cm-delete-button:hover {
+            background: transparent;
+            color: #fff;
+            border-color: #d49a72;
+        }
 
 
         @media (max-width: 600px) {

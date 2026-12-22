@@ -21,6 +21,7 @@ namespace StefansDrumCorner.Web.Data
         public DbSet<MediaAsset> MediaAssets { get; set; }
 
         public DbSet<ContentMedia> ContentMedia { get; set; }
+        public DbSet<ContentMediaGroup> ContentMediaGroups { get; set; }
         public DbSet<SectionContentBlock> SectionContentBlocks { get; set; }
 
         public DbSet<EquipmentSpecification> EquipmentSpecifications { get; set; }
@@ -49,6 +50,13 @@ namespace StefansDrumCorner.Web.Data
                 .HasForeignKey(c => c.ImageId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            // ContentCategory -> HeroImage
+            builder.Entity<ContentCategory>()
+                .HasOne(c => c.HeroImage)
+                .WithMany()
+                .HasForeignKey(c => c.HeroImageId)
+                .OnDelete(DeleteBehavior.NoAction);
+
             // ContentMedia -> ContentItem
             builder.Entity<ContentMedia>()
                 .HasOne(cm => cm.ContentItem)
@@ -62,6 +70,20 @@ namespace StefansDrumCorner.Web.Data
                 .WithMany()
                 .HasForeignKey(cm => cm.MediaAssetId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // ContentMediaGroup -> ContentItem
+            builder.Entity<ContentMediaGroup>()
+                .HasOne(g => g.ContentItem)
+                .WithMany(c => c.ContentMediaGroups)
+                .HasForeignKey(g => g.ContentItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ContentMedia -> ContentMediaGroup
+            builder.Entity<ContentMedia>()
+                .HasOne(cm => cm.Group)
+                .WithMany(g => g.ContentMedia)
+                .HasForeignKey(cm => cm.GroupId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // SectionContentBlock -> ContentCategory
             builder.Entity<SectionContentBlock>()

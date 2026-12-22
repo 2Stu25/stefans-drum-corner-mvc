@@ -1,11 +1,18 @@
-﻿
-@{
+﻿@{
     ViewData["Title"] ??= "Stefan's Drum Corner";
 
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 
     bool isManagementPage =
         currentController is "Content" or "Categories" or "Admin";
+
+    bool isHomePage =
+        currentController == "Home" && currentAction == "Index";
+
+    var nameplate = isHomePage
+        ? "nameplate_dark.png"
+        : "nameplate_light.png";
 }
 
 <!DOCTYPE html>
@@ -26,8 +33,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=block" rel="stylesheet">
 
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/content-manager.css" asp-append-version="true" />
+
     <link rel="stylesheet" href="~/StefansDrumCorner.Web.styles.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="~/css/content-manager-redesign.css" asp-append-version="true" />
+
 </head>
 
 <body class="@(isManagementPage ? "management-layout" : "public-layout")">
@@ -137,9 +147,9 @@
 
     @if (isManagementPage)
     {
-        <main role="main" class="management-main">
+        <div class="management-main">
             @RenderBody()
-        </main>
+        </div>
     }
     else
     {
@@ -154,7 +164,7 @@
 
                 <span>&copy; 2026 -</span>
 
-                <img src="~/images/stefans-nameplate.png"
+                <img src="~/images/@nameplate"
                      alt="Stefan Eksteen"
                      class="footer-signature" />
 
