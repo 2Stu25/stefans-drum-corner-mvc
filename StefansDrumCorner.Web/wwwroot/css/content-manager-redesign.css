@@ -842,20 +842,20 @@
     transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
 
-    /* Icon dimensions */
+/* Icon dimensions */
 
-    .cm-item-action img {
-        display: block;
-        width: 19px;
-        height: 19px;
-        flex-shrink: 0;
-        filter: invert(88%) sepia(10%) saturate(250%) hue-rotate(350deg) brightness(105%);
-    }
+.cm-item-action img {
+    display: block;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    filter: invert(88%) sepia(10%) saturate(250%) hue-rotate(350deg) brightness(105%);
+}
 
 /* EDIT */
 
 .cm-item-edit {
-    width: 90px;
+    width: 80px;
     padding: 0 15px;
     color: var(--cm-gold-light);
     font-size: 12px;
@@ -863,11 +863,11 @@
     letter-spacing: .3px;
 }
 
-    .cm-item-edit:hover {
-        background: rgba(183, 123, 56, .13);
-        border-color: rgba(215, 173, 114, .65);
-        color: var(--cm-gold-light);
-    }
+.cm-item-edit:hover {
+    background: rgba(183, 123, 56, .13);
+    border-color: rgba(215, 173, 114, .65);
+    color: var(--cm-gold-light);
+}
 
 /* ARCHIVE */
 
@@ -875,11 +875,11 @@
     color: var(--cm-text);
 }
 
-    .cm-item-archive:hover {
-        background: rgba(105, 13, 37, .18);
-        border-color: rgba(183, 106, 122, .65);
-        color: var(--cm-ruby-light);
-    }
+.cm-item-archive:hover {
+    background: rgba(105, 13, 37, .18);
+    border-color: rgba(183, 106, 122, .65);
+    color: var(--cm-ruby-light);
+}
 
 /* EXPAND */
 
@@ -887,10 +887,10 @@
     color: var(--cm-text);
 }
 
-    .cm-item-expand:hover {
-        background: rgba(255, 255, 255, .06);
-        border-color: rgba(233, 225, 210, .65);
-    }
+.cm-item-expand:hover {
+    background: rgba(255, 255, 255, .06);
+    border-color: rgba(233, 225, 210, .65);
+}
 
 /* Remove browser disclosure markers */
 
@@ -2739,6 +2739,37 @@ body.cm-hierarchy-edit-mode .cm-drag-handle {
         }
 
     
+}
+
+/* ---------------------------------------------------------
+   14. TABLET CONTENT ACTION BUTTONS
+   --------------------------------------------------------- */
+
+@media (max-width: 1300px) {
+
+    .cm-content-item-actions {
+        gap: 4px;
+    }
+
+    .cm-item-action {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+    }
+
+        .cm-item-action img {
+            width: 16px;
+            height: 16px;
+        }
+
+    .cm-item-edit {
+        width: 38px;
+        padding: 0;
+    }
+
+        .cm-item-edit span {
+            display: none;
+        }
 }
 
 /* =====================================================
